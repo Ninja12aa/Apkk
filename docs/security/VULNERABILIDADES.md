@@ -478,6 +478,50 @@ no terminen en el artefacto de `release`.
 
 ---
 
+## 9c. [Medio] Sin ninguna protección contra una copia modificada de la app (repackaging, root, Frida)
+
+**Evidencia:** se buscó en todo el código cualquiera de las defensas
+estándar de "resiliencia" (categoría MASVS-RESILIENCE de OWASP) y no
+aparece ninguna:
+- Sin Play Integrity API / SafetyNet Attestation.
+- Sin detección de root (RootBeer u otra).
+- Sin detección de depurador o de Frida conectado.
+- Sin verificación de la propia firma/huella del APK en tiempo de
+  ejecución.
+- Prácticamente sin ofuscación (#9b).
+
+**Qué permite esto, en concreto:**
+1. **Repackaging:** cualquiera puede tomar el APK, modificarlo (quitar
+   validaciones, inyectar código, cambiar el ícono/nombre) y volver a
+   firmarlo con su propia clave para redistribuirlo fuera de Google Play
+   (tiendas alternativas, un link directo), y la app nunca se da cuenta de
+   que ya no es la original — sigue hablando con el backend real, así que
+   a simple vista parece legítima.
+2. **Dispositivos rooteados / Frida:** sin detección de root ni de
+   instrumentación en tiempo de ejecución, cualquiera con esas
+   herramientas puede interceptar o alterar la lógica de la app mientras
+   corre (hookear funciones, cambiar valores en memoria), sin que la app
+   oponga ninguna resistencia.
+3. **No requiere root ni modificar el APK:** el hallazgo #3b
+   (`MainActivity` exportada) ya demuestra que otra app instalada en el
+   mismo teléfono puede alterar su comportamiento desde afuera sin tocar
+   el binario.
+
+**Lo que NO permite:** nadie puede modificar la app ya publicada en Google
+Play ni forzar una actualización falsa bajo el mismo paquete
+(`com.grupopakar.zapateriaspakarapp`) sin comprometer la cuenta de
+desarrollador — eso es un problema de gestión de cuenta, no del código. En
+un dispositivo sin root, el sandboxing de Android también impide que otra
+app toque directamente los archivos de esta.
+
+**Recomendación:** agregar Play Integrity API (reemplazo oficial de
+SafetyNet) para que el backend pueda rechazar peticiones que no vengan de
+una copia genuina y no alterada de la app corriendo en un dispositivo no
+comprometido, y activar R8/ProGuard (#9b) para subir el costo de analizar
+y modificar el binario.
+
+---
+
 ## 9b. [Bajo] Sin ofuscación/minificación del código (R8/ProGuard desactivado o inefectivo)
 
 **Evidencia:** todo este análisis fue posible porque, al descompilar
@@ -592,6 +636,7 @@ sensibles del query string al body cuando el método lo permita.
 | 6 | Medio | Sin certificate pinning | Medio |
 | 7 | Medio | WebView de pago con JS + file access | Bajo |
 | 8 | Bajo-Medio | `allowBackup=true` | Trivial |
+| 9c | Medio | Sin Play Integrity/root-detection/anti-Frida → la app no detecta si corre modificada, rooteada o instrumentada | Medio (agregar Play Integrity API) |
 | 9 | Bajo | Clases de test en release | Bajo |
 | 10 | Info | Clave de Google API — verificar restricciones | Bajo (solo verificar) |
 | 11 | Info | PII en query strings | Bajo |
