@@ -218,6 +218,48 @@ ya que el GPS por sí solo siempre es falsificable del lado del cliente.
 
 ---
 
+## 5b. [Crítico] El login con Google no manda ninguna prueba firmada — solo un ID plano
+
+**Dónde:** `views/act_inicio.java`, método `handleSignInResult()`.
+
+```java
+private void handleSignInResult(GoogleSignInAccount googleSignInAccount) {
+    String email = googleSignInAccount.getEmail();
+    JSONObject jSONObject = new JSONObject();
+    jSONObject.put("usuario", email);
+    jSONObject.put("email", email);
+    jSONObject.put("tokenfacebook", googleSignInAccount.getId());  // <- NO es un ID token firmado
+    jSONObject.put("loginfacebook", "2");
+    ...
+    Log.e("jsonsend", jSONObject.toString());   // además lo imprime en Logcat
+    api_conexion.Request(jSONObject, "Clientes/LoginRedSocial", handler);
+}
+```
+
+`googleSignInAccount.getId()` es el identificador numérico plano de la
+cuenta — **no** el ID token (JWT) que Google firma y que sí se puede
+verificar criptográficamente contra los servidores de Google
+(`getIdToken()`). Busqué `getIdToken` en todo el código de la app:
+**no se usa en ningún lado**. La app nunca obtiene ni manda un token
+verificable de Google.
+
+**Por qué es crítico:** si `Clientes/LoginRedSocial` en el backend confía
+en el `email` + `tokenfacebook` tal cual, sin validar un ID token real
+contra la API de Google, entonces no hay ninguna prueba de que quien llama
+a ese endpoint controla de verdad esa cuenta de Google. Es la misma
+familia de problema que el bypass `apiLogin` encontrado en la app de Pakar
+Zapaterías (hallazgo #1b de ese informe): un "login social" donde el
+servidor confía en una afirmación de identidad sin verificación
+criptográfica real.
+
+**Recomendación:** mandar el ID token de Google (`getIdToken()`) en vez del
+`id` plano, y que el backend lo verifique contra los endpoints oficiales de
+verificación de tokens de Google (`https://oauth2.googleapis.com/tokeninfo`
+o la librería de verificación server-side de Google) antes de autenticar a
+nadie. Quitar también el `Log.e("jsonsend", ...)`.
+
+---
+
 ## 6. [Medio] Base de datos local sin cifrar
 
 **Dónde:** `db/DaoMaster.java` (GreenDAO).
@@ -251,6 +293,7 @@ una señal de alerta que vale la pena limpiar del código fuente.
 | # | Severidad | Hallazgo | Esfuerzo de arreglo |
 |---|---|---|---|
 | 1 | Crítico | Código de recuperación verificado solo en el cliente → cambiar la contraseña de cualquiera sabiendo su `clienteid` | Medio (exigir el token en `UpdatePassp`, no devolver el código en la respuesta) |
+| 5b | Crítico (requiere confirmar) | Login con Google manda el ID plano, no un ID token firmado → posible bypass total de ese login | Medio (usar `getIdToken()` y verificarlo en el backend) |
 | 2 | Crítico | Toda la API en HTTP sin cifrar, a una IP cruda | Medio (migrar a HTTPS con dominio propio) |
 | 3 | Alto | Vincular tarjeta física solo con el número, sin PIN | Bajo (exigir código de activación) |
 | 4 | Alto | Canje de premios con IDs sin atar al usuario autenticado | Medio (derivar `clienteid` del token en el backend) |
