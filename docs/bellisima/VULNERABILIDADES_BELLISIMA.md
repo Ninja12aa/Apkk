@@ -134,6 +134,18 @@ reclamar) a su propia cuenta**, robando ese saldo.
 tarjeta (no derivable del número visible), y limitar los intentos por
 cuenta/IP para frenar el barrido de números.
 
+**Ampliación:** el mismo campo `TarjetaNumero` también se manda en
+`Clientes/Registro` (el formulario de registro de cuenta nueva), así que ni
+siquiera hace falta tener ya una cuenta — se puede crear una cuenta nueva
+reclamando directamente el número de una tarjeta ajena en el mismo paso de
+registro:
+```java
+// frag_registro.java
+jSONObject.put("TarjetaNumero", txtinput_tarjeta.getText());
+...
+api_conexion.Request(jSONObject, "Clientes/Registro", handlermain);
+```
+
 ---
 
 ## 4. [Alto] Canjear premios con IDs controlados por el cliente, sin atarlos al usuario real
