@@ -131,13 +131,19 @@ public final Object recoverPassword(...) {
     httpRequestBuilder.setMethod(HttpMethod.INSTANCE.getGet());
 }
 
-// validación de recuperación: token + correo van en la URL
+// validación de recuperación: token + correo + LA CONTRASEÑA NUEVA van en la URL
 public final Object validateRecoveryPass(...) {
     UtilsKt.parameter(httpRequestBuilder, "token", str);
     UtilsKt.parameter(httpRequestBuilder, "correo", str2);
+    UtilsKt.parameter(httpRequestBuilder, "password", str3);   // la contraseña que el usuario está fijando
     httpRequestBuilder.setMethod(HttpMethod.INSTANCE.getGet());
 }
 ```
+
+Es decir: en el flujo completo de "olvidé mi contraseña", **la nueva
+contraseña que el usuario escribe termina en la URL de un `GET`**, junto con
+el token de recuperación y el correo — los tres datos más sensibles de ese
+flujo, todos en la query string.
 
 También `devolucion/correo` (`sendEmailDev`) manda correo, teléfono e id de
 pedido como parámetros de URL.
