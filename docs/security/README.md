@@ -22,6 +22,19 @@ mitmproxy -s poc_tamper_santander_amount.py
 # apuntar el dispositivo de prueba al proxy y confiar en su certificado
 ```
 
+## `poc_tamper_cart_price.py` — Hallazgo #2b (precio del carrito controlado por el cliente)
+Addon de mitmproxy. Intercepta `pedido/agregaAlCarrito` (y las 3 variantes:
+tienda, compra inmediata) y baja `precio`/`prefioOferta` a un valor
+simbólico antes de que lleguen al servidor. Es la raíz del problema que
+también afecta a Santander (#3) — y aquí ni siquiera hace falta una
+pasarela de pago: confirmando "contra entrega" no hay ningún filtro extra.
+```bash
+pip install mitmproxy
+mitmproxy -s poc_tamper_cart_price.py
+# agrega un producto al carrito desde la app de prueba y revisa qué precio
+# quedó en GET_BOLSA / TOTAL_BOLSA o en el pedido confirmado en staging
+```
+
 ## `poc_mainactivity_webview_intent.sh` — Hallazgo #3b (WebView phishing vía MainActivity exportada)
 Lanza, vía `adb`, el mismo Intent que podría mandar cualquier otra app
 instalada en el teléfono. No requiere red ni servidor: solo un
