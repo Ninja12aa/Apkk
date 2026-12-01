@@ -50,6 +50,73 @@ backend** que el recurso solicitado (`idCliente`, `idOrden`, etc.) pertenece al
 
 ---
 
+## 1b. [Crítico — requiere confirmación en backend] Posible bypass total de login con la bandera `apiLogin`
+
+**Dónde:** `viewmodel/LoginViewModel$registerUser$1.java` + `dto/UserRegistrationDTO.java`
++ `AccessService.login()`.
+
+Justo después de que un usuario se registra, la app **no reutiliza la
+contraseña real que el usuario acaba de escribir** para iniciar sesión.
+En vez de eso, hace una llamada aparte a `acceso/login` con esto:
+
+```java
+// justo después de un registro exitoso:
+LoginViewModel.login(new UserRegistrationDTO(
+    /* nombre   */ "",
+    /* apellido */ "",
+    /* password */ "apiLogin",          // <- literal, siempre el mismo string
+    /* correo   */ userDTO.getCorreo(), // el correo del usuario recién registrado
+    /* telefono */ null,
+    /* codigoPostal */ null,
+    /* fechaNacimiento */ null,
+    /* apiLogin */ true                 // <- bandera que, aparentemente, le dice
+                                         //    al backend "no hay contraseña real,
+                                         //    confía en el correo"
+));
+```
+
+Esto se manda como body JSON a `POST ZapateriasPakarWS/acceso/login`
+—el **mismo endpoint** del login normal— y el cliente **no manda ningún
+token de Google ni ninguna prueba de identidad real**, solo el correo en
+texto plano y esta bandera.
+
+**Lo que esto implica, si se confirma en el backend:** que
+`acceso/login` tiene una ruta especial donde, si `apiLogin == true`
+(y/o `password == "apiLogin"`), **el servidor omite la verificación de
+contraseña** y autentica directamente por correo. Si no hay nada más que
+ate esa llamada a la sesión de registro que acaba de ocurrir (por ejemplo,
+un token de un solo uso emitido por el propio backend al registrar, en vez
+de una bandera fija conocida por cualquiera que descompile la app), entonces
+**cualquiera podría iniciar sesión como cualquier usuario YA EXISTENTE
+solo sabiendo su correo**, sin contraseña, sin pasar por Google, llamando
+directamente:
+
+```http
+POST /ZapateriasPakarWS/acceso/login
+Authorization: Bearer <JWT del hallazgo #2>
+Content-Type: application/json
+
+{"nombre":"","apellido":"","password":"apiLogin","correo":"victima@correo.com",
+ "telefono":null,"codigoPostal":null,"fechaNacimiento":null,"apiLogin":true}
+```
+
+**Esto no se puede confirmar leyendo solo el cliente** — depende por
+completo de qué validación (si alguna) hace el backend cuando ve
+`apiLogin:true`. Es la pregunta más urgente de todo este informe para el
+equipo de backend: *"¿qué verifica `acceso/login` cuando `apiLogin` es
+`true`, además de la bandera y el correo?"* Si la respuesta es "nada más",
+es un bypass de autenticación total y debe corregirse de inmediato.
+
+**Recomendación:** nunca aceptar un login sin verificación de contraseña
+basado en una bandera que el cliente controla. Si el objetivo es
+auto-login tras registro, el backend debe emitir un token de un solo uso,
+de corta duración, atado a esa sesión de registro específica (no un
+booleano fijo + el correo), o simplemente devolver la sesión ya autenticada
+en la propia respuesta de `acceso/registro`, sin necesitar una segunda
+llamada a `login`.
+
+---
+
 ## 2. [Crítico] Clave de firma del JWT embebida en el cliente
 
 Ya reportado antes (ver `docs/API_ENDPOINTS.md` y el PoC enviado por archivo).
@@ -359,6 +426,7 @@ sensibles del query string al body cuando el método lo permita.
 | # | Severidad | Hallazgo | Esfuerzo de arreglo |
 |---|---|---|---|
 | 1 | Crítico | JWT no identifica al usuario real → posible IDOR total (requiere confirmar en backend) | Alto (rediseño de auth) |
+| 1b | Crítico (requiere confirmar) | Bandera `apiLogin` podría permitir iniciar sesión como cualquier usuario solo con su correo | Medio (quitar el bypass, usar token de un solo uso) |
 | 2 | Crítico | Clave HMAC del JWT hardcodeada en el cliente | Medio (mover emisión al backend + rotar clave) |
 | 3 | Crítico | Monto a cobrar por Santander lo pone el cliente (`importe`) | Bajo (que el backend lo calcule, como ya hace con las otras 4 pasarelas) |
 | 3b | Crítico | `MainActivity` exportada abre URL externa en el WebView — explotable sin red | Bajo (whitelist de dominios al navegar) |
