@@ -59,7 +59,59 @@ con el hallazgo #1, cualquiera puede generar un token "válido" sin pasar por
 
 ---
 
-## 3. [Alto] Contraseñas y tokens de recuperación viajan en la URL (query string), no en el body
+## 3. [Crítico] El monto a cobrar por Santander lo calcula y lo manda el cliente
+
+**Dónde:** `screens/PaymentMethodScreenKt.java` (lambda del flujo de pago) +
+`BagService.getLinkSantander()` + `dto/PaymentSantanderDTO.java`.
+
+```java
+// el total sale del DataStore local (lo que ya tenía guardado el teléfono)
+double doubleValue = totalBag2.doubleValue();
+if (Intrinsics.areEqual(this.$typeSend, Strings.lb_domicilio) && doubleValue < 500.0d) {
+    doubleValue += 70.0d;               // envío, recalculado también en el cliente
+}
+this.$bagViewModel.getLinkSantander(this.$navigationViewModel,
+    new PaymentSantanderDTO(this.$idOrder, doubleValue));   // <- importe lo pone el cliente
+```
+```java
+// PaymentSantanderDTO.kt
+data class PaymentSantanderDTO(val referencia: String, val importe: Double)
+```
+```java
+// BagService.kt — se manda tal cual en el body de PaymentsWS/santander/generaZp
+public final Object getLinkSantander(PaymentSantanderDTO dto, ...) { ... POST ... }
+```
+
+**Comparación con las otras 4 pasarelas (todas en `BagService.java`) — y aquí está
+la prueba de que es un error, no un diseño intencional:**
+
+| Pasarela | Qué manda el cliente | ¿Manda el monto? |
+|---|---|---|
+| Mercado Pago | `idOrden`, `idDireccion` | **No** — el servidor calcula el monto a partir del pedido |
+| PayPal | `idOrden` | **No** |
+| Aplazo | `cartId`, `nuevo`, `idDireccion` | **No** |
+| Kueski | `idOrden`, `nuevo`, `idDireccion` | **No** |
+| **Santander** | `referencia` (=idOrden), **`importe`** | **Sí** ⚠️ |
+
+Las otras cuatro integraciones de pago hacen lo correcto: solo mandan el id del
+pedido y es el backend quien calcula cuánto cobrar. Santander es la única que
+recibe el monto directo del cliente.
+
+**Riesgo:** si el backend reenvía ese `importe` a Santander para generar el
+cargo (en vez de ignorarlo y recalcularlo desde el pedido real en base de
+datos), cualquiera que intercepte o modifique esa petición —con un proxy tipo
+Burp/mitmproxy, trivial además porque no hay certificate pinning (ver #6)—
+puede pagar lo que quiera por un pedido, incluyendo $0.01. Es el tipo de falla
+que en programas de bug bounty de e-commerce casi siempre se paga como
+crítica ("payment amount tampering").
+
+**Recomendación:** quitar `importe` del `PaymentSantanderDTO` que manda el
+cliente; el backend debe calcular el monto a cobrar a partir del `idOrden`
+exactamente igual que ya hace para Mercado Pago/PayPal/Aplazo/Kueski.
+
+---
+
+## 4. [Alto] Contraseñas y tokens de recuperación viajan en la URL (query string), no en el body
 
 **Dónde:** `UserService.java`
 
@@ -102,7 +154,7 @@ que haya quedado en logs.
 
 ---
 
-## 4. [Alto] Tráfico en texto plano permitido a nivel de toda la app
+## 5. [Alto] Tráfico en texto plano permitido a nivel de toda la app
 
 **Dónde:** `AndroidManifest.xml`
 ```xml
@@ -120,7 +172,7 @@ algo específico lo necesita, permitirlo solo para ese dominio vía
 
 ---
 
-## 5. [Medio] Sin certificate pinning
+## 6. [Medio] Sin certificate pinning
 
 **Dónde:** `utils/KtorClient.java` — el cliente Ktor solo instala `HttpTimeout`
 y `ContentNegotiation`; no hay configuración de pinning de certificado/clave
@@ -129,14 +181,15 @@ pública para `apps.grupopakar.com.mx` ni para `app.scpakarmx.com` (Santander).
 **Riesgo:** en un dispositivo con una CA maliciosa instalada (perfil de MDM
 corporativo comprometido, proxy intermedio, usuario que instaló un certificado
 root no confiable), el tráfico —incluyendo login y datos de pago— podría ser
-interceptado sin que la app lo detecte.
+interceptado sin que la app lo detecte. Es también lo que hace trivial explotar
+el hallazgo #3 (basta un proxy de intercepción, sin romper TLS a nivel de red).
 
 **Recomendación:** agregar pinning (Ktor soporta certificate pinning vía el
 engine OkHttp) especialmente para el endpoint de pagos Santander.
 
 ---
 
-## 6. [Medio] WebView de pagos con JavaScript + acceso a archivos locales habilitado
+## 7. [Medio] WebView de pagos con JavaScript + acceso a archivos locales habilitado
 
 **Dónde:** `ui/components/PaymentWebViewKt.java`
 ```java
@@ -145,7 +198,7 @@ androidWebSettings.setDomStorageEnabled(true);
 androidWebSettings.setAllowFileAccess(true);   // acceso a file:// desde JS
 ```
 Se usa para cargar las pasarelas de pago (Santander, MercadoPago, PayPal,
-Aplazo, Kueski). Si por el hallazgo #4 (cleartext permitido) o cualquier otro
+Aplazo, Kueski). Si por el hallazgo #5 (cleartext permitido) o cualquier otro
 vector llegara a cargarse una página no confiable dentro de este WebView, la
 combinación JS + `allowFileAccess` amplía el daño posible (lectura de archivos
 locales vía JavaScript).
@@ -156,7 +209,7 @@ del WebView solo a los dominios esperados de cada pasarela.
 
 ---
 
-## 7. [Bajo-Medio] `allowBackup="true"`
+## 8. [Bajo-Medio] `allowBackup="true"`
 
 **Dónde:** `AndroidManifest.xml`
 ```xml
@@ -172,7 +225,7 @@ fabricante, sin necesidad de root.
 
 ---
 
-## 8. [Bajo] Código de pruebas (androidx.test) embebido y exportado en el build de release
+## 9. [Bajo] Código de pruebas (androidx.test) embebido y exportado en el build de release
 
 **Dónde:** `AndroidManifest.xml`
 ```xml
@@ -191,11 +244,27 @@ no terminen en el artefacto de `release`.
 
 ---
 
-## 9. [Informativo] PII en parámetros de URL
+## 10. [Informativo] Clave de Google API embebida en el APK
+
+Encontrada en `resources.arsc` (recurso `google_api_key` / Firebase):
+una clave tipo `AIzaSy...`. Es **normal** que esté en el APK (todo proyecto
+Firebase/Google la embebe así), pero solo es segura si en Google Cloud
+Console está **restringida** por nombre de paquete + huella SHA-1 de firma, y
+limitada a las APIs que realmente usa la app (Maps/Firebase). No se intentó
+usar la clave contra ninguna API de Google desde aquí.
+
+**Recomendación:** confirmar en Google Cloud Console que esa clave tiene
+restricciones de aplicación (Android) y de API habilitadas; si está sin
+restricciones, cualquiera que la extraiga del APK podría usarla para consumir
+cuota/facturación de otras APIs de Google a nombre del proyecto.
+
+---
+
+## 11. [Informativo] PII en parámetros de URL
 
 Varios endpoints mandan correo, teléfono, CP o nombre como query params en
 `GET` (`getColony?cp=`, `devolucion/correo?correo=&telefono=`, etc.). No es tan
-grave como las contraseñas (#3), pero súmalo al mismo esfuerzo de mover datos
+grave como las contraseñas (#4), pero súmalo al mismo esfuerzo de mover datos
 sensibles del query string al body cuando el método lo permita.
 
 ---
@@ -206,14 +275,22 @@ sensibles del query string al body cuando el método lo permita.
 |---|---|---|---|
 | 1 | Crítico | JWT no identifica al usuario real → posible IDOR total (requiere confirmar en backend) | Alto (rediseño de auth) |
 | 2 | Crítico | Clave HMAC del JWT hardcodeada en el cliente | Medio (mover emisión al backend + rotar clave) |
-| 3 | Alto | Password/tokens de recuperación en query string | Bajo (cambiar GET→POST) |
-| 4 | Alto | Cleartext traffic permitido globalmente | Bajo (quitar flag / NSC) |
-| 5 | Medio | Sin certificate pinning | Medio |
-| 6 | Medio | WebView de pago con JS + file access | Bajo |
-| 7 | Bajo-Medio | `allowBackup=true` | Trivial |
-| 8 | Bajo | Clases de test en release | Bajo |
-| 9 | Info | PII en query strings | Bajo |
+| 3 | Crítico | Monto a cobrar por Santander lo pone el cliente (`importe`) | Bajo (que el backend lo calcule, como ya hace con las otras 4 pasarelas) |
+| 4 | Alto | Password/tokens de recuperación en query string | Bajo (cambiar GET→POST) |
+| 5 | Alto | Cleartext traffic permitido globalmente | Bajo (quitar flag / NSC) |
+| 6 | Medio | Sin certificate pinning | Medio |
+| 7 | Medio | WebView de pago con JS + file access | Bajo |
+| 8 | Bajo-Medio | `allowBackup=true` | Trivial |
+| 9 | Bajo | Clases de test en release | Bajo |
+| 10 | Info | Clave de Google API — verificar restricciones | Bajo (solo verificar) |
+| 11 | Info | PII en query strings | Bajo |
 
-Los hallazgos 1 y 2 están relacionados y son los más urgentes: juntos sugieren
-que el control de acceso de la API depende de información que el propio
-cliente controla, no de una autenticación real verificada en servidor.
+Los hallazgos 1, 2 y 3 son los más urgentes:
+- **1 y 2** juntos sugieren que el control de acceso de la API depende de
+  información que el propio cliente controla, no de una autenticación real
+  verificada en servidor.
+- **3** es independiente de los anteriores y afecta directamente el dinero:
+  si el backend confía en el `importe` que manda la app para la pasarela
+  Santander, es una vía directa de fraude de pago. Se corrige solo en el
+  backend, sin tocar la app (las otras 4 pasarelas ya muestran el patrón
+  correcto a copiar).
