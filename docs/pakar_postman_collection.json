@@ -1,0 +1,3337 @@
+{
+  "info": {
+    "name": "Pakar Zapaterías - API (reversed v1.2.20)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "jwt",
+      "value": "<bearer token from Util.createJwt()>"
+    }
+  ],
+  "item": [
+    {
+      "name": "AccessService",
+      "item": [
+        {
+          "name": "AccessService.registerUser",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/acceso/registro",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "acceso",
+                "registro"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: UserRegistrationDTO DTO (see dto/UserRegistrationDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AccessService.login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/acceso/login",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "acceso",
+                "login"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: UserRegistrationDTO DTO (see dto/UserRegistrationDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AccessService.setTokenNotification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/socioToken/guardar",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "socioToken",
+                "guardar"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: NotificationTokenDTO DTO (see dto/NotificationTokenDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "BagService",
+      "item": [
+        {
+          "name": "BagService.getPaymentMethod",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/formasPago/empresa?idAlmacen=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "formasPago",
+                "empresa"
+              ],
+              "query": [
+                {
+                  "key": "idAlmacen",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.addEvent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/MiroWS/eventos/agregaEvento",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "MiroWS",
+                "eventos",
+                "agregaEvento"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: EventDTO DTO (see dto/EventDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.addBag",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedido/agregaAlCarrito",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedido",
+                "agregaAlCarrito"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: BagDTO DTO (see dto/BagDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.addBagStore",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedidosTienda/agregaAlCarrito?idAlmacenDestino=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedidosTienda",
+                "agregaAlCarrito"
+              ],
+              "query": [
+                {
+                  "key": "idAlmacenDestino",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: BagDTO DTO (see dto/BagDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.payNow",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedido/carritoTem",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedido",
+                "carritoTem"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: BagDTO DTO (see dto/BagDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.payNowStore",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedidosTienda/carritoTem?idAlmacenDestino=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedidosTienda",
+                "carritoTem"
+              ],
+              "query": [
+                {
+                  "key": "idAlmacenDestino",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: BagDTO DTO (see dto/BagDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.confirmOrder",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/registroVenta/contraEntrega?idOrden=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "registroVenta",
+                "contraEntrega"
+              ],
+              "query": [
+                {
+                  "key": "idOrden",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.showBag",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedido/muestraCarrito?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedido",
+                "muestraCarrito"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.deleteProductBag",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedido/eliminaProducto?codigoVariante=&idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedido",
+                "eliminaProducto"
+              ],
+              "query": [
+                {
+                  "key": "codigoVariante",
+                  "value": ""
+                },
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.deleteProductBagStore",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedidosTienda/eliminaProducto?codigoVariante=&idCliente=&linea=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedidosTienda",
+                "eliminaProducto"
+              ],
+              "query": [
+                {
+                  "key": "codigoVariante",
+                  "value": ""
+                },
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "linea",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.emptyBag",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedido/vaciaComprometidos?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedido",
+                "vaciaComprometidos"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.emptyBagStore",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedidosTienda/vaciaComprometidos?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedidosTienda",
+                "vaciaComprometidos"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.registerSale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/registroVenta/guarda",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "registroVenta",
+                "guarda"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: SaleDTO DTO (see dto/SaleDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.getLinkMercadoPago",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/mp/itemRequest?idOrden=&idDireccion=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "mp",
+                "itemRequest"
+              ],
+              "query": [
+                {
+                  "key": "idOrden",
+                  "value": ""
+                },
+                {
+                  "key": "idDireccion",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.getLinkPayPal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/paypal/createOrder?idOrden=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "paypal",
+                "createOrder"
+              ],
+              "query": [
+                {
+                  "key": "idOrden",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.getLinkAplazo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/apz/solicitarPrestamo?cartId=&nuevo=&idDireccion=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "apz",
+                "solicitarPrestamo"
+              ],
+              "query": [
+                {
+                  "key": "cartId",
+                  "value": ""
+                },
+                {
+                  "key": "nuevo",
+                  "value": ""
+                },
+                {
+                  "key": "idDireccion",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.getLinkKueski",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/kueski/solicitaPrestamo?idOrden=&nuevo=&idDireccion=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "kueski",
+                "solicitaPrestamo"
+              ],
+              "query": [
+                {
+                  "key": "idOrden",
+                  "value": ""
+                },
+                {
+                  "key": "nuevo",
+                  "value": ""
+                },
+                {
+                  "key": "idDireccion",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.getLinkSantander",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://app.scpakarmx.com:8443/PaymentsWS/santander/generaZp",
+              "protocol": "https",
+              "host": [
+                "app.scpakarmx.com"
+              ],
+              "port": "8443",
+              "path": [
+                "PaymentsWS",
+                "santander",
+                "generaZp"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: PaymentSantanderDTO DTO (see dto/PaymentSantanderDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.validateStatusOrder",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedido/validaEstatus?idOrden=&compraUnica=&pedidoTienda=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedido",
+                "validaEstatus"
+              ],
+              "query": [
+                {
+                  "key": "idOrden",
+                  "value": ""
+                },
+                {
+                  "key": "compraUnica",
+                  "value": ""
+                },
+                {
+                  "key": "pedidoTienda",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.getPurchaseHistorial",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedido/historial?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedido",
+                "historial"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.getPurchaseDetail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedido/historialDetalle?idOrden=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedido",
+                "historialDetalle"
+              ],
+              "query": [
+                {
+                  "key": "idOrden",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.sendEmailEcommers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/correo/correoPedidoNuevo?idOrden=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "correo",
+                "correoPedidoNuevo"
+              ],
+              "query": [
+                {
+                  "key": "idOrden",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.getTotalBag",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedido/total?idOrden=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedido",
+                "total"
+              ],
+              "query": [
+                {
+                  "key": "idOrden",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "BagService.updateAddress",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/pedido/actualizaDireccion?idOrden=&idDireccion=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "pedido",
+                "actualizaDireccion"
+              ],
+              "query": [
+                {
+                  "key": "idOrden",
+                  "value": ""
+                },
+                {
+                  "key": "idDireccion",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CollectionService",
+      "item": [
+        {
+          "name": "CollectionService.getCollections",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/coleccion/listado",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "coleccion",
+                "listado"
+              ],
+              "query": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CollectionService.getCategoriesMenu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/coleccion/items",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "coleccion",
+                "items"
+              ],
+              "query": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CollectionService.getMarcas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/coleccion/marcas?idColeccion=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "coleccion",
+                "marcas"
+              ],
+              "query": [
+                {
+                  "key": "idColeccion",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "ListProductsService",
+      "item": [
+        {
+          "name": "ListProductsService.addFavorites",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/agregaFavoritos",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "agregaFavoritos"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: FavoriteDTO DTO (see dto/FavoriteDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ListProductsService.deleteFavorite",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/eliminaFavoritos?llave=&idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "eliminaFavoritos"
+              ],
+              "query": [
+                {
+                  "key": "llave",
+                  "value": ""
+                },
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ListProductsService.getProductsSearch",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/producto/busqueda?idCliente=&tag=&pagina=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "producto",
+                "busqueda"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "tag",
+                  "value": ""
+                },
+                {
+                  "key": "pagina",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ListProductsService.getProducts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/coleccion/listaProductos?idCliente=&idLis=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "coleccion",
+                "listaProductos"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "idLis",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ListProductsService.getNProducts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/coleccion/listaNProductos?idCliente=&idLis=&n=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "coleccion",
+                "listaNProductos"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "idLis",
+                  "value": ""
+                },
+                {
+                  "key": "n",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ListProductsService.getProductsPreferences",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/productosPreferidos?idCliente=&n=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "productosPreferidos"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "n",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ListProductsService.getProductsOffer",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/preferencia/ofertas?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "preferencia",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ListProductsService.getProductsTop",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/preferencia/topProductos?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "preferencia",
+                "topProductos"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ListProductsService.getProductsNews",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/producto/novedades?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "producto",
+                "novedades"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ListProductsService.getProductOptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/producto/opcionInventario?tipo=&color=&idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "producto",
+                "opcionInventario"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": ""
+                },
+                {
+                  "key": "color",
+                  "value": ""
+                },
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ListProductsService.deleteTokenNotification",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/socioToken/elimina?idCliente=&token=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "socioToken",
+                "elimina"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "token",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ListProductsService.getValidaVersion",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/version/valida?v=&origen=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "version",
+                "valida"
+              ],
+              "query": [
+                {
+                  "key": "v",
+                  "value": ""
+                },
+                {
+                  "key": "origen",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ListProductsService.getConfigInit",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/configIni?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "configIni"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "NotificationService",
+      "item": [
+        {
+          "name": "NotificationService.getListNotificationByUser",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/notificacion/getAll?idCliente=&p=&n=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "notificacion",
+                "getAll"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "p",
+                  "value": ""
+                },
+                {
+                  "key": "n",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "ProductService",
+      "item": [
+        {
+          "name": "ProductService.addFavorites",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/agregaFavoritos",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "agregaFavoritos"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: FavoriteDTO DTO (see dto/FavoriteDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ProductService.getProductSizes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/producto/disponible?llave=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "producto",
+                "disponible"
+              ],
+              "query": [
+                {
+                  "key": "llave",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ProductService.getProductGeneral",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/producto/generales?codigo=&idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "producto",
+                "generales"
+              ],
+              "query": [
+                {
+                  "key": "codigo",
+                  "value": ""
+                },
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ProductService.getProductShots",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/coleccion/tomasExtra?llave=&codigo=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "coleccion",
+                "tomasExtra"
+              ],
+              "query": [
+                {
+                  "key": "llave",
+                  "value": ""
+                },
+                {
+                  "key": "codigo",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ProductService.deleteFavorites",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/eliminaFavoritos?llave=&idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "eliminaFavoritos"
+              ],
+              "query": [
+                {
+                  "key": "llave",
+                  "value": ""
+                },
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ProductService.savePreferences",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/guardaPreferencia",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "guardaPreferencia"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: PreferencesDTO DTO (see dto/PreferencesDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "PurchaseRegistrationService",
+      "item": [
+        {
+          "name": "PurchaseRegistrationService.recoveryPurchaseData",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/registroVenta/detalleVentaApp?idOrden=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "registroVenta",
+                "detalleVentaApp"
+              ],
+              "query": [
+                {
+                  "key": "idOrden",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PurchaseRegistrationService.addAppreciation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/registroVenta/actualizaValoracion?idOrden=&valoracion=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "registroVenta",
+                "actualizaValoracion"
+              ],
+              "query": [
+                {
+                  "key": "idOrden",
+                  "value": ""
+                },
+                {
+                  "key": "valoracion",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "StoresService",
+      "item": [
+        {
+          "name": "StoresService.getStores",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/sucursal/todo",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "sucursal",
+                "todo"
+              ],
+              "query": []
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "UserService",
+      "item": [
+        {
+          "name": "UserService.validateMember",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/validaBeneficio?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "validaBeneficio"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.getUserGeneral",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/generales?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "generales"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.addUserGeneral",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/agregaGenerales",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "agregaGenerales"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: UserGeneralDTO DTO (see dto/UserGeneralDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.changeUserPassword",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/acceso/cambiaPassword?passOld=&passNew=&idSocio=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "acceso",
+                "cambiaPassword"
+              ],
+              "query": [
+                {
+                  "key": "passOld",
+                  "value": ""
+                },
+                {
+                  "key": "passNew",
+                  "value": ""
+                },
+                {
+                  "key": "idSocio",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.addAddress",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/agregaDireccion",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "agregaDireccion"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: UserAddressDTO DTO (see dto/UserAddressDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.getAddresses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/obtieneDirecciones?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "obtieneDirecciones"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.delAddress",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/eliminaDireccion?idDireccion=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "eliminaDireccion"
+              ],
+              "query": [
+                {
+                  "key": "idDireccion",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.addFavorite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/agregaFavoritos",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "agregaFavoritos"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: FavoriteDTO DTO (see dto/FavoriteDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.delFavorite",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/eliminaFavoritos?llave=&idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "eliminaFavoritos"
+              ],
+              "query": [
+                {
+                  "key": "llave",
+                  "value": ""
+                },
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.getFavorites",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/obtieneFavoritos?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "obtieneFavoritos"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.replicaFavorites",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/replicaFavoritos?idCliente=&token=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "replicaFavoritos"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "token",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.replicaBag",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/replicaCarrito?idCliente=&token=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "replicaCarrito"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "token",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.getPreferencesCategories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/obtieneCatePref",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "obtieneCatePref"
+              ],
+              "query": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.delUser",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/eliminaCliente?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "eliminaCliente"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.inputText",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/questions/ask?input=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "questions",
+                "ask"
+              ],
+              "query": [
+                {
+                  "key": "input",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.recoverPassword",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/acceso/recuperaPassword?c=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "acceso",
+                "recuperaPassword"
+              ],
+              "query": [
+                {
+                  "key": "c",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.validateRecoveryPass",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/password/recuperaPassword?token=&correo=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "password",
+                "recuperaPassword"
+              ],
+              "query": [
+                {
+                  "key": "token",
+                  "value": ""
+                },
+                {
+                  "key": "correo",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.sendEmailDev",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/devolucion/correo?correo=&idOrden=&telefono=&nProductos=&motivos=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "devolucion",
+                "correo"
+              ],
+              "query": [
+                {
+                  "key": "correo",
+                  "value": ""
+                },
+                {
+                  "key": "idOrden",
+                  "value": ""
+                },
+                {
+                  "key": "telefono",
+                  "value": ""
+                },
+                {
+                  "key": "nProductos",
+                  "value": ""
+                },
+                {
+                  "key": "motivos",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: List DTO (see dto/List.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.sendEmailInvoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/devolucion/correoFac",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "devolucion",
+                "correoFac"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "// body: InvoiceDTO DTO (see dto/InvoiceDTO.java)",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.getLoyaltyClient",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/loyalty/clientesGenerales?idCliente=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "loyalty",
+                "clientesGenerales"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.getHistoryPoints",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/loyalty/historialPuntos?strBusqueda=&n=&r=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "loyalty",
+                "historialPuntos"
+              ],
+              "query": [
+                {
+                  "key": "strBusqueda",
+                  "value": ""
+                },
+                {
+                  "key": "n",
+                  "value": ""
+                },
+                {
+                  "key": "r",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.getColony",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/colonias?cp=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "colonias"
+              ],
+              "query": [
+                {
+                  "key": "cp",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.setColorFavorite",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/colorFavorito?idCliente=&color=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "colorFavorito"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "color",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.activeScheme",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/loyalty?idCliente=&telefono=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "loyalty"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "telefono",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.linkTicketLoyalty",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/loyalty/vinculaTicket?idCliente=&ticket=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "loyalty",
+                "vinculaTicket"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "ticket",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.saveCP",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/cliente/actualizaCP?idCliente=&cp=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "cliente",
+                "actualizaCP"
+              ],
+              "query": [
+                {
+                  "key": "idCliente",
+                  "value": ""
+                },
+                {
+                  "key": "cp",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UserService.getBases",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://apps.grupopakar.com.mx:8443/ZapateriasPakarWS/info/img?propiedad=",
+              "protocol": "https",
+              "host": [
+                "apps.grupopakar.com.mx"
+              ],
+              "port": "8443",
+              "path": [
+                "ZapateriasPakarWS",
+                "info",
+                "img"
+              ],
+              "query": [
+                {
+                  "key": "propiedad",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
