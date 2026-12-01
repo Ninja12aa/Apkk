@@ -37,6 +37,7 @@ podría, cambiando solo el parámetro:
 | `registroVenta/detalleVentaApp` / `actualizaValoracion` | Ver o modificar el detalle/valoración de pedidos ajenos |
 | `cliente/generales` | Leer datos personales de otro cliente |
 | `loyalty/clientesGenerales`, `historialPuntos` | Ver puntos de lealtad de otro cliente |
+| `socioToken/guardar` (`NotificationTokenDTO.idSocio`) | Registrar el **propio dispositivo** como receptor de las notificaciones push de otro `idSocio` — secuestro de notificaciones (códigos, estatus de pedido, promos) destinadas a otra persona |
 
 **Hay que confirmar en el backend** si realmente no valida que el `idCliente`/`idOrden`
 de la URL corresponda al usuario autenticado. Si es así, esto es un **IDOR /
@@ -123,6 +124,58 @@ Ya reportado antes (ver `docs/API_ENDPOINTS.md` y el PoC enviado por archivo).
 `Util.createJwt()` firma con una clave HMAC-SHA256 hardcodeada en el APK. Combinado
 con el hallazgo #1, cualquiera puede generar un token "válido" sin pasar por
 `acceso/login`, porque ese token nunca prueba identidad real de todas formas.
+
+---
+
+## 2b. [Crítico — requiere confirmación en backend] El precio de cada producto se manda en `addBag`, no se vuelve a calcular en el servidor
+
+**Dónde:** `screens/ProductScreenKt.java` + `dto/BagDTO.java` + `services/BagService.java`.
+
+Al agregar un producto al carrito, la app construye el `BagDTO` así:
+```java
+BagDTO bagDTO = new BagDTO(
+    idUser, null, null, codigoVariante, llave, talla, titulo, url, tipo,
+    cantidad,
+    tallaSeleccionada.getPrecio(),         // <- precio normal, lo manda el cliente
+    tallaSeleccionada.getPrecioOferta(),   // <- precio de oferta, lo manda el cliente
+    Strings.accion_add, 0, 0, null, null, null, 245766, null);
+```
+y lo envía tal cual en el body JSON de:
+```
+POST ZapateriasPakarWS/pedido/agregaAlCarrito       (ADD_BOLSA)
+POST ZapateriasPakarWS/pedidosTienda/agregaAlCarrito (ADD_BOLSA_TIENDA)
+POST ZapateriasPakarWS/pedido/carritoTem            (COMPRAR_AHORA)
+POST ZapateriasPakarWS/pedidosTienda/carritoTem     (COMPRAR_AHORA_TIENDA)
+```
+
+Es verdad que `tallaSeleccionada.getPrecio()` viene originalmente de una
+respuesta del servidor (`GEN_PRODUCTO` / `PRODUCTO_TALLAS`) y el usuario no
+lo edita a mano en ninguna pantalla — pero ese valor **viaja de vuelta al
+servidor dentro del body de `addBag`**, y como no hay certificate pinning
+(hallazgo #6), **cualquiera que intercepte esa petición puede cambiar
+`precio`/`prefioOferta` antes de que llegue al servidor**, exactamente
+igual que con el `importe` de Santander (hallazgo #3), pero un paso antes.
+
+**Por qué es más grave que el hallazgo #3 si se confirma:** el hallazgo #3
+solo afecta al método de pago Santander. Este, si el backend usa el
+`precio` que vino en `agregaAlCarrito` para calcular el total del pedido
+(en vez de volver a consultar su propio catálogo de productos por
+`codigoVariante`/`llave` al momento de armar el carrito o de confirmar la
+compra), **afecta a TODOS los métodos de pago, incluyendo contra entrega**
+— ahí no hay ni siquiera una pasarela de por medio que pudiera detectar un
+monto anómalo; el pedido simplemente se registraría y se entregaría al
+precio manipulado.
+
+**No se puede confirmar leyendo solo el cliente** — es la misma pregunta de
+fondo que el hallazgo #3, pero para el carrito en general: *¿el backend
+recalcula el precio de cada línea del pedido contra su catálogo al agregar
+al carrito y/o al confirmar la compra, o confía en el `precio` que vino en
+el body de `agregaAlCarrito`?*
+
+**Recomendación:** que `pedido/agregaAlCarrito` (y las variantes de tienda)
+ignoren `precio`/`prefioOferta` si vienen del cliente, y los recalculen
+siempre consultando el catálogo real por `codigoVariante`/`llave` en el
+servidor — igual que se recomienda para el hallazgo #3.
 
 ---
 
@@ -412,6 +465,22 @@ cuota/facturación de otras APIs de Google a nombre del proyecto.
 
 ---
 
+## 11b. [Informativo] `sanitizeInputText` no es un filtro de seguridad, solo normaliza texto
+
+**Dónde:** `utils/Util.java`, método `sanitizeInputText()`.
+
+El nombre sugiere que limpia entradas de usuario por seguridad, pero solo
+convierte caracteres Unicode "estilizados" (negrita/cursiva matemática
+usada para esquivar filtros de palabras, ej. 𝐇𝐨𝐥𝐚 → Hola) a su
+equivalente ASCII normal — no es una defensa contra inyección, XSS ni
+nada similar. No es grave por sí solo, solo una aclaración para que nadie
+en el equipo asuma que ese método protege contra inyecciones: la
+validación real de lo que el usuario escribe (campo `input` de
+`questions/ask`, textos de reseñas/devoluciones, etc.) tiene que vivir en
+el backend.
+
+---
+
 ## 11. [Informativo] PII en parámetros de URL
 
 Varios endpoints mandan correo, teléfono, CP o nombre como query params en
@@ -427,6 +496,7 @@ sensibles del query string al body cuando el método lo permita.
 |---|---|---|---|
 | 1 | Crítico | JWT no identifica al usuario real → posible IDOR total (requiere confirmar en backend) | Alto (rediseño de auth) |
 | 1b | Crítico (requiere confirmar) | Bandera `apiLogin` podría permitir iniciar sesión como cualquier usuario solo con su correo | Medio (quitar el bypass, usar token de un solo uso) |
+| 2b | Crítico (requiere confirmar) | `precio`/`prefioOferta` del carrito los manda el cliente en `agregaAlCarrito` → tampering de precio en CUALQUIER método de pago, incluido contra entrega | Bajo (que el servidor recalcule el precio por producto en vez de confiar en el del body) |
 | 2 | Crítico | Clave HMAC del JWT hardcodeada en el cliente | Medio (mover emisión al backend + rotar clave) |
 | 3 | Crítico | Monto a cobrar por Santander lo pone el cliente (`importe`) | Bajo (que el backend lo calcule, como ya hace con las otras 4 pasarelas) |
 | 3b | Crítico | `MainActivity` exportada abre URL externa en el WebView — explotable sin red | Bajo (whitelist de dominios al navegar) |
