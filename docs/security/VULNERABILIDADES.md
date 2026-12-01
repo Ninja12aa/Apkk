@@ -37,7 +37,7 @@ podría, cambiando solo el parámetro:
 | `registroVenta/detalleVentaApp` / `actualizaValoracion` | Ver o modificar el detalle/valoración de pedidos ajenos |
 | `cliente/generales` | Leer datos personales de otro cliente |
 | `loyalty/clientesGenerales`, `historialPuntos` | Ver puntos de lealtad de otro cliente |
-| `socioToken/guardar` (`NotificationTokenDTO.idSocio`) | Registrar el **propio dispositivo** como receptor de las notificaciones push de otro `idSocio` — secuestro de notificaciones (códigos, estatus de pedido, promos) destinadas a otra persona |
+| `socioToken/guardar`, `notificacion/getAll` | Secuestrar o leer las notificaciones de otro usuario — ver detalle en el hallazgo #1c |
 
 **Hay que confirmar en el backend** si realmente no valida que el `idCliente`/`idOrden`
 de la URL corresponda al usuario autenticado. Si es así, esto es un **IDOR /
@@ -48,6 +48,50 @@ pedidos. Es la causa raíz que hace explotable el hallazgo #2.
 `sub` = id real del usuario autenticado, y **cada endpoint debe verificar en el
 backend** que el recurso solicitado (`idCliente`, `idOrden`, etc.) pertenece al
 `sub` del token — nunca confiar en el id que manda el cliente.
+
+---
+
+## 1c. [Alto — parte de la familia IDOR del #1] Secuestro y lectura de notificaciones de otro usuario
+
+Dos endpoints de notificaciones heredan el mismo problema de fondo del
+hallazgo #1 (nada ata el `idCliente`/`idSocio` de la petición al usuario
+real detrás del JWT), con consecuencias concretas y fáciles de explicar:
+
+**a) Secuestrar las notificaciones push de otra persona.**
+`AccessService.setTokenNotification()` manda este body, **con todos los
+campos controlados por el cliente**, incluido a quién pertenecen
+(`idSocio`):
+```java
+// dto/NotificationTokenDTO.java
+NotificationTokenDTO(fecha, idAplicativo, idOrigen, idSocio, token)
+```
+```http
+POST ZapateriasPakarWS/socioToken/guardar
+{"idSocio": "<id de la víctima>", "token": "<el token FCM del dispositivo del atacante>",
+ "fecha": "...", "idAplicativo": 1, "idOrigen": 1}
+```
+Si el backend guarda un solo token activo por `idSocio` (patrón habitual),
+el resultado es que **la víctima deja de recibir sus notificaciones push
+y el atacante empieza a recibirlas en su lugar** (estatus de pedidos,
+promociones, lo que sea que la app notifique) — secuestro y negación de
+servicio al mismo tiempo. Si el backend permite varios tokens por
+`idSocio`, el atacante simplemente empieza a recibir copia de todo,
+sin que la víctima note nada.
+
+**b) Leer el historial de notificaciones de cualquier cliente.**
+```java
+// services/NotificationService.java
+endPoint(httpRequestBuilder, EndpointsURL.NOTIFICACIONES_GETALL);
+UtilsKt.parameter(httpRequestBuilder, "idCliente", str);   // cualquier id
+```
+```http
+GET ZapateriasPakarWS/notificacion/getAll?idCliente=<cualquiera>&p=1&n=50
+```
+
+**Recomendación:** igual que el hallazgo #1 — el backend debe derivar el
+`idCliente`/`idSocio` del usuario autenticado (una vez arreglada la
+identidad real en el JWT), nunca confiar en el que manda el cliente en
+estos dos endpoints.
 
 ---
 
@@ -626,6 +670,7 @@ sensibles del query string al body cuando el método lo permita.
 |---|---|---|---|
 | 1 | Crítico | JWT no identifica al usuario real → posible IDOR total (requiere confirmar en backend) | Alto (rediseño de auth) |
 | 1b | Crítico (requiere confirmar) | Bandera `apiLogin` podría permitir iniciar sesión como cualquier usuario solo con su correo | Medio (quitar el bypass, usar token de un solo uso) |
+| 1c | Alto | Secuestro/lectura de notificaciones de otro usuario (`socioToken/guardar`, `notificacion/getAll`) | Medio (mismo arreglo que #1: validar identidad real en backend) |
 | 2b | Crítico (requiere confirmar) | `precio`/`prefioOferta` del carrito los manda el cliente en `agregaAlCarrito` → tampering de precio en CUALQUIER método de pago, incluido contra entrega (la ruta más fácil de probar, sin pasarela de por medio) | Bajo (que el servidor recalcule el precio por producto en vez de confiar en el del body) |
 | 7b | Medio | La sesión local es solo un `idCliente` en texto plano, sin token de sesión real | Alto (requiere que el backend emita y valide tokens de sesión reales) |
 | 2 | Crítico | Clave HMAC del JWT hardcodeada en el cliente | Medio (mover emisión al backend + rotar clave) |
