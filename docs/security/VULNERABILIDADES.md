@@ -111,6 +111,61 @@ exactamente igual que ya hace para Mercado Pago/PayPal/Aplazo/Kueski.
 
 ---
 
+## 3b. [Crítico] `MainActivity` exportada abre cualquier URL externa en el WebView — explotable localmente sin red
+
+**Dónde:** `AndroidManifest.xml` (`MainActivity ... android:exported="true"`) +
+`MainActivity.java` + `utils/NavigationEventHandler.java` + `AppKt.java`.
+
+```java
+// MainActivity.onCreate() — lee extras de CUALQUIER Intent que abra la Activity
+String string = extras.getString("actividad");
+String string2 = extras.getString("url");
+if (string != null) {
+    NavigationEventHandler.INSTANCE.setNavigateTo(string);
+    NavigationEventHandler.INSTANCE.setUrl(string2);   // sin validar dominio
+}
+```
+```java
+// AppKt$App$4$1 — navega directo al WebView con esa URL, sin whitelist
+NavController.navigate(this.$navController, new WebView(url2));
+```
+
+El mismo par de extras (`actividad`, `url`) también los pone
+`FirebaseNotificationService.onMessageReceived()` al abrir `MainActivity` desde
+una notificación push — pero el punto importante es que **no hace falta
+Firebase para disparar esto**. Como `MainActivity` está `exported="true"`,
+**cualquier otra app instalada en el mismo teléfono** puede abrirla
+directamente con esos extras, sin pasar por notificaciones ni por la red:
+
+```java
+Intent i = new Intent();
+i.setClassName("com.grupopakar.zapateriaspakarapp",
+               "com.grupopakar.zapateriaspakarapp.MainActivity");
+i.putExtra("actividad", "web_view");
+i.putExtra("url", "https://sitio-falso-del-atacante.com/login-pakar");
+startActivity(i);
+```
+
+La app Pakar abre entonces su propio WebView mostrando esa página —el
+usuario la ve como parte de la app legítima (mismo ícono, misma ventana, sin
+barra de direcciones).
+
+**Riesgo:** phishing dentro de la app (pantalla de login o de pago falsa que
+imita a la real), y combinado con el hallazgo #7 (WebView con JavaScript +
+acceso a archivos locales), también lectura de archivos locales vía esa
+página controlada por el atacante. A diferencia de casi todos los demás
+hallazgos de este informe, **este no requiere interceptar tráfico ni ningún
+bug en el backend** — se dispara 100% en el dispositivo, con una app
+maliciosa simple y sin permisos especiales.
+
+**Recomendación:** validar en `MainActivity.onCreate()` que la `url` recibida
+pertenezca a una lista blanca de dominios propios (`grupopakar.com.mx`,
+`scpakarmx.com`, dominios de las pasarelas de pago) antes de navegar al
+WebView, y no confiar en extras de un `Intent` externo sin verificar su
+origen.
+
+---
+
 ## 4. [Alto] Contraseñas y tokens de recuperación viajan en la URL (query string), no en el body
 
 **Dónde:** `UserService.java`
@@ -282,7 +337,8 @@ sensibles del query string al body cuando el método lo permita.
 | 1 | Crítico | JWT no identifica al usuario real → posible IDOR total (requiere confirmar en backend) | Alto (rediseño de auth) |
 | 2 | Crítico | Clave HMAC del JWT hardcodeada en el cliente | Medio (mover emisión al backend + rotar clave) |
 | 3 | Crítico | Monto a cobrar por Santander lo pone el cliente (`importe`) | Bajo (que el backend lo calcule, como ya hace con las otras 4 pasarelas) |
-| 4 | Alto | Password/tokens de recuperación en query string | Bajo (cambiar GET→POST) |
+| 3b | Crítico | `MainActivity` exportada abre URL externa en el WebView — explotable sin red | Bajo (whitelist de dominios al navegar) |
+| 4 | Alto | Password/tokens de recuperación (incluida la contraseña nueva) en query string | Bajo (cambiar GET→POST) |
 | 5 | Alto | Cleartext traffic permitido globalmente | Bajo (quitar flag / NSC) |
 | 6 | Medio | Sin certificate pinning | Medio |
 | 7 | Medio | WebView de pago con JS + file access | Bajo |
