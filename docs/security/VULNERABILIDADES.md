@@ -518,6 +518,39 @@ cuota/facturación de otras APIs de Google a nombre del proyecto.
 
 ---
 
+## 11c. [Bajo — riesgo latente] `UserRegistrationDTO.toString()` incluye la contraseña en texto plano
+
+**Dónde:** `dto/UserRegistrationDTO.java`.
+
+```java
+public String toString() {
+    return "UserRegistrationDTO(nombre=" + this.nombre + ", apellido=" + this.apellido
+        + ", password=" + this.password + ", correo=" + this.correo + ...;
+}
+```
+
+Es el `toString()` que Kotlin genera automáticamente para una `data class`
+cuando no se sobreescribe a mano: imprime **todos** los campos, incluida
+la contraseña en texto plano. Hoy no encontré ningún punto del código que
+llame a este `toString()` y lo mande a un log, a Crashlytics ni a ningún
+reporte de errores (la app no usa Crashlytics), así que no es una fuga
+activa confirmada — pero es un riesgo latente: basta con que en el futuro
+alguien agregue un `Log.d(...)`, una excepción que incluya el objeto, o un
+SDK de monitoreo de crashes que capture el estado de la pantalla, para que
+la contraseña del usuario quede en logs del dispositivo o en un servicio
+de terceros sin que nadie lo note.
+
+**Recomendación:** sobreescribir `toString()` para excluir `password` (o
+anotar el campo para que el serializador/generador no lo incluya), igual
+en cualquier otro DTO que cargue credenciales o datos sensibles.
+
+**Sobre la UI:** verifiqué también cómo se oculta la contraseña en
+pantalla (`ui/components/ComponentsKt.InputTxOutline`) — usa
+`PasswordVisualTransformation()` y un ícono de mostrar/ocultar normal.
+Esa parte está bien implementada, no hay nada visible ahí.
+
+---
+
 ## 11b. [Informativo] `sanitizeInputText` no es un filtro de seguridad, solo normaliza texto
 
 **Dónde:** `utils/Util.java`, método `sanitizeInputText()`.
