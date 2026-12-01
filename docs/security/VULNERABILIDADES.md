@@ -177,6 +177,22 @@ ignoren `precio`/`prefioOferta` si vienen del cliente, y los recalculen
 siempre consultando el catálogo real por `codigoVariante`/`llave` en el
 servidor — igual que se recomienda para el hallazgo #3.
 
+**Por qué "contra entrega" es la ruta más fácil de probar esto:** el flujo
+de pago en efectivo (`registroVenta/contraEntrega`, hallazgo visto en
+`BagRepository.confirmOrder`) **solo manda el `idOrden`**, sin ningún dato
+de pago ni pasarela de por medio:
+```java
+// BagService.confirmOrder()
+endPoint(httpRequestBuilder, EndpointsURL.CONFIRMA_PEDIDO);
+UtilsKt.parameter(httpRequestBuilder, "idOrden", str);
+httpRequestBuilder.setMethod(HttpMethod.INSTANCE.getPost());
+```
+Si el precio ya quedó mal guardado desde `agregaAlCarrito`, confirmar un
+pedido contra entrega con ese precio manipulado **no pasa por ningún
+filtro adicional** (a diferencia de Santander, que al menos pasa por un
+proveedor de pago externo que podría -o no- detectar algo raro). Es la
+prueba de concepto más simple y la más urgente de descartar.
+
 ---
 
 ## 3. [Crítico] El monto a cobrar por Santander lo calcula y lo manda el cliente
@@ -390,6 +406,43 @@ del WebView solo a los dominios esperados de cada pasarela.
 
 ---
 
+## 7b. [Medio] La "sesión" local es solo un `idCliente` en texto plano, sin ninguna prueba
+
+**Dónde:** `models/UserModel.java` + `utils/DataStoreManager.java`.
+
+```java
+public final class UserModel {
+    private static String token = "";     // UUID de invitado (hallazgo ya documentado)
+    private static String idUser = "";    // <- esto es el idCliente real una vez logueado
+    ...
+}
+```
+
+Una vez que el usuario inicia sesión, lo único que la app guarda y usa en
+**todas** las pantallas (`HomeScreenKt`, `BagScreenKt`, `FavoritesScreenKt`,
+`ProductScreenKt`, etc., vía `UserModel.INSTANCE.getToken()`/`getIdUser()`)
+es ese `idCliente` en texto plano dentro del DataStore local (sin cifrar,
+ver hallazgo #8). No hay ningún token de sesión criptográfico que pruebe
+que esa persona inició sesión legítimamente — el "login" de la app, en la
+práctica, es "¿tienes guardado un `idCliente` válido?", y cada petición al
+backend solo repite ese mismo valor como parámetro (`idCliente=...`).
+
+**Relación con el hallazgo #1:** esto no es un bug nuevo independiente,
+sino la confirmación de que, del lado del cliente, **no hay ninguna capa
+extra de seguridad por encima del `idCliente` plano**. Si esos IDs son
+secuenciales o fáciles de adivinar (no lo pude confirmar sin una cuenta de
+prueba — es una pregunta para el backend), cualquiera con acceso físico o
+con herramientas de depuración al teléfono (o directamente llamando a la
+API, por el hallazgo #1) podría "convertirse" en otro cliente simplemente
+cambiando ese valor, sin pasar por login en ningún momento.
+
+**Recomendación:** no depende solo de arreglar el #1 — el cliente debería
+guardar un token de sesión opaco que el servidor emita y pueda revocar
+(no el `idCliente` mismo), y ese token —no el id— debería ser lo que se
+manda en cada petición autenticada.
+
+---
+
 ## 8. [Bajo-Medio] `allowBackup="true"`
 
 **Dónde:** `AndroidManifest.xml`
@@ -496,7 +549,8 @@ sensibles del query string al body cuando el método lo permita.
 |---|---|---|---|
 | 1 | Crítico | JWT no identifica al usuario real → posible IDOR total (requiere confirmar en backend) | Alto (rediseño de auth) |
 | 1b | Crítico (requiere confirmar) | Bandera `apiLogin` podría permitir iniciar sesión como cualquier usuario solo con su correo | Medio (quitar el bypass, usar token de un solo uso) |
-| 2b | Crítico (requiere confirmar) | `precio`/`prefioOferta` del carrito los manda el cliente en `agregaAlCarrito` → tampering de precio en CUALQUIER método de pago, incluido contra entrega | Bajo (que el servidor recalcule el precio por producto en vez de confiar en el del body) |
+| 2b | Crítico (requiere confirmar) | `precio`/`prefioOferta` del carrito los manda el cliente en `agregaAlCarrito` → tampering de precio en CUALQUIER método de pago, incluido contra entrega (la ruta más fácil de probar, sin pasarela de por medio) | Bajo (que el servidor recalcule el precio por producto en vez de confiar en el del body) |
+| 7b | Medio | La sesión local es solo un `idCliente` en texto plano, sin token de sesión real | Alto (requiere que el backend emita y valide tokens de sesión reales) |
 | 2 | Crítico | Clave HMAC del JWT hardcodeada en el cliente | Medio (mover emisión al backend + rotar clave) |
 | 3 | Crítico | Monto a cobrar por Santander lo pone el cliente (`importe`) | Bajo (que el backend lo calcule, como ya hace con las otras 4 pasarelas) |
 | 3b | Crítico | `MainActivity` exportada abre URL externa en el WebView — explotable sin red | Bajo (whitelist de dominios al navegar) |
