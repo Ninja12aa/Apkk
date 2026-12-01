@@ -305,6 +305,30 @@ no terminen en el artefacto de `release`.
 
 ---
 
+## 9b. [Bajo] Sin ofuscación/minificación del código (R8/ProGuard desactivado o inefectivo)
+
+**Evidencia:** todo este análisis fue posible porque, al descompilar
+`base.apk` con jadx, las clases, métodos y variables de la app
+(`EndpointsURL`, `Util.createJwt`, `UserService.changeUserPassword`,
+`PaymentSantanderDTO`, etc.) **se recuperan con sus nombres originales**, sin
+ningún renombrado tipo `a.b.c()`. Esto no es, por sí solo, una
+vulnerabilidad, pero es la razón por la que fue tan sencillo encontrar los
+hallazgos 1-3b: con el código minificado/ofuscado, la clave HMAC, los nombres
+de parámetros sensibles y la lógica de autorización habrían sido mucho más
+difíciles de localizar.
+
+**Recomendación:** activar `minifyEnabled true` / R8 en modo release (ya
+viene con Android Gradle Plugin) para el build de Google Play. No sustituye
+arreglar los hallazgos de fondo, pero sube el costo de hacer lo mismo que
+hicimos aquí.
+
+**Revisión de librerías nativas (`.so`):** se revisaron los 4 binarios
+nativos del split `arm64_v8a` (`libbarhopper_v3.so` de ML Kit, más utilidades
+de CameraX/DataStore/Compose) — son librerías propietarias de Google sin
+código propio de la app, y no se encontraron secretos propios embebidos ahí.
+
+---
+
 ## 10. [Informativo] Clave de Google API embebida en el APK
 
 Encontrada en `resources.arsc` (recurso `google_api_key` / Firebase):
