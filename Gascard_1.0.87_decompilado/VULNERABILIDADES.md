@@ -85,14 +85,64 @@ si el servidor en verdad exige ese código** (el código Dart que llama a estas 
 es legible desde aquí), pero que la propia app esté diseñada con este flujo de dos pasos
 es una señal positiva, a diferencia de lo que se vio en las otras apps.
 
-## 3. [Positivo] Se usa almacenamiento cifrado para datos sensibles
+## 3. [Mixto — matiza el punto anterior] Hay almacenamiento cifrado, pero el perfil y la tarjeta parecen guardarse en una base local SIN cifrar
 
 Aparece la clase `FlutterSecureStoragePlatform` en el binario — es el paquete
 `flutter_secure_storage`, que guarda datos usando el Keystore/Keychain del sistema
-(cifrado real), no un archivo plano. Esto contrasta con el hallazgo de Chedraui (sesión
-guardada sin cifrar vía `redux-persist`/`AsyncStorage`). No se pudo confirmar *qué* datos
-en concreto se guardan ahí (podría ser solo una preferencia sin importancia), pero que la
-app incluya y presumiblemente use este mecanismo es buena práctica.
+(cifrado real). Eso sigue siendo positivo para lo que sea que guarde ahí (probablemente
+el token de sesión).
+
+Pero al mapear los nombres de archivo del proyecto (`package:gascard/...`, que
+sobrevivieron en el binario) aparece **otro** mecanismo de almacenamiento local, separado
+del anterior:
+
+```
+domain/entities/local_storage/customer_entity_hive.dart
+domain/entities/local_storage/point_card_entity_hive.dart
+infrastructure/datasources/hive_local_storage.datasource.dart
+```
+
+Estas clases usan **Hive**, una base de datos local de Dart que, por defecto, **guarda
+los datos en un archivo sin cifrar** en el almacenamiento de la app — a menos que se
+configure explícitamente con un `HiveAesCipher`. Se buscó esa configuración
+(`HiveAesCipher`, `encryptionCipher`) en todo el binario y **no aparece en ningún
+lado**, lo que sugiere que Hive se está usando en su modo por defecto, sin cifrar.
+
+Los nombres de las entidades (`customer_entity_hive`, `point_card_entity_hive`) indican
+que ahí se cachea localmente **el perfil del cliente y los datos de la tarjeta/puntos**
+— es decir, el mismo tipo de dato sensible, pero guardado de forma distinta y menos
+segura que el token de sesión.
+
+**Arreglo:** si `flutter_secure_storage` ya está integrado en el proyecto, usar
+`HiveAesCipher` con una clave derivada y guardada vía `flutter_secure_storage` para
+cifrar la base de Hive también — no solo el token, sino cualquier caja (`box`) de Hive
+que contenga datos personales o de la tarjeta.
+
+---
+
+## 3.1 [Medio] Falta `android:allowBackup="false"` — el default de Android es dejarlo en `true`
+
+A diferencia de Puntada y Chedraui (que sí lo declaran explícitamente en `false`), el
+`<application>` de Gascard no incluye el atributo `allowBackup` en absoluto:
+
+```xml
+<application
+    android:label="Gascard"
+    android:name="com.pairip.application.Application"
+    ...
+    <!-- no hay android:allowBackup aquí -->
+>
+```
+
+Cuando no se declara, **Android usa `true` por defecto**. Eso permite que los datos
+privados de la app (incluida la base de Hive del punto 3, si no se cifra) se puedan
+extraer mediante `adb backup` en dispositivos que lo permitan, o mediante mecanismos de
+respaldo del fabricante — sin necesitar root.
+
+**Arreglo:** agregar `android:allowBackup="false"` explícitamente en el
+`AndroidManifest.xml` (o, si de verdad se necesita backup, usar
+`android:dataExtractionRules`/`android:fullBackupContent` para excluir específicamente
+los archivos de Hive y cualquier dato sensible).
 
 ## 4. [Bajo] DSN de Sentry expuesto (riesgo menor, es el diseño normal de Sentry)
 
@@ -133,7 +183,8 @@ esta app en particular, hasta donde se pudo ver.
 | # | Hallazgo | Severidad |
 |---|----------|-----------|
 | 2 | Cambiar teléfono/tarjeta exige código previo (control positivo, sin confirmar servidor) | — |
-| 3 | Uso de `flutter_secure_storage` (control positivo) | — |
+| 3 | Perfil y tarjeta cacheados en Hive sin cifrar (mientras la sesión sí usa secure storage) | Medio |
+| 3.1 | Sin `android:allowBackup="false"` — el backup de la app queda permitido por default | Medio |
 | 4 | DSN de Sentry expuesto | Bajo |
 | 5 | Claves de Google sin confirmar restricción | Bajo |
 
