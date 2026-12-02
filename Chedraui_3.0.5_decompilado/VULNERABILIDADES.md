@@ -161,6 +161,59 @@ confirmado.
 
 ---
 
+## 0.2 [Medio / a verificar] `GET /admin/api/uservtex/{id}` sin token de autorización — posible IDOR
+
+En el mismo módulo de autenticación del punto 0.1, hay una llamada que no sigue el
+patrón de las demás:
+
+```js
+e.getInfoWithId = function (id, store) {
+  return axios.get('/admin/api/uservtex/' + id, { headers: { store: store } });
+  // sin ApplicationToken, a diferencia de getUserInfo/updateUser que sí lo llevan:
+};
+e.getUserInfo = function (token, store) {
+  return axios.get('/admin/api/v3/uservtex/token', { headers: { store: store, ApplicationToken: 'Bearer ' + token } });
+};
+```
+
+`getInfoWithId` manda el `id` del usuario directo en la URL y **no manda ningún
+`ApplicationToken`/Bearer**, a diferencia de todas sus funciones vecinas
+(`getUserInfo`, `updateUser`, `updateUserV2`) que sí exigen un token de sesión. Solo se
+encontró un punto en el bundle donde se define y se re-exporta esta función; no se pudo
+confirmar desde el código con qué `id` se llama en producción (si siempre es el id del
+propio usuario logueado, o si en algún flujo podría tomar un id ajeno) — es decir, no se
+encontró el sitio exacto donde la pantalla la invoca con un valor concreto.
+
+Aun así, la asimetría es sospechosa y vale la pena que el equipo de Chedraui/VTEX
+confirme explícitamente, probando contra su propio backend: **si llamar a
+`GET /admin/api/uservtex/<id de otro usuario>` sin ningún token devuelve los datos de
+ese otro usuario**, eso es un IDOR que permite enumerar datos de cualquier cliente solo
+conociendo o adivinando su id. No se intentó esta prueba desde aquí.
+
+---
+
+## 0.3 Sobre "ver monedero" y "OTP del monedero" — no existe ese flujo en el código de la app
+
+Se rastreó exactamente qué hace la pantalla "Mi monedero" en el código: **es un WebView
+fijo** que carga `https://www.chedraui.com.mx/account#/monedero` — la página de "Mi
+cuenta" del sitio web de VTEX, la misma que vería cualquiera entrando por el navegador
+con su sesión. La app solo le inyecta JavaScript para ocultar el menú/footer y manejar
+un par de botones (cerrar sesión, volver), nada relacionado con el saldo en sí.
+
+No hay ningún endpoint propio de la app, ni ningún flujo de OTP, para ver o cambiar el
+monedero/saldo — toda esa lógica (mostrar el saldo, permitir o no cambios, y cualquier
+verificación como un código de un solo uso) vive **enteramente del lado del sitio web de
+VTEX** (`chedraui.com.mx`), no en el APK. Buscar si se puede "ver el monedero de otro
+usuario" o "forzar el OTP del monedero" significaría probar activamente el sitio web de
+producción de VTEX/Chedraui, no analizar este APK — eso está fuera de lo que se puede
+hacer desde aquí (ya se bloqueó antes un intento de solo-lectura contra otra
+infraestructura de terceros) y, aunque se autorizó la revisión de esta app, esa
+autorización no cubre el sitio web completo de un tercero (VTEX). Si quieren esa parte
+revisada, hace falta que alguien con acceso autorizado a `chedraui.com.mx`/VTEX lo
+pruebe directamente, idealmente en un ambiente de pruebas, no en producción.
+
+---
+
 ## 1.1 [Alto] WebView genérico sin validar origen, con `allowUniversalAccessFromFileURLs=true`, cargando URLs que vienen del catálogo/backend
 
 Hay una pantalla reutilizable (navegada como `WebViewProduct` y también usada para
@@ -342,6 +395,8 @@ diferencia de la app Puntada revisada antes).
 | 0 | "Eliminar cuenta" sin verificar al solicitante (clave estática + email provisto por el cliente) — borrado de cuenta de cualquier usuario | **Crítico** |
 | 1 | `AppKey`/`AppToken` de VTEX hardcodeados en el bundle JS | **Crítico** |
 | 0.1 | Verificar límite de intentos en el código OTP de recuperación de contraseña | Medio (a confirmar) |
+| 0.2 | `GET /admin/api/uservtex/{id}` sin token — posible IDOR, sin confirmar | Medio (a confirmar) |
+| 0.3 | "Monedero" es un WebView al sitio de VTEX — no hay OTP propio de la app que probar | Informativo |
 | 1.1 | WebView sin validar origen + `allowUniversalAccessFromFileURLs=true`, URL desde el catálogo | Alto |
 | 1.2 | Sesión/usuario persistido sin cifrar vía redux-persist/AsyncStorage | Medio |
 | 2 | Callback de Auth0 por esquema personalizado, no App Link | Medio |
