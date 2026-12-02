@@ -51,6 +51,35 @@ ninguna circunstancia, ni siquiera en desarrollo.
 
 ---
 
+## 0.1 [Bajo-Medio / a verificar] El header "Integrity-Token" del login no parece generarse en ningún lado del código
+
+```java
+@POST("access/login")
+Observable<LoginResponse> loginUser(@Header("api-key") String str,
+                                     @Header("Integrity-Token") String str2,
+                                     @Body LoginRequest loginRequest);
+```
+
+El nombre sugiere que debería llevar un token de atestación de integridad del
+dispositivo/app (al estilo de la Play Integrity API de Google, para detectar apps
+modificadas, emuladores o dispositivos rooteados antes de aceptar un login). Se buscó en
+todo el código propio de la app cualquier uso de `IntegrityManager`,
+`StandardIntegrityManager` o algo equivalente, y **no aparece en ningún lado** — el
+header está declarado en la interfaz de Retrofit, pero no se encontró el código que
+genere un valor real para él.
+
+Esto puede significar que el valor que se manda es vacío/nulo, o que ese dato se obtiene
+por una vía que no se pudo rastrear estáticamente (por ejemplo, desde un módulo nativo).
+Si el servidor no está, en los hechos, exigiendo y validando un token de integridad real
+en esta ruta, ese control de seguridad existe solo de nombre — cualquier cliente
+(incluida una versión modificada de la app) podría iniciar sesión igual.
+
+**Arreglo:** confirmar del lado del servidor si esta ruta realmente valida el
+`Integrity-Token`; si no, implementarlo con la Play Integrity API y rechazar logins sin
+un token válido y reciente.
+
+---
+
 ## 1. [Medio-Alto] Tráfico en claro permitido por default hacia prácticamente cualquier dominio
 
 ```xml
@@ -231,6 +260,7 @@ otras apps revisadas.
 | # | Hallazgo | Severidad |
 |---|----------|-----------|
 | 0 | Logs de depuración ("PRUEBAS") escriben CVV, NIP, contraseña y token de admin en el log | **Alto** |
+| 0.1 | "Integrity-Token" del login declarado pero sin generador visible en el código | Bajo-Medio (a confirmar) |
 | 1 | Cleartext permitido por default en casi todos los dominios | Medio-Alto |
 | 2 | Enlace `newUserNIP` sin `autoVerify`, dominio distinto (`.com` vs `.com.mx`) | Bajo |
 | 2.1 | `idUser`+`accessToken` como headers separados en toda la API — verificar validación cruzada en el servidor, especialmente en endpoints de administración (dinero, NIP) | Medio (a confirmar) |
