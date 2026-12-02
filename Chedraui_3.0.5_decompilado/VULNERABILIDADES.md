@@ -343,6 +343,39 @@ sin `ApplicationToken`, debe desactivarse (o exigir el mismo token que `v2`) de
 inmediato — es historial de compras de clientes reales expuesto sin ninguna
 autenticación.
 
+Mapeando el resto del flujo de pedidos aparecen dos rutas más con el mismo problema,
+para ver el **detalle de un pedido ya hecho** por su número:
+
+```js
+e.getOrder    = (orderNumber, store) => axios.get('/oms/v1/api/order/'      + orderNumber + '/' + store);
+e.getOneOrder = (orderNumber)        => axios.get('/api/oms/user/orders/'  + orderNumber);
+```
+
+Ninguna manda `ApplicationToken`. A diferencia del `orderFormId` del carrito (que VTEX
+genera como un identificador largo y aleatorio, difícil de adivinar), el **número de
+pedido** suele ser secuencial o al menos no diseñado para ser secreto — por lo que, si el
+servidor no exige sesión aquí tampoco, ver el pedido de otra persona podría ser tan
+simple como probar números de pedido cercanos al propio.
+
+---
+
+## 0.8 [Bajo] La respuesta de crear el pago se manda al log de la app en producción
+
+```js
+e.createPayment = (t, u, s) => ... console.log(v) ...   // v = la respuesta del servidor al crear el pago
+e.createPaymentV4 = (t, u, s) => ... console.log(v) ...
+```
+
+No es grave por sí solo (en un Android moderno, leer el `logcat` de otra app requiere
+permisos que ya no se otorgan a apps normales), pero es una mala práctica: la respuesta
+completa de crear un pago queda en el registro del sistema en una build de producción.
+Si esa respuesta incluye algo sensible (id de transacción, datos parciales del método de
+pago), queda expuesta a quien sí tenga acceso al dispositivo con depuración USB, o a
+herramientas de diagnóstico/crash-reporting que capturen logs.
+
+**Arreglo:** quitar los `console.log` de datos de respuesta en el código de
+producción (o asegurarse de que el bundler los elimine en el build de release).
+
 ---
 
 ## 1.1 [Alto] WebView genérico sin validar origen, con `allowUniversalAccessFromFileURLs=true`, cargando URLs que vienen del catálogo/backend
@@ -531,7 +564,8 @@ diferencia de la app Puntada revisada antes).
 | 0.4 | `verify` con solo el email llena el estado de "usuario logueado" — posible fuga de perfil sin auth | Medio-Alto (a confirmar) |
 | 0.5 | Login social: verificar que el backend valide el token del proveedor y no el email que manda el cliente | Bajo-Medio (a confirmar) |
 | 0.6 | Insertar/quitar artículos de la lista de compra de otro usuario por id, sin token | Medio (a confirmar) |
-| 0.7 | "Mis pedidos" v1 (historial de compras real) sin token, junto a la v2 que sí lo exige | **Medio-Alto** |
+| 0.7 | "Mis pedidos"/detalle de pedido (v1, `getOrder`, `getOneOrder`) sin token, junto a la v2 que sí lo exige | **Medio-Alto** |
+| 0.8 | Respuesta de crear el pago mandada al log en producción (`console.log`) | Bajo |
 | 1.1 | WebView sin validar origen + `allowUniversalAccessFromFileURLs=true`, URL desde el catálogo | Alto |
 | 1.2 | Sesión/usuario persistido sin cifrar vía redux-persist/AsyncStorage | Medio |
 | 2 | Callback de Auth0 por esquema personalizado, no App Link | Medio |
