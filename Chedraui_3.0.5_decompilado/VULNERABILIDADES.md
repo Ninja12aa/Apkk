@@ -13,6 +13,61 @@ organización, no desde aquí.
 
 ---
 
+## 0. [Crítico — el más grave de todos] Endpoint de "eliminar cuenta" sin verificar quién la pide: cualquiera puede borrar la cuenta de cualquier usuario
+
+Código real de la pantalla de "Eliminar cuenta" (confirmado leyendo el bundle):
+
+```js
+onPress: function () {
+  return axios.get('https://www.chedraui.com.mx/').then(function (t) {
+    if (t.VtexIdclientAutCookie_chedrauimx) {
+      var l = decodeJWT(t.VtexIdclientAutCookie_chedrauimx.value); // NO se verifica la firma, solo se decodifica
+      fetch('https://chedapimng-prod.azure-api.net/v1/vtex/bajaCliente', {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'Ocp-Apim-Trace': 'true',
+          vtexLogin: '[REDACTADO — clave estática de 16 caracteres, igual para todas las instalaciones]'
+        },
+        body: JSON.stringify({ email: l.sub })  // el email a borrar sale del propio cliente
+      })
+    }
+  })
+}
+```
+
+Dos problemas graves juntos:
+
+1. **El endpoint se autentica con una clave estática (`vtexLogin`) igual para todas las
+   instalaciones de la app**, visible en texto plano en el bundle (igual que el `AppKey`
+   de VTEX del punto 1) — no es un token de sesión, no cambia por usuario ni caduca.
+2. **El usuario a eliminar se identifica por el campo `email` del propio cuerpo de la
+   petición, que pone el cliente**, tomado de un JWT que la app solo decodifica (lee el
+   `sub`) sin verificar su firma contra nada. No se manda ningún token de sesión del
+   usuario que demuestre que quien pide el borrado es dueño de esa cuenta.
+
+Si el backend (`chedapimng-prod.azure-api.net`, Azure API Management) no hace ninguna
+otra verificación por su cuenta más allá de comprobar el header `vtexLogin`, esto
+significa que **cualquiera que tenga esta clave (extraíble del APK público, como aquí)
+puede pedir el borrado de la cuenta de cualquier usuario sabiendo solo su correo**,
+sin necesidad de su contraseña ni de ninguna sesión suya. Es una falla de autorización
+a nivel de objeto (IDOR) sobre una acción destructiva e irreversible, con impacto
+potencial de borrado masivo de cuentas de clientes reales.
+
+**Arreglo (el más urgente de todo este informe):**
+- El backend debe exigir el token de sesión del propio usuario autenticado (no solo el
+  header `vtexLogin` compartido) para resolver **a quién borrar** — nunca confiar en un
+  `email` que manda el cliente en el cuerpo de la petición.
+- Revocar/rotar inmediatamente la clave `vtexLogin` usada aquí.
+- Añadir confirmación adicional del lado servidor (p. ej. reenviar un correo de
+  confirmación antes de ejecutar el borrado) dado lo irreversible de la acción.
+- Auditar los logs de este endpoint en Azure APIM por solicitudes de baja que no
+  correspondan a un patrón normal de uso (muchas peticiones seguidas, correos que no
+  coinciden con sesiones activas, etc.), por si ya se ha abusado de esto.
+
+---
+
 ## 1. [Crítico] Credenciales de administrador de VTEX (`AppKey` + `AppToken`) hardcodeadas en el bundle de JS
 
 En `index.android.bundle`, en texto plano (valores reales **redactados a propósito en
@@ -247,6 +302,7 @@ diferencia de la app Puntada revisada antes).
 
 | # | Hallazgo | Severidad |
 |---|----------|-----------|
+| 0 | "Eliminar cuenta" sin verificar al solicitante (clave estática + email provisto por el cliente) — borrado de cuenta de cualquier usuario | **Crítico** |
 | 1 | `AppKey`/`AppToken` de VTEX hardcodeados en el bundle JS | **Crítico** |
 | 1.1 | WebView sin validar origen + `allowUniversalAccessFromFileURLs=true`, URL desde el catálogo | Alto |
 | 1.2 | Sesión/usuario persistido sin cifrar vía redux-persist/AsyncStorage | Medio |
