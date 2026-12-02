@@ -1,0 +1,17 @@
+package com.freshchat.consumer.sdk.service.e;
+
+import java.util.List;
+
+/* loaded from: classes3.dex */
+public class g implements j {
+    private List<String> eM;
+
+    public List<String> dG() {
+        return this.eM;
+    }
+
+    public g t(List<String> list) {
+        this.eM = list;
+        return this;
+    }
+}

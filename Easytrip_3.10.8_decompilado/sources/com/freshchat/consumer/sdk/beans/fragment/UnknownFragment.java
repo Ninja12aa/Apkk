@@ -1,0 +1,18 @@
+package com.freshchat.consumer.sdk.beans.fragment;
+
+/* loaded from: classes3.dex */
+public class UnknownFragment extends MessageFragment {
+    private String rawJsonOfUnsupportedType;
+
+    public UnknownFragment(int i) {
+        super(i);
+    }
+
+    public String getRawJsonOfUnsupportedType() {
+        return this.rawJsonOfUnsupportedType;
+    }
+
+    public void setRawJsonOfUnsupportedType(String str) {
+        this.rawJsonOfUnsupportedType = str;
+    }
+}

@@ -1,0 +1,17 @@
+package com.freshchat.consumer.sdk.service.e;
+
+import com.freshchat.consumer.sdk.beans.Message;
+
+/* loaded from: classes3.dex */
+public class q implements j {
+    private Message gz;
+
+    public Message dL() {
+        return this.gz;
+    }
+
+    public q j(Message message) {
+        this.gz = message;
+        return this;
+    }
+}

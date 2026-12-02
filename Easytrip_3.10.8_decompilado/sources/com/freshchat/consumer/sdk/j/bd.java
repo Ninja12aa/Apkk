@@ -1,0 +1,33 @@
+package com.freshchat.consumer.sdk.j;
+
+import android.content.Context;
+import com.freshchat.consumer.sdk.beans.UnsupportedFragmentConfig;
+
+/* loaded from: classes3.dex */
+public class bd {
+    public static void a(Context context, UnsupportedFragmentConfig unsupportedFragmentConfig) {
+        if (context == null) {
+            return;
+        }
+        try {
+            com.freshchat.consumer.sdk.b.e.i(context).bh(new ab().toJson(unsupportedFragmentConfig));
+        } catch (Exception e) {
+            q.a(e);
+        }
+    }
+
+    public static UnsupportedFragmentConfig bI(Context context) {
+        if (context == null) {
+            return null;
+        }
+        try {
+            String gm = com.freshchat.consumer.sdk.b.e.i(context).gm();
+            if (as.a(gm)) {
+                return (UnsupportedFragmentConfig) new ab().fromJson(gm, UnsupportedFragmentConfig.class);
+            }
+        } catch (Exception e) {
+            q.a(e);
+        }
+        return null;
+    }
+}

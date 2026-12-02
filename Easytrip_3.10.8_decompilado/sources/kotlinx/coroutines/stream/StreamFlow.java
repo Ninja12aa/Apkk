@@ -1,0 +1,107 @@
+package kotlinx.coroutines.stream;
+
+import androidx.exifinterface.media.ExifInterface;
+import j$.util.stream.Stream;
+import java.util.Iterator;
+import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
+import kotlin.Metadata;
+import kotlin.ResultKt;
+import kotlin.Unit;
+import kotlin.coroutines.Continuation;
+import kotlin.coroutines.intrinsics.IntrinsicsKt;
+import kotlin.jvm.Volatile;
+import kotlinx.coroutines.flow.Flow;
+import kotlinx.coroutines.flow.FlowCollector;
+
+/* JADX INFO: Access modifiers changed from: package-private */
+/* compiled from: Stream.kt */
+@Metadata(d1 = {"\u0000$\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\b\u0004\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u0002\n\u0002\b\u0003\n\u0002\u0018\u0002\n\u0002\b\u0002\b\u0002\u0018\u0000*\u0004\b\u0000\u0010\u00012\b\u0012\u0004\u0012\u00028\u00000\u0002B\u0015\u0012\f\u0010\u0004\u001a\b\u0012\u0004\u0012\u00028\u00000\u0003¢\u0006\u0004\b\u0005\u0010\u0006J!\u0010\n\u001a\u00020\t2\f\u0010\b\u001a\b\u0012\u0004\u0012\u00028\u00000\u0007H\u0096@ø\u0001\u0000¢\u0006\u0004\b\n\u0010\u000bR\u001a\u0010\u0004\u001a\b\u0012\u0004\u0012\u00028\u00000\u00038\u0002X\u0082\u0004¢\u0006\u0006\n\u0004\b\u0004\u0010\fR\u000b\u0010\u000e\u001a\u00020\r8\u0002X\u0082\u0004\u0082\u0002\u0004\n\u0002\b\u0019¨\u0006\u000f"}, d2 = {"Lkotlinx/coroutines/stream/StreamFlow;", ExifInterface.GPS_DIRECTION_TRUE, "Lkotlinx/coroutines/flow/Flow;", "j$/util/stream/Stream", "stream", "<init>", "(Lj$/util/stream/Stream;)V", "Lkotlinx/coroutines/flow/FlowCollector;", "collector", "", "collect", "(Lkotlinx/coroutines/flow/FlowCollector;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;", "Lj$/util/stream/Stream;", "Lkotlinx/atomicfu/AtomicBoolean;", "consumed", "kotlinx-coroutines-core"}, k = 1, mv = {1, 8, 0}, xi = 48)
+/* loaded from: classes4.dex */
+public final class StreamFlow<T> implements Flow<T> {
+    private static final AtomicIntegerFieldUpdater consumed$FU = AtomicIntegerFieldUpdater.newUpdater(StreamFlow.class, "consumed");
+
+    @Volatile
+    private volatile int consumed = 0;
+    private final Stream<T> stream;
+
+    public StreamFlow(Stream<T> stream) {
+        this.stream = stream;
+    }
+
+    /* JADX WARN: Removed duplicated region for block: B:16:0x005d A[Catch: all -> 0x0037, TRY_LEAVE, TryCatch #0 {all -> 0x0037, blocks: (B:11:0x0032, B:14:0x0057, B:16:0x005d), top: B:10:0x0032 }] */
+    /* JADX WARN: Removed duplicated region for block: B:31:0x0041  */
+    /* JADX WARN: Removed duplicated region for block: B:8:0x0024  */
+    @Override // kotlinx.coroutines.flow.Flow
+    /*
+        Code decompiled incorrectly, please refer to instructions dump.
+    */
+    public Object collect(FlowCollector<? super T> flowCollector, Continuation<? super Unit> continuation) {
+        StreamFlow$collect$1 streamFlow$collect$1;
+        int i;
+        StreamFlow<T> streamFlow;
+        FlowCollector flowCollector2;
+        Iterator<T> it;
+        if (continuation instanceof StreamFlow$collect$1) {
+            streamFlow$collect$1 = (StreamFlow$collect$1) continuation;
+            if ((streamFlow$collect$1.label & Integer.MIN_VALUE) != 0) {
+                streamFlow$collect$1.label -= Integer.MIN_VALUE;
+                Object obj = streamFlow$collect$1.result;
+                Object coroutine_suspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+                i = streamFlow$collect$1.label;
+                if (i != 0) {
+                    ResultKt.throwOnFailure(obj);
+                    if (!consumed$FU.compareAndSet(this, 0, 1)) {
+                        throw new IllegalStateException("Stream.consumeAsFlow can be collected only once".toString());
+                    }
+                    try {
+                        streamFlow = this;
+                        flowCollector2 = flowCollector;
+                        it = this.stream.iterator();
+                    } catch (Throwable th) {
+                        th = th;
+                        streamFlow = this;
+                        streamFlow.stream.close();
+                        throw th;
+                    }
+                } else {
+                    if (i != 1) {
+                        throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                    }
+                    it = (Iterator) streamFlow$collect$1.L$2;
+                    FlowCollector flowCollector3 = (FlowCollector) streamFlow$collect$1.L$1;
+                    streamFlow = (StreamFlow) streamFlow$collect$1.L$0;
+                    try {
+                        ResultKt.throwOnFailure(obj);
+                        flowCollector2 = flowCollector3;
+                    } catch (Throwable th2) {
+                        th = th2;
+                        streamFlow.stream.close();
+                        throw th;
+                    }
+                }
+                while (it.hasNext()) {
+                    T next = it.next();
+                    streamFlow$collect$1.L$0 = streamFlow;
+                    streamFlow$collect$1.L$1 = flowCollector2;
+                    streamFlow$collect$1.L$2 = it;
+                    streamFlow$collect$1.label = 1;
+                    if (flowCollector2.emit(next, streamFlow$collect$1) == coroutine_suspended) {
+                        return coroutine_suspended;
+                    }
+                }
+                streamFlow.stream.close();
+                return Unit.INSTANCE;
+            }
+        }
+        streamFlow$collect$1 = new StreamFlow$collect$1(this, continuation);
+        Object obj2 = streamFlow$collect$1.result;
+        Object coroutine_suspended2 = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+        i = streamFlow$collect$1.label;
+        if (i != 0) {
+        }
+        while (it.hasNext()) {
+        }
+        streamFlow.stream.close();
+        return Unit.INSTANCE;
+    }
+}

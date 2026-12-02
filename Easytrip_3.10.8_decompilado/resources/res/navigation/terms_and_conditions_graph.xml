@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/terms_and_conditions_graph"
+    app:startDestination="@+id/termsAndContidionsUpdatedFragment2">
+    <fragment
+        android:label="TermsAndContidionsUpdatedFragment"
+        android:name="com.easytrip.user.ui.fragments.home.termsandconditions.TermsAndContidionsUpdatedFragment"
+        android:id="@+id/termsAndContidionsUpdatedFragment2"/>
+</navigation>

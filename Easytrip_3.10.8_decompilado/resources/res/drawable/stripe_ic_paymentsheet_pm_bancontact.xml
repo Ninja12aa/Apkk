@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="16dp"
+    android:width="25dp"
+    android:viewportWidth="25"
+    android:viewportHeight="16">
+    <group>
+        <clip-path android:pathData="M0,3h25v10.0456h-25z"/>
+        <path
+            android:fillColor="@drawable/res_0x7f080029_stripe_ic_paymentsheet_pm_bancontact__0"
+            android:pathData="M4.9658,13.0457C8.7329,13.0457 10.6164,10.5342 12.5,8.0228H0V13.0457H4.9658Z"/>
+        <path
+            android:fillColor="@drawable/res_0x7f08002a_stripe_ic_paymentsheet_pm_bancontact__1"
+            android:pathData="M20.0342,3C16.2671,3 14.3836,5.5114 12.5,8.0228H25V3H20.0342Z"/>
+    </group>
+</vector>
