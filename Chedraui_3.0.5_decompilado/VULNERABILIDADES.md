@@ -178,17 +178,27 @@ e.getUserInfo = function (token, store) {
 
 `getInfoWithId` manda el `id` del usuario directo en la URL y **no manda ningún
 `ApplicationToken`/Bearer**, a diferencia de todas sus funciones vecinas
-(`getUserInfo`, `updateUser`, `updateUserV2`) que sí exigen un token de sesión. Solo se
-encontró un punto en el bundle donde se define y se re-exporta esta función; no se pudo
-confirmar desde el código con qué `id` se llama en producción (si siempre es el id del
-propio usuario logueado, o si en algún flujo podría tomar un id ajeno) — es decir, no se
-encontró el sitio exacto donde la pantalla la invoca con un valor concreto.
+(`getUserInfo`, `updateUser`, `updateUserV2`) que sí exigen un token de sesión.
 
-Aun así, la asimetría es sospechosa y vale la pena que el equipo de Chedraui/VTEX
-confirme explícitamente, probando contra su propio backend: **si llamar a
-`GET /admin/api/uservtex/<id de otro usuario>` sin ningún token devuelve los datos de
-ese otro usuario**, eso es un IDOR que permite enumerar datos de cualquier cliente solo
-conociendo o adivinando su id. No se intentó esta prueba desde aquí.
+**Qué datos devolvería:** no se puede saber con certeza desde el cliente (el código solo
+recibe "lo que responda el servidor" sin tipar los campos), pero por comparación con las
+funciones vecinas de perfil, los campos que se repiten en toda la app para el objeto de
+usuario de VTEX son `email`, `document`/`documentType` (documento de identidad, p. ej.
+RFC), `phone`, `gender` y nombre — es decir, datos personales del perfil, no datos
+financieros ni de tarjetas/saldo (nada de eso aparece asociado a esta función).
+
+**Matiz importante:** el identificador de la acción Redux que envuelve esta llamada
+(`GET_INFO_WITH_ID`) aparece **una sola vez en todo el bundle** — donde se define. Eso
+indica que **ninguna pantalla de la app la dispara realmente**; es una función
+exportada que no está conectada a ningún flujo de la interfaz. Eso no quiere decir que
+el endpoint no exista en el servidor (probablemente sí, alguien lo programó con un
+propósito), sino que dentro de esta versión de la app nadie la usa — por lo que el único
+camino realista para explotarla no es "usar la app", sino alguien leyendo el código del
+APK (como se hizo aquí) y llamando directamente a esa ruta con el id de otra persona, sin
+pasar por la app en absoluto.
+
+Sigue sin confirmarse si el servidor de verdad devuelve los datos sin pedir ningún
+token — eso solo lo puede probar alguien autorizado contra el backend real de Chedraui/VTEX.
 
 ---
 
