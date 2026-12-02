@@ -161,6 +161,48 @@ convierte el hash transmitido en el secreto real.
 
 ---
 
+## 4. [Medio] Pantalla de desarrollador accesible desde el menú normal, sin ningún candado
+
+**Dónde:** `MainMenuFlyout.Developer_Clicked()` → `DeveloperPage`.
+
+```csharp
+AnalyticsService.TrackSidebarNavigation("DeveloperPage");
+DeveloperPage mainPage = new DeveloperPage();
+App.SetMainPage((Page)(object)mainPage);
+```
+
+Busqué en todo el código cualquier condición que oculte esta opción del
+menú (build de debug, flag de configuración, gesto secreto como tocar 7
+veces la versión) — **no encontré ninguna**. A diferencia de otro botón del
+mismo menú (`btnPublifon`, que sí tiene su propia lógica de
+visibilidad), el botón de Desarrollador parece estar siempre visible en el
+build de producción.
+
+Esta pantalla (`DeveloperPage`) expone varias herramientas de diagnóstico
+directamente a cualquier usuario:
+- `GetFireBaseToken_Clicked` — reenvía/muestra el token push de Firebase.
+- `TestQRCode_Clicked` — llama a `/card/cardkeyqr` y muestra el QR/código de
+  barra crudo de la tarjeta.
+- `ShareCrashLog_Clicked` / `ViewCrashLog_Clicked` / `ClearCrashLog_Clicked`
+  — ver, compartir o borrar el log de errores local (`crash_log.txt`,
+  hasta 500 líneas, con tipo de excepción, mensaje y stack trace completo).
+- `TestLocationService_Clicked`, `TestDigitalCard_Clicked`, `LaunchApp_Clicked`,
+  manejo de portapapeles (`CopyPasteboard`/`SetPasteBoard`/`ReadPasteBoard`).
+
+**Riesgo:** aunque la mayoría de estas acciones operan sobre los datos del
+propio usuario (su token, su tarjeta, su log), es una superficie de
+diagnóstico que no debería estar expuesta en producción — un stack trace
+compartido por `ShareCrashLog` podría incluir detalles internos (nombres de
+clases, rutas de API, mensajes de excepción con datos de la petición) que
+ayudan a mapear el funcionamiento interno del backend a quien decida
+investigar la app.
+
+**Recomendación:** ocultar o eliminar `DeveloperPage` del build de
+producción (compilarla condicionalmente con `#if DEBUG`, o detrás de un
+flag remoto que solo el equipo de QA pueda activar).
+
+---
+
 ## Nota positiva
 
 `SecureStorage.Default` (API de .NET MAUI respaldada por el Keystore de
@@ -186,6 +228,7 @@ que no hereda ese problema aunque `MainActivity` también esté exportada.
 | 1 | Crítico | Clave hardcodeada (`cwi0206132q1`) usada para "firmar" login/registro/recuperación de contraseña/validación de app → forjable por cualquiera | Medio (HMAC server-side, nonce de servidor) |
 | 2 | Medio | Esquema de firma post-login sin HMAC real, solo SHA1 de campos conocidos | Medio (mismo arreglo que el 1) |
 | 3 | Alto | Contraseña enviada como SHA1 sin sal (el hash es la credencial real, "pass the hash") | Medio (mandar la contraseña en claro por TLS, hashear con bcrypt/Argon2 en el servidor) |
+| 4 | Medio | Pantalla de desarrollador sin ningún candado, accesible desde el menú normal en producción | Bajo (ocultarla con `#if DEBUG` o un flag remoto) |
 
 Queda pendiente mapear el resto de los endpoints de `api.yena.com.mx/mobile/v5.0`
 (`/card/cardkeyqr`, `/customer/password`, `/customer/CardLevelUpdate`,
