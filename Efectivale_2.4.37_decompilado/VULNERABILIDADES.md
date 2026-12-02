@@ -124,12 +124,31 @@ intentos por su cuenta sin que nada además del límite de intentos lo detenga.
 Con el secreto estático expuesto (arriba), un atacante no necesita usar la app en
 absoluto: puede escribir un script que genere las 10,000 combinaciones de NIP, las
 envuelva con el mismo secreto fijo y la llave pública del servidor (ambos ya conocidos),
-y las mande una tras otra contra `cardManagement/v2/verifyCod`. Si el límite de intentos
-real del backend es generoso, lento en resetearse, o se puede sortear abriendo una
-petición nueva en vez de reutilizar la misma sesión, un NIP de 4 dígitos se vuelve
-adivinable en un tiempo razonable. Esta parte — que el NIP es de solo 4 dígitos y que el
-único "sello de autenticidad" que lo acompaña está roto — sí es un hecho confirmado en el
-código, no una suposición sobre qué hace el servidor.
+y las mande una tras otra contra `cardManagement/v2/verifyCod`.
+
+**Actualización — sí existe un límite de intentos real del lado del servidor, y esto
+reduce bastante el riesgo práctico de fuerza bruta.** Revisando `VerCvvFragment` se
+confirma que el servidor manda códigos de respuesta específicos (`codeResponse` 3, 4 y 5)
+para avisar "NIP incorrecto, favor de validar para evitar un bloqueo temporal", y un
+campo dentro de los propios datos de respuesta sirve de contador de intentos
+(`i6 >= 3 && i6 <= 5` dispara el mismo aviso). Esto es un conteo que lleva el servidor,
+no algo que dependa del cliente ni que se pueda evitar con el secreto expuesto — y
+según confirma el equipo, el límite real es de **3 intentos** antes del bloqueo
+temporal. Con eso, la probabilidad de adivinar un NIP de 4 dígitos antes del bloqueo es
+de 3/10,000 (0.03%) por tarjeta, que es un riesgo bajo si ese bloqueo es efectivo.
+
+**Lo que sigue siendo un problema real, aunque el riesgo de fuerza bruta esté
+contenido:** el esquema del secreto fijo (punto 0.2 de arriba) sigue sin tener sentido
+arquitectónicamente — un control de "esto viene de la app oficial" que cualquiera puede
+forjar no es un control, aunque en este caso en particular el límite de intentos del
+servidor cubra la espalda. Vale la pena corregirlo igual, porque:
+- Protege otras operaciones además de `verifyCod` (bloquear tarjeta, recuperar NIP con
+  contraseña, cancelar, desvincular — ver arriba), y no todas esas rutas
+  necesariamente tienen el mismo tipo de contador de intentos.
+- Un control de seguridad que no hace nada da una falsa sensación de que algo está
+  protegido cuando en realidad el único freno real es el límite de intentos del
+  backend — si ese límite cambia o tiene un bug en el futuro, no habría ninguna
+  segunda capa de defensa detrás.
 
 **Arreglo:**
 - Lo más urgente y confirmable desde el cliente: nada que hacer aquí distinto a lo ya
