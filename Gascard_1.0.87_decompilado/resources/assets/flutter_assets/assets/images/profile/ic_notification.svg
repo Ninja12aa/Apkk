@@ -1,0 +1,21 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_2194_16420)">
+<rect width="32" height="32" rx="16" fill="#F73C3D"/>
+<g style="mix-blend-mode:multiply" filter="url(#filter0_f_2194_16420)">
+<circle cx="16" cy="29" r="23" fill="#FE6B6C"/>
+</g>
+<path d="M15.2253 14.8896C15.2253 17.7226 12.9364 20.0191 10.1099 20.0191C7.2888 20.0191 4.99982 17.7226 4.99982 14.8896C4.99982 12.0592 7.2888 9.7627 10.1099 9.7627C12.9364 9.7627 15.2253 12.0592 15.2253 14.8896Z" fill="white"/>
+<path d="M22.5226 10.8799C22.5226 12.4723 21.1972 13.7625 19.564 13.7625C17.928 13.7625 16.6026 12.4723 16.6026 10.8799C16.6026 9.29015 17.928 8 19.564 8C21.1972 7.99731 22.5226 9.28745 22.5226 10.8799Z" fill="white"/>
+<path d="M26.0002 20.3575C26.0002 22.3672 24.3746 23.9998 22.3675 23.9998C20.3604 23.9998 18.7347 22.3699 18.7347 20.3575C18.7347 18.3451 20.3604 16.7124 22.3675 16.7124C24.3746 16.7124 26.0002 18.3424 26.0002 20.3575Z" fill="white"/>
+</g>
+<defs>
+<filter id="filter0_f_2194_16420" x="-11" y="2" width="54" height="54" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2" result="effect1_foregroundBlur_2194_16420"/>
+</filter>
+<clipPath id="clip0_2194_16420">
+<rect width="32" height="32" rx="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>
