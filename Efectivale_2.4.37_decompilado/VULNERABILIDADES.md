@@ -1,0 +1,128 @@
+# Revisión de seguridad — Efectivale Móvil 2.4.37 (`company.codeman.efectivale`)
+
+App nativa de Android (Java), arquitectura MVP con Dagger, no ofuscada a nivel de
+paquete/clase bajo `company.codeman.efectivale` — se pudo leer el código real. Es la app
+de la marca mexicana de vales/tarjetas prepago Efectivale (vales de despensa, gasolina,
+etc. — Edenred), con una parte para usuarios normales y otra para administradores de
+cuentas corporativas (empresas que reparten tarjetas a su personal).
+
+---
+
+## 1. [Medio-Alto] Tráfico en claro permitido por default hacia prácticamente cualquier dominio
+
+```xml
+<!-- res/xml/network_security_config.xml -->
+<base-config cleartextTrafficPermitted="true">
+    <trust-anchors><certificates src="system"/></trust-anchors>
+</base-config>
+<domain-config cleartextTrafficPermitted="false">
+    <domain includeSubdomains="false">ws2.efectivale.com.mx</domain>
+</domain-config>
+```
+
+y además, en el `AndroidManifest.xml`:
+
+```xml
+<application android:usesCleartextTraffic="true" ...>
+```
+
+Solo el dominio de la API principal (`ws2.efectivale.com.mx`, confirmado como el
+`baseUrl` real de Retrofit) está explícitamente protegido contra tráfico sin cifrar.
+**Todo lo demás —por diseño, no por descuido en un caso aislado— tiene permitido el
+HTTP sin cifrar**: cualquier otro servicio que la app llegue a usar (CDNs de imágenes,
+el sitio web de Efectivale para los enlaces de recuperación de contraseña, servicios de
+terceros, etc.) viaja sin cifrar si el servidor responde por HTTP, interceptable por
+cualquiera en la misma red.
+
+**Arreglo:** invertir la lógica — `base-config cleartextTrafficPermitted="false"` por
+defecto, y agregar excepciones puntuales solo donde de verdad se necesiten (si alguna).
+Quitar `android:usesCleartextTraffic="true"` del manifest.
+
+---
+
+## 2. [Bajo] Un enlace de recuperación usa un dominio distinto y sin verificación de App Link
+
+```xml
+<!-- estos dos sí están bien: autoVerify + mismo dominio -->
+<intent-filter android:autoVerify="true">
+    <data android:host="www.efectivale.com.mx"/>
+    <data android:pathPrefix="/viajesygastos/passwordNewUser"/>
+</intent-filter>
+<intent-filter android:autoVerify="true">
+    <data android:host="www.efectivale.com.mx"/>
+    <data android:pathPrefix="/viajesygastos/recoverPassword"/>
+</intent-filter>
+
+<!-- este no tiene autoVerify, y usa .com en vez de .com.mx -->
+<intent-filter>
+    <data android:host="www.efectivale.com"/>
+    <data android:pathPrefix="/viajesygastos/newUserNIP"/>
+</intent-filter>
+```
+
+Las dos primeras rutas de "nueva contraseña"/"recuperar contraseña" están bien hechas:
+usan `https` con `android:autoVerify="true"`, lo que obliga a Android a verificar la
+propiedad del dominio (Digital Asset Links) antes de abrir el enlace en esta app —
+protegido contra que otra app se registre para el mismo enlace.
+
+La tercera, para fijar el NIP de un usuario nuevo, **no tiene `autoVerify`** y además
+apunta a `www.efectivale.com` (sin el `.mx`) — un dominio distinto al resto de la app. Al
+no estar verificado, Android puede mostrarle al usuario un selector de apps en vez de
+abrir esta directamente, y si algo más se registra para ese mismo host+ruta, compite por
+el enlace. El impacto es menor que un hijack silencioso (el usuario vería un selector),
+pero sigue siendo una inconsistencia que vale la pena corregir en un flujo que fija el
+NIP de una cuenta nueva.
+
+**Arreglo:** agregar `android:autoVerify="true"` también a esta ruta, confirmar que
+`www.efectivale.com` es realmente un dominio controlado por Efectivale (o corregirlo a
+`.com.mx` si fue un descuido), y configurar el archivo
+`.well-known/assetlinks.json` correspondiente en ese dominio.
+
+---
+
+## 3. [Positivo] No se encontró ningún WebView cargando contenido controlado por el atacante
+
+Se revisaron todos los usos de `WebView`/`CustomWebView` en la app
+(`WebViewGeneralFragment`, `MyCardFragment`, `LoginFragment`). En los tres casos, la URL
+cargada es **fija** (recursos locales `file:///android_asset/terminos_*.html`, o enlaces
+fijos de "Acerca de"/"Aviso de privacidad") — ninguno recibe una URL por parámetro externo
+o de datos del servidor. A diferencia de Chedraui, aquí no hay un vector de WebView
+controlable desde afuera.
+
+---
+
+## 4. [Positivo] "Admin"/"DataAdmin" no es un backdoor — es el modelo de cuentas corporativas
+
+Las clases `Admin`, `DataAdmin`, `LoginAdminFragment`, `AdministratorCardsFragment`
+corresponden al producto de Efectivale para empresas: una empresa designa a alguien como
+administrador de su cuenta corporativa para repartir/gestionar tarjetas de su personal
+(`employeeNumber`, `jobTitle`, lista de tarjetas administradas). No es un rol oculto ni
+una puerta trasera — es una funcionalidad de negocio legítima, separada del login de
+usuario normal, con su propia pantalla de login (`LoginAdminFragment`).
+
+---
+
+## 5. [Positivo] Los datos de sesión se protegen con una llave del Android Keystore
+
+```java
+KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA", "AndroidKeyStore");
+keyPairGenerator.initialize(new KeyPairGeneratorSpec.Builder(this).setAlias("Efectivale")...build());
+keyPairGenerator.generateKeyPair();
+```
+
+La app genera y usa un par de llaves RSA respaldado por el Keystore de Android
+(no extraíble del dispositivo) para proteger lo que guarda del usuario logueado — mejor
+práctica que el `SharedPreferences`/`AsyncStorage` plano que se vio en varias de las
+otras apps revisadas.
+
+---
+
+## Resumen
+
+| # | Hallazgo | Severidad |
+|---|----------|-----------|
+| 1 | Cleartext permitido por default en casi todos los dominios | Medio-Alto |
+| 2 | Enlace `newUserNIP` sin `autoVerify`, dominio distinto (`.com` vs `.com.mx`) | Bajo |
+| 3 | WebViews sin URL controlable por el atacante (control positivo) | — |
+| 4 | "Admin" es una función de negocio legítima, no un backdoor (aclaración) | — |
+| 5 | Sesión protegida con llave del Android Keystore (control positivo) | — |
