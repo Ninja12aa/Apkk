@@ -145,6 +145,47 @@ JWT hecha a mano. No es un hallazgo, se descarta explícitamente.
 
 ---
 
+## 3.2 [Medio / a verificar] Activar un tag RFID solo requiere conocer su "PAN", sin ningún código de verificación adicional
+
+Para vincular un tag físico nuevo a la cuenta (`ActiveNewTagFragment`), el campo clave es
+`tagPan`:
+
+```java
+// se puede escribir a mano...
+fragmentActiveNewTagBinding4.tagPanInput.setError(...)
+// ...o llenar escaneando un código de barras del propio tag:
+fragmentActiveNewTagBinding.tagPanInput.setText(barcode.getDisplayValue());
+```
+
+y se manda así al backend:
+
+```java
+@POST("api/v1/tags/assign")
+activeNewTag(Authorization, ActiveNewTagRequest{ tagPan, vehicleAlias, vehicleClass, ... })
+
+@POST("api/v1/tags/activate")
+activeTag(Authorization, ActiveTagRequest{ tags: [tagPan, ...] })
+```
+
+No hay ningún campo adicional (PIN, código de activación, prueba de compra) — solo el
+`tagPan` y la sesión del usuario que hace la petición. Si el `tagPan` es un identificador
+secuencial o de poca entropía (algo común en numeración de tags RFID de fábrica, que
+además suele imprimirse visible en el empaque y pasa por manos de distribuidores antes de
+llegar al cliente), alguien con sesión válida en la app podría, en teoría, intentar
+reclamar/activar un tag que todavía no le pertenece probando valores cercanos al suyo.
+
+No se pudo confirmar el formato real del `tagPan` (longitud, si es aleatorio o
+secuencial) ni si el servidor valida la propiedad del tag antes de aceptar la activación
+— esto requiere verificarlo contra el backend real o con la documentación del fabricante
+del tag.
+
+**Arreglo:** si el `tagPan` no es ya un identificador de alta entropía, el servidor debe
+exigir una prueba adicional de posesión física (p. ej. un código de activación impreso
+aparte del número visible del tag, o vincular la activación a la compra registrada de
+ese tag específico) antes de asociarlo a una cuenta.
+
+---
+
 ## 4. [Informativo] Claves públicas presentes (no son el problema de fondo)
 
 - `STRIPE_PUBLIC_KEY` (`pk_live_...`): es la clave **publicable** de Stripe, diseñada
@@ -166,4 +207,5 @@ JWT hecha a mano. No es un hallazgo, se descarta explícitamente.
 | 2 | `allowBackup="true"` explícito (agrava el 1.1: el token sale por backup) | Medio |
 | 3 | Cleartext permitido hacia `beta.easytrip.com.mx` | Bajo |
 | 3.1 | Toda la API exige Authorization explícito por diseño (control positivo) | — |
+| 3.2 | Activar un tag RFID solo requiere el `tagPan`, sin código adicional (a verificar formato/entropía) | Medio (a confirmar) |
 | 4 | Claves públicas (Stripe publishable, Google) — normal, verificar restricciones | Informativo |
