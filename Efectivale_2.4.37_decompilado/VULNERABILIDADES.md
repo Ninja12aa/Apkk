@@ -71,11 +71,23 @@ public static String d(String valor, String timestamp) {
 public static final String APP_SHARED_SECRET = "[REDACTADO — string corta hardcodeada]";
 ```
 
-Tanto el NIP (`nipVerify`) como el id de la tarjeta (`idCard`) que se mandan a
-`cardManagement/v2/verifyCod` y `cardManagement/v2/verCvv` **no se cifran solos** —
-se concatenan primero con la hora actual y con este secreto fijo, y ese texto completo
-es lo que se cifra con la llave pública del servidor (la llave pública en sí no es
-sensible, es correcto que sea pública).
+Esto no es exclusivo de la verificación del NIP para ver el CVV — es **el mecanismo que
+envuelve casi toda la gestión de tarjetas**. Se usa `e5.b.c(...)` de la misma forma en
+`CardManagementPresenter` para:
+
+```java
+blockCard(idCard)                                   → idCard envuelto con el secreto
+changeNip(idCard, currentNip, newNip)                → los tres campos envueltos
+recoverNip(idCard, password)                         → idCard Y la contraseña envueltos
+requestAmount(idCard) / requestCancellation(idCard)  → idCard envuelto
+setNip(idCard, ...)                                  → idCard envuelto
+unasignCard(idCard)                                  → idCard envuelto
+```
+
+Es decir: bloquear una tarjeta, cambiar el NIP, recuperar el NIP con la contraseña de la
+cuenta, pedir un monto, cancelar, fijar el NIP nuevo o desvincular una tarjeta — **todas
+estas operaciones sensibles pasan por el mismo esquema envuelto con el secreto fijo**,
+no solo la verificación de NIP para ver el CVV.
 
 El problema: `APP_SHARED_SECRET` es **el mismo valor, igual en todas las instalaciones
 de la app**, y queda a la vista en el código, como se demuestra aquí. Esto significa que
