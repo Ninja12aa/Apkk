@@ -1,0 +1,11 @@
+package com.google.android.gms.internal.common;
+
+import java.util.Iterator;
+
+/* loaded from: classes.dex */
+public abstract class zzam implements Iterator {
+    @Override // java.util.Iterator
+    public final void remove() {
+        throw new UnsupportedOperationException();
+    }
+}

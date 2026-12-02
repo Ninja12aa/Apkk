@@ -1,0 +1,9 @@
+package kotlin.jvm.internal;
+
+/* loaded from: classes2.dex */
+public final class ByteCompanionObject {
+    public static final ByteCompanionObject INSTANCE = new ByteCompanionObject();
+
+    private ByteCompanionObject() {
+    }
+}

@@ -1,0 +1,35 @@
+package com.google.firebase.sessions;
+
+import kotlin.jvm.internal.Intrinsics;
+
+/* loaded from: classes2.dex */
+public final class FirebaseSessionsData {
+    private final String sessionId;
+
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        return (obj instanceof FirebaseSessionsData) && Intrinsics.areEqual(this.sessionId, ((FirebaseSessionsData) obj).sessionId);
+    }
+
+    public int hashCode() {
+        String str = this.sessionId;
+        if (str == null) {
+            return 0;
+        }
+        return str.hashCode();
+    }
+
+    public String toString() {
+        return "FirebaseSessionsData(sessionId=" + this.sessionId + ')';
+    }
+
+    public FirebaseSessionsData(String str) {
+        this.sessionId = str;
+    }
+
+    public final String getSessionId() {
+        return this.sessionId;
+    }
+}

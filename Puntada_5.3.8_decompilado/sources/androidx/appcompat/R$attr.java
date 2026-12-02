@@ -1,0 +1,50 @@
+package androidx.appcompat;
+
+/* loaded from: classes.dex */
+public abstract class R$attr {
+    public static final int actionBarPopupTheme = 2130903045;
+    public static final int actionBarSize = 2130903046;
+    public static final int actionBarStyle = 2130903048;
+    public static final int actionBarTabBarStyle = 2130903049;
+    public static final int actionBarTabStyle = 2130903050;
+    public static final int actionBarTabTextStyle = 2130903051;
+    public static final int actionBarTheme = 2130903052;
+    public static final int actionBarWidgetTheme = 2130903053;
+    public static final int actionDropDownStyle = 2130903055;
+    public static final int actionModePopupWindowStyle = 2130903067;
+    public static final int actionModeStyle = 2130903071;
+    public static final int actionOverflowButtonStyle = 2130903074;
+    public static final int actionOverflowMenuStyle = 2130903075;
+    public static final int alertDialogCenterButtons = 2130903085;
+    public static final int alertDialogStyle = 2130903086;
+    public static final int alertDialogTheme = 2130903087;
+    public static final int autoCompleteTextViewStyle = 2130903109;
+    public static final int buttonStyle = 2130903199;
+    public static final int checkboxStyle = 2130903234;
+    public static final int checkedTextViewStyle = 2130903245;
+    public static final int colorAccent = 2130903302;
+    public static final int colorButtonNormal = 2130903304;
+    public static final int colorControlActivated = 2130903306;
+    public static final int colorControlHighlight = 2130903307;
+    public static final int colorControlNormal = 2130903308;
+    public static final int colorPrimary = 2130903334;
+    public static final int colorSwitchThumbNormal = 2130903358;
+    public static final int dialogTheme = 2130903442;
+    public static final int drawerArrowStyle = 2130903465;
+    public static final int dropDownListViewStyle = 2130903469;
+    public static final int editTextStyle = 2130903475;
+    public static final int homeAsUpIndicator = 2130903615;
+    public static final int imageButtonStyle = 2130903633;
+    public static final int listMenuViewStyle = 2130903783;
+    public static final int listPopupWindowStyle = 2130903784;
+    public static final int panelMenuListTheme = 2130903959;
+    public static final int radioButtonStyle = 2130904003;
+    public static final int ratingBarStyle = 2130904005;
+    public static final int searchViewStyle = 2130904036;
+    public static final int seekBarStyle = 2130904039;
+    public static final int spinnerStyle = 2130904084;
+    public static final int switchStyle = 2130904142;
+    public static final int textColorSearchUrl = 2130904223;
+    public static final int toolbarNavigationButtonStyle = 2130904287;
+    public static final int toolbarStyle = 2130904288;
+}

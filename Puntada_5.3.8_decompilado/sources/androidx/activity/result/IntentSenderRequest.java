@@ -1,0 +1,119 @@
+package androidx.activity.result;
+
+import android.content.Intent;
+import android.content.IntentSender;
+import android.os.Parcel;
+import android.os.Parcelable;
+import kotlin.jvm.internal.DefaultConstructorMarker;
+import kotlin.jvm.internal.Intrinsics;
+import org.jetbrains.annotations.NotNull;
+
+/* loaded from: classes.dex */
+public final class IntentSenderRequest implements Parcelable {
+    private final Intent fillInIntent;
+    private final int flagsMask;
+    private final int flagsValues;
+    private final IntentSender intentSender;
+    public static final Companion Companion = new Companion(null);
+
+    @NotNull
+    public static final Parcelable.Creator<IntentSenderRequest> CREATOR = new Parcelable.Creator() { // from class: androidx.activity.result.IntentSenderRequest$Companion$CREATOR$1
+        @Override // android.os.Parcelable.Creator
+        public IntentSenderRequest createFromParcel(Parcel inParcel) {
+            Intrinsics.checkNotNullParameter(inParcel, "inParcel");
+            return new IntentSenderRequest(inParcel);
+        }
+
+        @Override // android.os.Parcelable.Creator
+        public IntentSenderRequest[] newArray(int i) {
+            return new IntentSenderRequest[i];
+        }
+    };
+
+    @Override // android.os.Parcelable
+    public int describeContents() {
+        return 0;
+    }
+
+    public IntentSenderRequest(IntentSender intentSender, Intent intent, int i, int i2) {
+        Intrinsics.checkNotNullParameter(intentSender, "intentSender");
+        this.intentSender = intentSender;
+        this.fillInIntent = intent;
+        this.flagsMask = i;
+        this.flagsValues = i2;
+    }
+
+    public final IntentSender getIntentSender() {
+        return this.intentSender;
+    }
+
+    public final Intent getFillInIntent() {
+        return this.fillInIntent;
+    }
+
+    public final int getFlagsMask() {
+        return this.flagsMask;
+    }
+
+    public final int getFlagsValues() {
+        return this.flagsValues;
+    }
+
+    /* JADX WARN: Illegal instructions before constructor call */
+    /*
+        Code decompiled incorrectly, please refer to instructions dump.
+    */
+    public IntentSenderRequest(Parcel parcel) {
+        this((IntentSender) r0, (Intent) parcel.readParcelable(Intent.class.getClassLoader()), parcel.readInt(), parcel.readInt());
+        Intrinsics.checkNotNullParameter(parcel, "parcel");
+        Parcelable readParcelable = parcel.readParcelable(IntentSender.class.getClassLoader());
+        Intrinsics.checkNotNull(readParcelable);
+    }
+
+    @Override // android.os.Parcelable
+    public void writeToParcel(Parcel dest, int i) {
+        Intrinsics.checkNotNullParameter(dest, "dest");
+        dest.writeParcelable(this.intentSender, i);
+        dest.writeParcelable(this.fillInIntent, i);
+        dest.writeInt(this.flagsMask);
+        dest.writeInt(this.flagsValues);
+    }
+
+    /* loaded from: classes.dex */
+    public static final class Builder {
+        private Intent fillInIntent;
+        private int flagsMask;
+        private int flagsValues;
+        private final IntentSender intentSender;
+
+        public Builder(IntentSender intentSender) {
+            Intrinsics.checkNotNullParameter(intentSender, "intentSender");
+            this.intentSender = intentSender;
+        }
+
+        public final Builder setFillInIntent(Intent intent) {
+            this.fillInIntent = intent;
+            return this;
+        }
+
+        public final Builder setFlags(int i, int i2) {
+            this.flagsValues = i;
+            this.flagsMask = i2;
+            return this;
+        }
+
+        public final IntentSenderRequest build() {
+            return new IntentSenderRequest(this.intentSender, this.fillInIntent, this.flagsMask, this.flagsValues);
+        }
+    }
+
+    /* loaded from: classes.dex */
+    public static final class Companion {
+        public /* synthetic */ Companion(DefaultConstructorMarker defaultConstructorMarker) {
+            this();
+        }
+
+        private Companion() {
+        }
+    }
+}
