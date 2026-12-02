@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:icon="0x7f0800e6"
+        android:id="@+id/filter"
+        android:visible="false"
+        android:title="Filtros"
+        app:showAsAction="always">
+        <menu>
+            <item
+                android:enabled="false"
+                android:title="Tipos de filtros"/>
+            <group android:checkableBehavior="single">
+                <item
+                    android:id="@+id/filter_all"
+                    android:checked="true"
+                    android:title="Todos"/>
+                <item
+                    android:id="@+id/filter_with_balance_request"
+                    android:title="Con solicitud de saldo"/>
+                <item
+                    android:id="@+id/filter_without_balance_request"
+                    android:title="Sin solicitud de saldo"/>
+                <item
+                    android:id="@+id/filter_all_chip"
+                    android:title="Todas"/>
+                <item
+                    android:id="@+id/filter_only_chip"
+                    android:title="Chip"/>
+                <item
+                    android:id="@+id/filter_only_dg"
+                    android:title="Digital"/>
+                <item
+                    android:id="@+id/filter_only_tag_plus"
+                    android:title="Efectitag plus"/>
+            </group>
+        </menu>
+    </item>
+    <item
+        android:enabled="true"
+        android:id="@+id/search_card"
+        android:visible="false"
+        android:title="Busqueda"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="always"/>
+</menu>

@@ -1,0 +1,31 @@
+package io.reactivex.internal.operators.single;
+
+import io.reactivex.Single;
+import io.reactivex.SingleObserver;
+import io.reactivex.SingleOperator;
+import io.reactivex.SingleSource;
+import io.reactivex.exceptions.Exceptions;
+import io.reactivex.internal.disposables.EmptyDisposable;
+import io.reactivex.internal.functions.ObjectHelper;
+
+/* compiled from: r8-map-id-5f45c9cc2298d36c5e76c92b7044e15b0857049cfd29c65d3815ec26a73b161a */
+/* loaded from: classes.dex */
+public final class SingleLift<T, R> extends Single<R> {
+    final SingleOperator<? extends R, ? super T> onLift;
+    final SingleSource<T> source;
+
+    public SingleLift(SingleSource<T> singleSource, SingleOperator<? extends R, ? super T> singleOperator) {
+        this.source = singleSource;
+        this.onLift = singleOperator;
+    }
+
+    @Override // io.reactivex.Single
+    protected void subscribeActual(SingleObserver<? super R> singleObserver) {
+        try {
+            this.source.subscribe((SingleObserver) ObjectHelper.requireNonNull(this.onLift.apply(singleObserver), "The onLift returned a null SingleObserver"));
+        } catch (Throwable th) {
+            Exceptions.throwIfFatal(th);
+            EmptyDisposable.error(th, singleObserver);
+        }
+    }
+}
