@@ -107,7 +107,43 @@ interfaz lo frene — aunque el límite de intentos del lado del servidor (si ex
 cuenta o por tarjeta) seguiría aplicando independientemente de este detalle, eso no se
 puede verificar desde aquí.
 
+**Lo que sí es un riesgo concreto, no solo teórico: el NIP es de 4 dígitos.**
+
+```xml
+<!-- res/layout/fragment_ver_cvv.xml -->
+<EditText android:maxLength="4" android:inputType="numberPassword"/>
+```
+
+Un NIP de 4 dígitos numéricos tiene exactamente **10,000 combinaciones posibles**. Eso
+es manejable siempre y cuando el único freno sea un límite de intentos del lado del
+servidor — pero para que ese límite sirva de algo, el servidor necesita poder confiar en
+que las peticiones de verificación realmente pasan por los controles normales (límite
+por sesión, por IP, por dispositivo, etc.), y no que cualquiera pueda mandar miles de
+intentos por su cuenta sin que nada además del límite de intentos lo detenga.
+
+Con el secreto estático expuesto (arriba), un atacante no necesita usar la app en
+absoluto: puede escribir un script que genere las 10,000 combinaciones de NIP, las
+envuelva con el mismo secreto fijo y la llave pública del servidor (ambos ya conocidos),
+y las mande una tras otra contra `cardManagement/v2/verifyCod`. Si el límite de intentos
+real del backend es generoso, lento en resetearse, o se puede sortear abriendo una
+petición nueva en vez de reutilizar la misma sesión, un NIP de 4 dígitos se vuelve
+adivinable en un tiempo razonable. Esta parte — que el NIP es de solo 4 dígitos y que el
+único "sello de autenticidad" que lo acompaña está roto — sí es un hecho confirmado en el
+código, no una suposición sobre qué hace el servidor.
+
 **Arreglo:**
+- Lo más urgente y confirmable desde el cliente: nada que hacer aquí distinto a lo ya
+  dicho (rediseñar el esquema de "firma", no depender de un secreto compartido).
+- Pedirle al equipo de backend que confirme explícitamente que existe un límite de
+  intentos fallidos de NIP por tarjeta/cuenta que no dependa de ninguna señal que venga
+  del cliente (ni de este secreto, ni de un conteo que la propia app lleve) — el límite
+  tiene que vivir enteramente del lado del servidor y aplicar sin importar qué tan
+  "auténtica" se vea la petición entrante.
+- Considerar subir el NIP a más dígitos si el negocio lo permite, como defensa adicional
+  (no sustituye el límite de intentos del servidor, pero reduce el daño si algo más
+  falla).
+
+Lo demás de este punto:
 - Rotar `APP_SHARED_SECRET` no resuelve el problema de fondo (el valor nuevo también
   quedaría expuesto en la siguiente versión del APK) — hay que rediseñar este control.
 - Si la intención es verificar la integridad/frescura de la petición, usar algo que no
