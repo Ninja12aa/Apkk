@@ -8,6 +8,49 @@ cuentas corporativas (empresas que reparten tarjetas a su personal).
 
 ---
 
+## 0. [Alto] Logs de depuración olvidados en producción que escriben el CVV, el NIP, la contraseña y el token de sesión de administrador en el log del sistema
+
+Hay **21 llamadas** a `Log.e`/`Log.i` con el tag literal `"PRUEBAS"` repartidas por toda
+la app — claramente logging de desarrollo que nunca se quitó antes de publicar. Varias
+de ellas escriben datos que nunca deberían tocar el log, ni en depuración:
+
+```java
+// LoginAdminFragment.java — el token de sesión del administrador, completo
+Log.e("PRUEBAS", "onSuccessLoginAdmin " + loginAdminResponse.getData());
+// loginAdminResponse.getData() es un DataAdmin que incluye accessToken en texto plano
+
+// VerCvvPresenter.java / CvvManagementActivity.java — el CVV y la llave de sesión
+Log.i("PRUEBAS", "VerCvv presenter: " + verCvvApiResponse);
+Log.i("PRUEBAS", "VerCvv Response Activity" + verCvvApiResponse);
+// VerCvvResponse.BodyDataVerCvv incluye "codigo" (el CVV) y "llaveSesion"
+
+// CardManagementPresenter.java — la petición completa de cambio/recuperación de NIP
+Log.e("PRUEBAS", "request changeNip " + recoverNipRequest);
+// incluye currentNip, newNip y/o password, según el flujo
+
+// NewPasswordFragment.java — el token de activación del enlace de recuperación de contraseña
+Log.e("PRUEBAS", "Data DeepLink \n idUser " + ... + " \n activationToken " + ...);
+```
+
+En un Android moderno, otra app no puede leer el log del sistema sin permisos
+especiales — pero esto sigue siendo una fuga real en varios escenarios nada
+exóticos: cualquiera con acceso físico/USB al dispositivo y `adb logcat` (soporte
+técnico, un repair shop, un dispositivo perdido/robado con depuración USB activada,
+dispositivos gestionados por una empresa con MDM), dispositivos rooteados, o cualquier
+herramienta de diagnóstico/crash-reporting que capture el log del sistema. El CVV y el
+NIP son exactamente el tipo de dato que ninguna app debería escribir en un log, bajo
+ninguna circunstancia, ni siquiera en desarrollo.
+
+**Arreglo:**
+- Quitar las 21 líneas con tag `"PRUEBAS"` (y revisar si hay más fuera de ese tag) antes
+  de cualquier build de producción — idealmente con una regla de Lint/ProGuard que
+  elimine las llamadas a `Log.*` en release, o con un wrapper de logging que no haga
+  nada en builds de release.
+- Nunca pasar un objeto de respuesta/petición completo a un log (`"..." + response`) —
+  si hace falta depurar, loguear campos específicos ya filtrados de datos sensibles.
+
+---
+
 ## 1. [Medio-Alto] Tráfico en claro permitido por default hacia prácticamente cualquier dominio
 
 ```xml
@@ -187,6 +230,7 @@ otras apps revisadas.
 
 | # | Hallazgo | Severidad |
 |---|----------|-----------|
+| 0 | Logs de depuración ("PRUEBAS") escriben CVV, NIP, contraseña y token de admin en el log | **Alto** |
 | 1 | Cleartext permitido por default en casi todos los dominios | Medio-Alto |
 | 2 | Enlace `newUserNIP` sin `autoVerify`, dominio distinto (`.com` vs `.com.mx`) | Bajo |
 | 2.1 | `idUser`+`accessToken` como headers separados en toda la API — verificar validación cruzada en el servidor, especialmente en endpoints de administración (dinero, NIP) | Medio (a confirmar) |
