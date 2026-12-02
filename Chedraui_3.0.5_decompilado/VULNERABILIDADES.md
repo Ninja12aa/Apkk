@@ -1,0 +1,165 @@
+# Revisión de seguridad — Chedraui Tienda en línea 3.0.5 (`com.planetmedia.paymentsloyalty.chedraui`)
+
+App React Native (Hermes está presente como librería nativa, pero el bundle que trae
+este APK **no** está compilado a bytecode Hermes: `assets/index.android.bundle` es
+JavaScript minificado en texto plano, `__DEV__=false`, build de producción). Eso permite
+leer directamente la lógica de negocio sin ningún descompilador adicional.
+
+Revisión estática únicamente: manifest, recursos, y grep/lectura del bundle JS. No se
+hizo ninguna petición de red contra la infraestructura real de Chedraui (ni siquiera de
+solo lectura) — eso lo bloqueó la política de la plataforma independientemente de la
+autorización, y es lo correcto: todo lo de abajo hay que verificarlo desde dentro de la
+organización, no desde aquí.
+
+---
+
+## 1. [Crítico] Credenciales de administrador de VTEX (`AppKey` + `AppToken`) hardcodeadas en el bundle de JS
+
+En `index.android.bundle`, en texto plano (valores reales **redactados a propósito en
+este documento** — no se deben volver a publicar en ningún repositorio; están en el
+bundle original dentro de este mismo APK, que es donde hay que rotarlos, no aquí):
+
+```js
+e.AppKey = 'vtexappkey-chedrauimxqa-REDACTADO';   // prefijo real: vtexappkey-chedrauimxqa-
+e.tokenSally = '[REDACTADO — token de 128 caracteres en mayúsculas, visible en el bundle]';
+```
+
+y se usan directamente como headers de autenticación de la API admin de VTEX:
+
+```js
+headers: {
+  'Content-Type': 'application/json',
+  Accept: 'application/vnd.vtex.ds.v10+json',
+  'x-vtex-api-appKey': t.AppKey,
+  'x-vtex-api-appToken': t.tokenSally
+}
+```
+
+contra `baseURL: 'https://www.chedraui.com.mx/'`, y el mismo `AppKey` se usa también para
+llamar `https://chedraui.corebiz.ag/admin/api/v1/catalog/sku/getskubyean/<EAN>`.
+
+`x-vtex-api-appKey` / `x-vtex-api-appToken` es el mecanismo de autenticación de
+**servidor a servidor** de VTEX (no es un token de sesión de usuario ni rotativo). El
+alcance real depende de los permisos del usuario/rol al que esté asociado este App Key
+en el panel de VTEX, pero típicamente estas credenciales dan acceso a APIs de
+administración (catálogo, y potencialmente pedidos, precios, inventario, clientes,
+según el perfil) — no solo lectura pública de catálogo.
+
+Al estar en el bundle de JS de la app pública (no en un backend), **cualquiera que
+descargue el APK —como se hizo aquí— puede extraer este `AppKey`/`AppToken` y llamar
+directamente a la API de VTEX con el nivel de acceso que tenga asociado ese App Key**,
+sin pasar por la app ni por ningún backend propio de Chedraui.
+
+El nombre `vtexappkey-chedrauimxqa-...` incluye "qa", lo que sugiere que podría ser una
+clave de ambiente de pruebas — pero está compilada en un build de **producción**
+(`__DEV__=false`, versionCode 472, 3.0.5) que está en distribución pública, así que si
+esa cuenta QA tiene acceso a datos o entornos reales, el riesgo es el mismo.
+
+**Arreglo (urgente):**
+- Revocar/rotar este App Key en el panel de administración de VTEX de inmediato.
+- Nunca llamar a la Admin API de VTEX directamente desde un cliente móvil/web público.
+  Cualquier llamada que necesite `x-vtex-api-appKey`/`appToken` debe pasar por un
+  backend propio (BFF) que guarde esas credenciales server-side y exponga a la app solo
+  los endpoints mínimos necesarios, con su propia autenticación de usuario.
+- Revisar en VTEX qué permisos tiene exactamente ese App Key y auditar sus logs de uso
+  por actividad no explicable por el tráfico normal de la app.
+- Aplicar el mismo tratamiento a cualquier otra integración que use esta clave (la
+  llamada a `getskubyean` ya la usa para consultar SKUs por código de barras desde la
+  app, función de "buscar producto escaneando").
+
+---
+
+## 2. [Medio] Redirect de login (Auth0) por esquema personalizado, no por App Link verificado
+
+```xml
+<activity android:name="com.auth0.react.RedirectActivity" android:exported="true">
+    <intent-filter android:autoVerify="true">
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="com.chedraui.apps"
+              android:host="chedraui-prod.us.auth0.com"
+              android:pathPrefix="/android/com.planetmedia.paymentsloyalty.chedraui/callback"/>
+    </intent-filter>
+</activity>
+```
+
+El callback de login de Auth0 usa un **esquema personalizado** (`com.chedraui.apps://`),
+no `https://`. `android:autoVerify="true"` no tiene efecto real aquí: la verificación de
+Digital Asset Links de Android solo aplica a esquemas `http`/`https` (App Links); un
+esquema personalizado puede ser declarado por cualquier otra app instalada, y Android
+puede mostrarle al usuario un selector de apps para abrir ese enlace — o, en ciertas
+configuraciones, dejar que otra app lo intercepte silenciosamente.
+
+Si el flujo de login de Auth0 usa PKCE (lo normal en el SDK nativo `react-native-auth0`
+en su modo por defecto), un `code` interceptado por otra app no es intercambiable por un
+token sin el `code_verifier`, que no sale nunca del proceso de la app — eso mitigaría la
+mayor parte del riesgo. No se pudo confirmar desde el bundle si está forzado PKCE o si
+hay algún camino que use el flujo implícito (que sí sería explotable directamente).
+
+**Arreglo:**
+- Confirmar en la configuración de Auth0 / `react-native-auth0` que el flujo usado es
+  Authorization Code + PKCE (no implícito).
+- Migrar el callback a un **Android App Link real** (`https://chedraui-prod.us.auth0.com/android/.../callback`
+  con el dominio verificado por Digital Asset Links), que es lo que recomienda Auth0
+  para Android, en vez de depender del esquema personalizado.
+
+---
+
+## 3. [Bajo / a verificar] Reglas de la base de datos de Firebase Realtime Database
+
+`res/values/strings.xml` expone (como es normal, es información pública de
+configuración de Firebase):
+
+```
+firebase_database_url = https://chedraui-omnicanal.firebaseio.com
+```
+
+La URL en sí no es un secreto, pero si las **reglas de seguridad** de esa base de datos
+permiten lectura o escritura sin autenticación, cualquiera con esta URL podría leer o
+modificar datos. No se intentó acceder a ella desde aquí (ni siquiera con una lectura de
+solo consulta) porque sería una acción contra infraestructura de terceros en producción,
+y la política de esta plataforma la bloquea independientemente de la autorización dada
+en este chat.
+
+**Arreglo:** que el equipo de Chedraui revise directamente en la consola de Firebase las
+reglas de `chedraui-omnicanal` (Realtime Database → Rules) y confirme que exigen
+autenticación y limitan el acceso por usuario/ruta.
+
+---
+
+## 4. [Bajo] `minSdkVersion=21`
+
+Igual que en la revisión anterior: Android 5.0 ya no recibe parches de seguridad desde
+hace años. `targetSdkVersion=31` sí está razonablemente actualizado (aunque ya no es el
+más reciente).
+
+**Arreglo:** evaluar subir el mínimo soportado si la base de usuarios lo permite.
+
+---
+
+## 5. Contexto — endpoints reales confirmados en el bundle
+
+```
+https://chedapimng-prod.azure-api.net/v1/vtex/bajaCliente   (API Management de Azure, backend propio)
+https://chedraui-prod.us.auth0.com/                          (Auth0 - login)
+https://chedraui.corebiz.ag                                  (VTEX, dominio admin — ver punto 1)
+https://chedraui.com.mx / https://www.chedraui.com.mx        (sitio / API pública VTEX)
+https://chedrauimx.vtexassets.com                             (CDN de assets VTEX)
+```
+
+Todos por HTTPS. No hay `network_security_config.xml` propio en el APK; como
+`targetSdkVersion=31`, Android ya bloquea tráfico en texto plano por defecto sin
+necesidad de configurarlo aparte, así que no hay un hallazgo de cleartext aquí (a
+diferencia de la app Puntada revisada antes).
+
+---
+
+## Resumen de prioridad
+
+| # | Hallazgo | Severidad |
+|---|----------|-----------|
+| 1 | `AppKey`/`AppToken` de VTEX hardcodeados en el bundle JS | **Crítico** |
+| 2 | Callback de Auth0 por esquema personalizado, no App Link | Medio |
+| 3 | Reglas de Firebase Realtime Database sin verificar | Bajo (a confirmar) |
+| 4 | `minSdkVersion` antiguo | Bajo |
