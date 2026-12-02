@@ -86,6 +86,14 @@ viva solo en el servidor (o, mejor, autenticación estándar tipo OAuth/JWT
 emitido por el servidor); y que el `Token`/nonce lo genere y valide el
 servidor, no el cliente.
 
+**Alcance ampliado:** este mismo binario sirve **dos marcas distintas**
+(`BrandConfig.Brand`: `Yena` y `Puntada`), elegidas en tiempo de ejecución
+por una variable de entorno (`APP_BRAND`). Ambas marcas comparten el mismo
+`baseAddress` (`https://api.yena.com.mx/mobile/v5.0`) y la misma clave
+`"cwi0206132q1"` — así que si la app "Puntada" usa el mismo backend (algo
+que no pude confirmar sin esa APK, pero el código sugiere fuertemente que
+sí), este hallazgo la afecta exactamente igual.
+
 ---
 
 ## 2. [Medio — informativo] Después del login, la "firma" usa la clave propia del cliente, pero sigue siendo solo un hash sin HMAC real
@@ -115,6 +123,13 @@ cambia ni tiene fecha de expiración visible en este código.
 
 **Recomendación:** mismo que el hallazgo 1 — usar HMAC real con clave
 exclusiva del servidor, y nonces/timestamps validados server-side.
+
+**Alcance ampliado:** el mismo esquema de firma débil (`Sign()`/SHA1) se
+reutiliza para una integración con un **CRM de terceros**
+(`https://crm.datoslibres.mx/api/yena`, usado por la función de botón de
+pánico/emergencia "Publifon"). Si el `ApiKey` de un cliente llegara a
+filtrarse, ese mismo valor sirve para forjar peticiones firmadas contra
+ambos backends (el principal de Yena! y el CRM de Publifon), no solo uno.
 
 ---
 
