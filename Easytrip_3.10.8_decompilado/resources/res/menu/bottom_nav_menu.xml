@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:icon="@drawable/ic_chevron_circle"
+        android:id="@+id/navigation_bottom_store"
+        android:title="@string/activar_tu_tag"/>
+    <item
+        android:enabled="false"
+        android:id="@+id/navigation_bottom_aux"
+        android:title="@string/recargar"/>
+    <item
+        android:icon="@drawable/ic_car_24"
+        android:id="@+id/navigation_bottom_active_tag"
+        android:title="@string/mis_viajes"/>
+</menu>

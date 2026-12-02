@@ -1,0 +1,29 @@
+package com.google.android.gms.tasks;
+
+import com.google.android.gms.common.internal.Preconditions;
+
+/* loaded from: classes.dex */
+final class zzk implements Runnable {
+    final /* synthetic */ Task zza;
+    final /* synthetic */ zzl zzb;
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public zzk(zzl zzlVar, Task task) {
+        this.zza = task;
+        this.zzb = zzlVar;
+    }
+
+    @Override // java.lang.Runnable
+    public final void run() {
+        zzl zzlVar = this.zzb;
+        synchronized (zzlVar.zzc()) {
+            try {
+                if (zzlVar.zzd() != null) {
+                    zzlVar.zzd().onFailure((Exception) Preconditions.checkNotNull(this.zza.getException()));
+                }
+            } catch (Throwable th) {
+                throw th;
+            }
+        }
+    }
+}

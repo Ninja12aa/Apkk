@@ -1,0 +1,11 @@
+package com.huawei.hms.scankit.p;
+
+import com.huawei.hms.hmsscankit.WriterException;
+import com.huawei.hms.scankit.aiscan.common.BarcodeFormat;
+import java.util.Map;
+
+/* compiled from: Writer.java */
+/* loaded from: classes5.dex */
+public interface l8 {
+    s a(String str, BarcodeFormat barcodeFormat, int i, int i2, Map<u2, ?> map) throws WriterException;
+}

@@ -1,0 +1,52 @@
+package com.google.crypto.tink.proto;
+
+import com.google.crypto.tink.shaded.protobuf.Internal;
+
+/* loaded from: classes2.dex */
+public enum OutputPrefixType implements Internal.EnumLite {
+    UNKNOWN_PREFIX(0),
+    TINK(1),
+    LEGACY(2),
+    RAW(3),
+    CRUNCHY(4),
+    UNRECOGNIZED(-1);
+
+    private static final Internal.EnumLiteMap internalValueMap = new Internal.EnumLiteMap() { // from class: com.google.crypto.tink.proto.OutputPrefixType.1
+        @Override // com.google.crypto.tink.shaded.protobuf.Internal.EnumLiteMap
+        public OutputPrefixType findValueByNumber(int i) {
+            return OutputPrefixType.forNumber(i);
+        }
+    };
+    private final int value;
+
+    @Override // com.google.crypto.tink.shaded.protobuf.Internal.EnumLite
+    public final int getNumber() {
+        if (this == UNRECOGNIZED) {
+            throw new IllegalArgumentException("Can't get the number of an unknown enum value.");
+        }
+        return this.value;
+    }
+
+    public static OutputPrefixType forNumber(int i) {
+        if (i == 0) {
+            return UNKNOWN_PREFIX;
+        }
+        if (i == 1) {
+            return TINK;
+        }
+        if (i == 2) {
+            return LEGACY;
+        }
+        if (i == 3) {
+            return RAW;
+        }
+        if (i != 4) {
+            return null;
+        }
+        return CRUNCHY;
+    }
+
+    OutputPrefixType(int i) {
+        this.value = i;
+    }
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sheetsDividerColor">
+    <item
+        android:left="1dp"
+        android:top="1dp"
+        android:right="1dp"
+        android:bottom="1dp">
+        <bitmap
+            android:src="@drawable/sheets_circle_grid_transparent"
+            android:antialias="true"/>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <stroke
+                android:width="0.5dp"
+                android:color="@color/sheetsDividerColor"/>
+            <solid android:color="#ffffff"/>
+            <corners
+                android:topLeftRadius="90dp"
+                android:topRightRadius="90dp"
+                android:bottomLeftRadius="90dp"
+                android:bottomRightRadius="90dp"/>
+        </shape>
+    </item>
+</ripple>

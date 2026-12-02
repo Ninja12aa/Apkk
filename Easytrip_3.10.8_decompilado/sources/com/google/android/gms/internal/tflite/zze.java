@@ -1,0 +1,13 @@
+package com.google.android.gms.internal.tflite;
+
+/* compiled from: com.google.android.gms:play-services-tflite-impl@@16.3.0 */
+/* loaded from: classes2.dex */
+final class zze implements zzd {
+    private zze() {
+        throw null;
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public /* synthetic */ zze(zzf zzfVar) {
+    }
+}

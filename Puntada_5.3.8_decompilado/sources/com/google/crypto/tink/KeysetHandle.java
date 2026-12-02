@@ -1,0 +1,445 @@
+package com.google.crypto.tink;
+
+import com.google.crypto.tink.internal.InternalConfiguration;
+import com.google.crypto.tink.internal.MonitoringAnnotations;
+import com.google.crypto.tink.internal.MutableKeyCreationRegistry;
+import com.google.crypto.tink.internal.MutableSerializationRegistry;
+import com.google.crypto.tink.internal.PrimitiveSet;
+import com.google.crypto.tink.internal.ProtoKeySerialization;
+import com.google.crypto.tink.proto.EncryptedKeyset;
+import com.google.crypto.tink.proto.KeyData;
+import com.google.crypto.tink.proto.KeyStatusType;
+import com.google.crypto.tink.proto.Keyset;
+import com.google.crypto.tink.proto.KeysetInfo;
+import com.google.crypto.tink.proto.OutputPrefixType;
+import com.google.crypto.tink.shaded.protobuf.ByteString;
+import com.google.crypto.tink.shaded.protobuf.ExtensionRegistryLite;
+import com.google.crypto.tink.shaded.protobuf.InvalidProtocolBufferException;
+import java.security.GeneralSecurityException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
+
+/* loaded from: classes2.dex */
+public final class KeysetHandle {
+    private final MonitoringAnnotations annotations;
+    private final List entries;
+    private final Keyset keyset;
+
+    /* synthetic */ KeysetHandle(Keyset keyset, List list, MonitoringAnnotations monitoringAnnotations, AnonymousClass1 anonymousClass1) {
+        this(keyset, list, monitoringAnnotations);
+    }
+
+    /* loaded from: classes2.dex */
+    public static final class Builder {
+        private final List entries = new ArrayList();
+        private GeneralSecurityException errorToThrow = null;
+        private MonitoringAnnotations annotations = MonitoringAnnotations.EMPTY;
+        private boolean buildCalled = false;
+
+        /* JADX INFO: Access modifiers changed from: private */
+        /* loaded from: classes2.dex */
+        public static class KeyIdStrategy {
+            private static final KeyIdStrategy RANDOM_ID = new KeyIdStrategy();
+            private final int fixedId = 0;
+
+            static /* synthetic */ KeyIdStrategy access$200() {
+                return randomId();
+            }
+
+            private KeyIdStrategy() {
+            }
+
+            private static KeyIdStrategy randomId() {
+                return RANDOM_ID;
+            }
+
+            /* JADX INFO: Access modifiers changed from: private */
+            public int getFixedId() {
+                return this.fixedId;
+            }
+        }
+
+        /* loaded from: classes2.dex */
+        public static final class Entry {
+            private Builder builder;
+            private boolean isPrimary;
+            private final Key key;
+            private KeyStatus keyStatus;
+            private final Parameters parameters;
+            private KeyIdStrategy strategy;
+
+            /* synthetic */ Entry(Parameters parameters, AnonymousClass1 anonymousClass1) {
+                this(parameters);
+            }
+
+            private Entry(Parameters parameters) {
+                this.keyStatus = KeyStatus.ENABLED;
+                this.strategy = null;
+                this.builder = null;
+                this.key = null;
+                this.parameters = parameters;
+            }
+
+            public Entry makePrimary() {
+                Builder builder = this.builder;
+                if (builder != null) {
+                    builder.clearPrimary();
+                }
+                this.isPrimary = true;
+                return this;
+            }
+
+            public Entry withRandomId() {
+                this.strategy = KeyIdStrategy.access$200();
+                return this;
+            }
+        }
+
+        /* JADX INFO: Access modifiers changed from: private */
+        public void clearPrimary() {
+            Iterator it = this.entries.iterator();
+            while (it.hasNext()) {
+                ((Entry) it.next()).isPrimary = false;
+            }
+        }
+
+        public Builder addEntry(Entry entry) {
+            if (entry.builder == null) {
+                if (entry.isPrimary) {
+                    clearPrimary();
+                }
+                entry.builder = this;
+                this.entries.add(entry);
+                return this;
+            }
+            throw new IllegalStateException("Entry has already been added to a KeysetHandle.Builder");
+        }
+
+        private static void checkIdAssignments(List list) {
+            for (int i = 0; i < list.size() - 1; i++) {
+                if (((Entry) list.get(i)).strategy == KeyIdStrategy.RANDOM_ID && ((Entry) list.get(i + 1)).strategy != KeyIdStrategy.RANDOM_ID) {
+                    throw new GeneralSecurityException("Entries with 'withRandomId()' may only be followed by other entries with 'withRandomId()'.");
+                }
+            }
+        }
+
+        private static int randomIdNotInSet(Set set) {
+            int i = 0;
+            while (true) {
+                if (i != 0 && !set.contains(Integer.valueOf(i))) {
+                    return i;
+                }
+                i = com.google.crypto.tink.internal.Util.randKeyId();
+            }
+        }
+
+        private static int getNextIdFromBuilderEntry(Entry entry, Set set) {
+            if (entry.strategy != null) {
+                if (entry.strategy != KeyIdStrategy.RANDOM_ID) {
+                    return entry.strategy.getFixedId();
+                }
+                return randomIdNotInSet(set);
+            }
+            throw new GeneralSecurityException("No ID was set (with withFixedId or withRandomId)");
+        }
+
+        public KeysetHandle build() {
+            Keyset.Key createKeysetKey;
+            Entry entry;
+            if (this.errorToThrow != null) {
+                throw new GeneralSecurityException("Cannot build keyset due to error in original", this.errorToThrow);
+            }
+            if (this.buildCalled) {
+                throw new GeneralSecurityException("KeysetHandle.Builder#build must only be called once");
+            }
+            this.buildCalled = true;
+            Keyset.Builder newBuilder = Keyset.newBuilder();
+            ArrayList arrayList = new ArrayList(this.entries.size());
+            checkIdAssignments(this.entries);
+            HashSet hashSet = new HashSet();
+            AnonymousClass1 anonymousClass1 = null;
+            Integer num = null;
+            for (Entry entry2 : this.entries) {
+                if (entry2.keyStatus == null) {
+                    throw new GeneralSecurityException("Key Status not set.");
+                }
+                int nextIdFromBuilderEntry = getNextIdFromBuilderEntry(entry2, hashSet);
+                if (hashSet.contains(Integer.valueOf(nextIdFromBuilderEntry))) {
+                    throw new GeneralSecurityException("Id " + nextIdFromBuilderEntry + " is used twice in the keyset");
+                }
+                hashSet.add(Integer.valueOf(nextIdFromBuilderEntry));
+                if (entry2.key == null) {
+                    Key createKey = MutableKeyCreationRegistry.globalInstance().createKey(entry2.parameters, entry2.parameters.hasIdRequirement() ? Integer.valueOf(nextIdFromBuilderEntry) : null);
+                    Entry entry3 = new Entry(createKey, entry2.keyStatus, nextIdFromBuilderEntry, entry2.isPrimary, null);
+                    createKeysetKey = KeysetHandle.createKeysetKey(createKey, entry2.keyStatus, nextIdFromBuilderEntry);
+                    entry = entry3;
+                } else {
+                    entry = new Entry(entry2.key, entry2.keyStatus, nextIdFromBuilderEntry, entry2.isPrimary, null);
+                    createKeysetKey = KeysetHandle.createKeysetKey(entry2.key, entry2.keyStatus, nextIdFromBuilderEntry);
+                }
+                newBuilder.addKey(createKeysetKey);
+                if (entry2.isPrimary) {
+                    if (num != null) {
+                        throw new GeneralSecurityException("Two primaries were set");
+                    }
+                    num = Integer.valueOf(nextIdFromBuilderEntry);
+                    if (entry2.keyStatus != KeyStatus.ENABLED) {
+                        throw new GeneralSecurityException("Primary key is not enabled");
+                    }
+                }
+                arrayList.add(entry);
+            }
+            if (num == null) {
+                throw new GeneralSecurityException("No primary was set");
+            }
+            newBuilder.setPrimaryKeyId(num.intValue());
+            Keyset keyset = (Keyset) newBuilder.build();
+            KeysetHandle.assertEnoughKeyMaterial(keyset);
+            return new KeysetHandle(keyset, arrayList, this.annotations, anonymousClass1);
+        }
+    }
+
+    /* loaded from: classes2.dex */
+    public static final class Entry {
+        private final int id;
+        private final boolean isPrimary;
+        private final Key key;
+        private final KeyStatus keyStatus;
+
+        /* synthetic */ Entry(Key key, KeyStatus keyStatus, int i, boolean z, AnonymousClass1 anonymousClass1) {
+            this(key, keyStatus, i, z);
+        }
+
+        private Entry(Key key, KeyStatus keyStatus, int i, boolean z) {
+            this.key = key;
+            this.keyStatus = keyStatus;
+            this.id = i;
+            this.isPrimary = z;
+        }
+
+        public Key getKey() {
+            return this.key;
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: com.google.crypto.tink.KeysetHandle$1, reason: invalid class name */
+    /* loaded from: classes2.dex */
+    public static /* synthetic */ class AnonymousClass1 {
+        static final /* synthetic */ int[] $SwitchMap$com$google$crypto$tink$proto$KeyStatusType;
+
+        static {
+            int[] iArr = new int[KeyStatusType.values().length];
+            $SwitchMap$com$google$crypto$tink$proto$KeyStatusType = iArr;
+            try {
+                iArr[KeyStatusType.ENABLED.ordinal()] = 1;
+            } catch (NoSuchFieldError unused) {
+            }
+            try {
+                $SwitchMap$com$google$crypto$tink$proto$KeyStatusType[KeyStatusType.DISABLED.ordinal()] = 2;
+            } catch (NoSuchFieldError unused2) {
+            }
+            try {
+                $SwitchMap$com$google$crypto$tink$proto$KeyStatusType[KeyStatusType.DESTROYED.ordinal()] = 3;
+            } catch (NoSuchFieldError unused3) {
+            }
+        }
+    }
+
+    private static KeyStatus parseStatus(KeyStatusType keyStatusType) {
+        int i = AnonymousClass1.$SwitchMap$com$google$crypto$tink$proto$KeyStatusType[keyStatusType.ordinal()];
+        if (i == 1) {
+            return KeyStatus.ENABLED;
+        }
+        if (i == 2) {
+            return KeyStatus.DISABLED;
+        }
+        if (i == 3) {
+            return KeyStatus.DESTROYED;
+        }
+        throw new GeneralSecurityException("Unknown key status");
+    }
+
+    private static KeyStatusType serializeStatus(KeyStatus keyStatus) {
+        if (KeyStatus.ENABLED.equals(keyStatus)) {
+            return KeyStatusType.ENABLED;
+        }
+        if (KeyStatus.DISABLED.equals(keyStatus)) {
+            return KeyStatusType.DISABLED;
+        }
+        if (KeyStatus.DESTROYED.equals(keyStatus)) {
+            return KeyStatusType.DESTROYED;
+        }
+        throw new IllegalStateException("Unknown key status");
+    }
+
+    private static List getEntriesFromKeyset(Keyset keyset) {
+        ArrayList arrayList = new ArrayList(keyset.getKeyCount());
+        for (Keyset.Key key : keyset.getKeyList()) {
+            int keyId = key.getKeyId();
+            try {
+                arrayList.add(new Entry(toKey(key), parseStatus(key.getStatus()), keyId, keyId == keyset.getPrimaryKeyId(), null));
+            } catch (GeneralSecurityException unused) {
+                arrayList.add(null);
+            }
+        }
+        return Collections.unmodifiableList(arrayList);
+    }
+
+    public static Builder.Entry generateEntryFromParameters(Parameters parameters) {
+        return new Builder.Entry(parameters, null);
+    }
+
+    private KeysetHandle(Keyset keyset, List list) {
+        this.keyset = keyset;
+        this.entries = list;
+        this.annotations = MonitoringAnnotations.EMPTY;
+    }
+
+    private KeysetHandle(Keyset keyset, List list, MonitoringAnnotations monitoringAnnotations) {
+        this.keyset = keyset;
+        this.entries = list;
+        this.annotations = monitoringAnnotations;
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public static final KeysetHandle fromKeyset(Keyset keyset) {
+        assertEnoughKeyMaterial(keyset);
+        return new KeysetHandle(keyset, getEntriesFromKeyset(keyset));
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public Keyset getKeyset() {
+        return this.keyset;
+    }
+
+    public static Builder newBuilder() {
+        return new Builder();
+    }
+
+    public int size() {
+        return this.entries.size();
+    }
+
+    public KeysetInfo getKeysetInfo() {
+        return Util.getKeysetInfo(this.keyset);
+    }
+
+    public static final KeysetHandle generateNew(Parameters parameters) {
+        return newBuilder().addEntry(generateEntryFromParameters(parameters).withRandomId().makePrimary()).build();
+    }
+
+    public static final KeysetHandle generateNew(KeyTemplate keyTemplate) {
+        return generateNew(keyTemplate.toParameters());
+    }
+
+    public static final KeysetHandle readWithAssociatedData(KeysetReader keysetReader, Aead aead, byte[] bArr) {
+        EncryptedKeyset readEncrypted = keysetReader.readEncrypted();
+        assertEnoughEncryptedKeyMaterial(readEncrypted);
+        return fromKeyset(decrypt(readEncrypted, aead, bArr));
+    }
+
+    public void writeWithAssociatedData(KeysetWriter keysetWriter, Aead aead, byte[] bArr) {
+        keysetWriter.write(encrypt(this.keyset, aead, bArr));
+    }
+
+    private static EncryptedKeyset encrypt(Keyset keyset, Aead aead, byte[] bArr) {
+        return (EncryptedKeyset) EncryptedKeyset.newBuilder().setEncryptedKeyset(ByteString.copyFrom(aead.encrypt(keyset.toByteArray(), bArr))).setKeysetInfo(Util.getKeysetInfo(keyset)).build();
+    }
+
+    private static Keyset decrypt(EncryptedKeyset encryptedKeyset, Aead aead, byte[] bArr) {
+        try {
+            Keyset parseFrom = Keyset.parseFrom(aead.decrypt(encryptedKeyset.getEncryptedKeyset().toByteArray(), bArr), ExtensionRegistryLite.getEmptyRegistry());
+            assertEnoughKeyMaterial(parseFrom);
+            return parseFrom;
+        } catch (InvalidProtocolBufferException unused) {
+            throw new GeneralSecurityException("invalid keyset, corrupted key material");
+        }
+    }
+
+    public String toString() {
+        return getKeysetInfo().toString();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public static void assertEnoughKeyMaterial(Keyset keyset) {
+        if (keyset == null || keyset.getKeyCount() <= 0) {
+            throw new GeneralSecurityException("empty keyset");
+        }
+    }
+
+    private static void assertEnoughEncryptedKeyMaterial(EncryptedKeyset encryptedKeyset) {
+        if (encryptedKeyset == null || encryptedKeyset.getEncryptedKeyset().size() == 0) {
+            throw new GeneralSecurityException("empty keyset");
+        }
+    }
+
+    private Object getPrimitiveWithKnownInputPrimitive(InternalConfiguration internalConfiguration, Class cls, Class cls2) {
+        Util.validateKeyset(this.keyset);
+        PrimitiveSet.Builder newBuilder = PrimitiveSet.newBuilder(cls2);
+        newBuilder.setAnnotations(this.annotations);
+        for (int i = 0; i < size(); i++) {
+            Keyset.Key key = this.keyset.getKey(i);
+            if (key.getStatus().equals(KeyStatusType.ENABLED)) {
+                Entry entry = (Entry) this.entries.get(i);
+                if (entry == null) {
+                    throw new GeneralSecurityException("Key parsing of key with index " + i + " and type_url " + key.getKeyData().getTypeUrl() + " failed, unable to get primitive");
+                }
+                Key key2 = entry.getKey();
+                try {
+                    Object primitive = internalConfiguration.getPrimitive(key2, cls2);
+                    if (key.getKeyId() == this.keyset.getPrimaryKeyId()) {
+                        newBuilder.addPrimaryFullPrimitive(primitive, key2, key);
+                    } else {
+                        newBuilder.addFullPrimitive(primitive, key2, key);
+                    }
+                } catch (GeneralSecurityException e) {
+                    throw new GeneralSecurityException("Unable to get primitive " + cls2 + " for key of type " + key.getKeyData().getTypeUrl() + ", see https://developers.google.com/tink/faq/registration_errors", e);
+                }
+            }
+        }
+        return internalConfiguration.wrap(newBuilder.build(), cls);
+    }
+
+    public Object getPrimitive(Configuration configuration, Class cls) {
+        if (!(configuration instanceof InternalConfiguration)) {
+            throw new GeneralSecurityException("Currently only subclasses of InternalConfiguration are accepted");
+        }
+        InternalConfiguration internalConfiguration = (InternalConfiguration) configuration;
+        Class inputPrimitiveClass = internalConfiguration.getInputPrimitiveClass(cls);
+        if (inputPrimitiveClass == null) {
+            throw new GeneralSecurityException("No wrapper found for " + cls.getName());
+        }
+        return getPrimitiveWithKnownInputPrimitive(internalConfiguration, cls, inputPrimitiveClass);
+    }
+
+    public Object getPrimitive(Class cls) {
+        return getPrimitive(RegistryConfiguration.get(), cls);
+    }
+
+    private static ProtoKeySerialization toProtoKeySerialization(Keyset.Key key) {
+        return ProtoKeySerialization.create(key.getKeyData().getTypeUrl(), key.getKeyData().getValue(), key.getKeyData().getKeyMaterialType(), key.getOutputPrefixType(), key.getOutputPrefixType() == OutputPrefixType.RAW ? null : Integer.valueOf(key.getKeyId()));
+    }
+
+    private static Key toKey(Keyset.Key key) {
+        return MutableSerializationRegistry.globalInstance().parseKeyWithLegacyFallback(toProtoKeySerialization(key), InsecureSecretKeyAccess.get());
+    }
+
+    private static Keyset.Key toKeysetKey(int i, KeyStatusType keyStatusType, ProtoKeySerialization protoKeySerialization) {
+        return (Keyset.Key) Keyset.Key.newBuilder().setKeyData(KeyData.newBuilder().setTypeUrl(protoKeySerialization.getTypeUrl()).setValue(protoKeySerialization.getValue()).setKeyMaterialType(protoKeySerialization.getKeyMaterialType())).setStatus(keyStatusType).setKeyId(i).setOutputPrefixType(protoKeySerialization.getOutputPrefixType()).build();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public static Keyset.Key createKeysetKey(Key key, KeyStatus keyStatus, int i) {
+        ProtoKeySerialization protoKeySerialization = (ProtoKeySerialization) MutableSerializationRegistry.globalInstance().serializeKey(key, ProtoKeySerialization.class, InsecureSecretKeyAccess.get());
+        Integer idRequirementOrNull = protoKeySerialization.getIdRequirementOrNull();
+        if (idRequirementOrNull != null && idRequirementOrNull.intValue() != i) {
+            throw new GeneralSecurityException("Wrong ID set for key with ID requirement");
+        }
+        return toKeysetKey(i, serializeStatus(keyStatus), protoKeySerialization);
+    }
+}

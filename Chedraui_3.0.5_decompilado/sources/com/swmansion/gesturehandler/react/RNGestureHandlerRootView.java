@@ -1,0 +1,69 @@
+package com.swmansion.gesturehandler.react;
+
+import android.content.Context;
+import android.util.Log;
+import android.view.MotionEvent;
+import android.view.ViewGroup;
+import android.view.ViewParent;
+import com.facebook.infer.annotation.Assertions;
+import com.facebook.react.bridge.ReactContext;
+import com.facebook.react.bridge.UiThreadUtil;
+import com.facebook.react.common.ReactConstants;
+import com.facebook.react.views.view.ReactViewGroup;
+
+/* loaded from: classes2.dex */
+public class RNGestureHandlerRootView extends ReactViewGroup {
+    private boolean mEnabled;
+    private RNGestureHandlerRootHelper mRootHelper;
+
+    private static boolean hasGestureHandlerEnabledRootView(ViewGroup viewGroup) {
+        UiThreadUtil.assertOnUiThread();
+        for (ViewParent parent = viewGroup.getParent(); parent != null; parent = parent.getParent()) {
+            if ((parent instanceof RNGestureHandlerEnabledRootView) || (parent instanceof RNGestureHandlerRootView)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public RNGestureHandlerRootView(Context context) {
+        super(context);
+    }
+
+    /* JADX INFO: Access modifiers changed from: protected */
+    @Override // com.facebook.react.views.view.ReactViewGroup, android.view.ViewGroup, android.view.View
+    public void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        boolean z = !hasGestureHandlerEnabledRootView(this);
+        this.mEnabled = z;
+        if (!z) {
+            Log.i(ReactConstants.TAG, "[GESTURE HANDLER] Gesture handler is already enabled for a parent view");
+        }
+        if (this.mEnabled && this.mRootHelper == null) {
+            this.mRootHelper = new RNGestureHandlerRootHelper((ReactContext) getContext(), this);
+        }
+    }
+
+    public void tearDown() {
+        RNGestureHandlerRootHelper rNGestureHandlerRootHelper = this.mRootHelper;
+        if (rNGestureHandlerRootHelper != null) {
+            rNGestureHandlerRootHelper.tearDown();
+        }
+    }
+
+    @Override // android.view.ViewGroup, android.view.View
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (this.mEnabled && ((RNGestureHandlerRootHelper) Assertions.assertNotNull(this.mRootHelper)).dispatchTouchEvent(ev)) {
+            return true;
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override // android.view.ViewGroup, android.view.ViewParent
+    public void requestDisallowInterceptTouchEvent(boolean disallowIntercept) {
+        if (this.mEnabled) {
+            ((RNGestureHandlerRootHelper) Assertions.assertNotNull(this.mRootHelper)).requestDisallowInterceptTouchEvent(disallowIntercept);
+        }
+        super.requestDisallowInterceptTouchEvent(disallowIntercept);
+    }
+}

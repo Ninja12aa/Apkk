@@ -1,0 +1,5 @@
+package okio;
+
+/* loaded from: classes2.dex */
+public abstract /* synthetic */ class NioSystemFileSystem$$ExternalSyntheticApiModelOutline9 {
+}

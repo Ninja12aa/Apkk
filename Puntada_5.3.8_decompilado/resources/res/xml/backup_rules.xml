@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude
+        domain="sharedpref"
+        path="sensitive_prefs.xml"/>
+    <exclude
+        domain="sharedpref"
+        path="user_credentials.xml"/>
+    <exclude
+        domain="sharedpref"
+        path="biometric_keys.xml"/>
+    <exclude
+        domain="sharedpref"
+        path="."/>
+    <exclude domain="cache"/>
+    <exclude
+        domain="file"
+        path="token.txt"/>
+    <exclude
+        domain="file"
+        path="credentials/"/>
+    <exclude
+        domain="file"
+        path="secure_storage/"/>
+    <exclude
+        domain="file"
+        path="keystore/"/>
+    <exclude
+        domain="file"
+        path="photo_picker_cache/"/>
+    <exclude
+        domain="file"
+        path="media_temp/"/>
+    <include domain="file"/>
+    <include domain="database"/>
+</full-backup-content>

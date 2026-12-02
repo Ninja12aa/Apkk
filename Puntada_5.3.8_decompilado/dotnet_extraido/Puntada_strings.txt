@@ -1,0 +1,1994 @@
+{{ ServiceType = {0} }}
+element
+color
+Element must implement ITextStyle
+TextColorTo
+ thrown in 
+: 
+Primary
+PrimaryDark
+PrimaryDarkText
+Secondary
+SecondaryDarkText
+Tertiary
+White
+Black
+Magenta
+MidnightBlue
+OffBlack
+Gray100
+Gray200
+Gray300
+Gray400
+Gray500
+Gray600
+Gray900
+Gray950
+PrimaryBrush
+SecondaryBrush
+TertiaryBrush
+WhiteBrush
+BlackBrush
+Gray100Brush
+Gray200Brush
+Gray300Brush
+Gray400Brush
+Gray500Brush
+Gray600Brush
+Gray900Brush
+Gray950Brush
+CommonStates
+Normal
+Disabled
+PointerOver
+On
+Off
+Light
+Dark
+Value
+Rectangle
+1
+OpenSansRegular
+14
+0
+8
+14,10
+44
+WordWrap
+Transparent
+False
+0.5
+32
+Center
+Headline
+24
+SubHeadline
+15
+10,10
+[BrandConfig] ========== INITIALIZING BRAND COLORS ==========
+[BrandConfig] Brand: 
+[BrandConfig] Primary color: 
+[BrandConfig] Secondary color: 
+[BrandConfig] App name: 
+YenaPink
+[BrandConfig] ✓ Updated YenaPink: 
+ → 
+[BrandConfig] ✓ Created YenaPink: 
+YenaBlue
+[BrandConfig] ✓ Updated YenaBlue: 
+[BrandConfig] ✓ Created YenaBlue: 
+YenaTitle
+YenaSubTitle
+[BrandConfig] ========== BRAND COLORS INITIALIZED ==========
+[BrandConfig] All UI elements using YenaPink will now display: 
+[BrandConfig] All UI elements using YenaBlue will now display: 
+[BrandConfig] This includes: buttons, labels, backgrounds, borders, checkboxes, icons, navbars, etc.
+[BrandConfig ERROR] Failed to initialize colors: 
+[BrandConfig ERROR] Stack trace: 
+[BrandConfig] ✓ Style '
+' will use updated YenaPink color
+[BrandConfig] Warning: Could not update style '
+': 
+usuario_en_sesion
+https://www.yena.com.mx/Home/Conditions
+https://www.puntada.com.mx/
+https://www.yena.com.mx/Home/Privacy
+CustomerDataSessionPreferences
+CustomerDataInSession
+App.ctor
+========== APP CONSTRUIDA ==========
+Platform: 
+ | OS: 
+ | DeviceType: 
+[BrandConfig PRE-INIT] Setting brand color before InitializeComponent
+[BrandConfig PRE-INIT] Brand: 
+, Color: 
+PushNotificationReceived
+NewPushNotificationReceived
+yena_secure_session_version
+yena_secure_session_user_id
+yena_secure_session_user_name
+yena_secure_session_api_key
+AppLifecycle
+App iniciada - versión 
+ (
+) en 
+ 
+es-MX
+companiesList
+login
+appParameters
+v
+YenaV4.Views.
+InvertedBoolConverter
+ExpandIconConverter
+ExpandIconColorConverter
+YenaBannerBlue
+YenaGray
+YenaGrayLight
+YenaBlueSemiTransparent
+YenaBlueHalfTransparent
+YenaBlueLight
+YenaBlueFaint
+PuntadaBlue
+FontSizeMicro
+FontSizeSmall
+FontSizeMedium
+FontSizeBody
+FontSizeLarge
+FontSizeSubtitle
+FontSizeTitle
+FontSizeHeadline
+20
+Bold
+Poppins-Bold
+Poppins-Regular
+#666666
+12
+YenaText
+10
+Start
+5,10
+#263e4f
+#FAFAFA
+FormInput
+FillAndExpand
+CheckBox
+UnselectedButton
+True
+FrameButton
+TextBold
+16
+dd/MM/yy
+0,20
+WhiteSmoke
+22
+Numeric
+MultiInput
+UnhandledException
+ExceptionObject no es Exception: 
+UnobservedTask
+UnobservedTaskException
+promoId
+body
+imageUrl
+expirationDate
+HOME
+f059ef5b-3dc4-4925-b198-7c83b351e773
+Cupón
+No fue posible cargar los datos del cupón.
+OK
+El cupón ya no está disponible o no existe.
+Notificación
+Page: 
+ / Code: 
+YenaV4
+Maui Initial Page
+MauiInitPage
+activity
+OnActivityResult
+OnResume
+OnStart
+OnCreate
+Yena!
+Tienes una nueva notificación
+action
+couponId
+OPEN_APP_FROM_NOTIFICATION
+.general
+Android.Lifecycle
+OnCreate - SDK 
+coupon
+notification
+General
+android.permission.ACCESS_FINE_LOCATION
+android.permission.ACCESS_COARSE_LOCATION
+android.permission.POST_NOTIFICATIONS
+status_bar_height
+dimen
+android
+YENA_SB_OVERLAY
+statusBarBackground
+id
+OnBackButtonPressed
+Salir de Yena
+¿Deseas salir de la aplicación?
+Sí
+No
+*** JVM UNCAUGHT EXCEPTION ***
+Thread: 
+Exception: 
+Cause: 
+StackTrace:
+
+crash_log.txt
+[
+yyyy-MM-dd HH:mm:ss.fff
+][CRASH][JVM] 
+
+
+pending_crash.txt
+aceptar
+ok
+entendido
+cerrar
+continuar
+imgAlert
+lblMessage
+ButtonsContainer
+btnCancel
+btnConfirm
+btnAccept
+iOS
+Android
+Cancelar
+25
+18
+Confirmar
+Aceptar
+Nueva Tarjeta Yena!
+Nueva Tarjeta Puntada
+scrollView
+ImageCard
+Label
+txtCardNumber
+txtPin
+0,10,0,20
+0,-40,0,0
+0,0,0,0
+card_blue.png
+Número de tarjeta
+PIN
+Continuar
+El número de tarjeta es requerido.
+El PIN es requerido.
+¿Estás seguro de cambiar tu tarjeta?
+
+¡Los beneficios acumulados en tu tarjeta anterior se transferirán en automático a la nueva!
+Éxito
+Tarjeta actualizada correctamente.
+Ha ocurrido un error al realizar la actualización, favor de intentar más tarde.
+Error
+txtCode
+Página de Activación de Código
+ShowForm
+http://schemas.microsoft.com/dotnet/2021/maui
+x
+http://schemas.microsoft.com/winfx/2009/xaml
+components
+clr-namespace:YenaV4.Components
+LabelText
+BarCode.Text
+ShowCodeEntry
+accept_button.png
+El código especificado es inválido o ha sido usado previamente.
+Recupera tu contraseña
+Ingresa el código de 8 dígitos que recibiste por 
+ para continuar con la recuperación de tu contraseña.
+correo electrónico
+SMS
+WhatsApp
+llamada telefónica
+el canal seleccionado
+Reenviar nuevamente en 
+ segundos
+navbarTitle
+confirmationScrollView
+mainStackLayout
+lblSubtitle
+cardNumberContainer
+txtCardNumber01
+txtCardNumber02
+txtCardNumber03
+txtCardNumber04
+txtCardNumber05
+txtCardNumber06
+txtCardNumber07
+txtCardNumber08
+btnSubmit
+txtResendCode
+ModalOverlay
+Activa tu cuenta
+Ingresa el código que recibiste por WhatsApp para activar tu cuenta.
+Reenviar Código
+0,-40,0,-34
+^[0-9]{8}$
+El código especificado es inválido. Debe ser de 8 dígitos.
+El código ingresado es incorrecto. Inténtalo de nuevo.
+El Código especificado es inválido.
+No pudimos validar el código. Solicita uno nuevo e inténtalo otra vez.
+No pudimos validar el código. Vuelve a iniciar sesión.
+El código no corresponde a esta cuenta.
+El código expiró. Solicita uno nuevo.
+No pudimos validar el código. Solicita uno nuevo.
+No se pudo conectar con el servidor. Verifica tu conexión e intenta de nuevo.
+Código validado exitosamente.
+No pudimos validar el código. Inténtalo de nuevo.
+En breve recibirás el código de recuperación por 
+.
+No pudimos enviar un nuevo código. Vuelve a iniciar sesión.
+No pudimos enviar un nuevo código para esta cuenta.
+No recibimos un código nuevo. Inténtalo de nuevo.
+En breve recibirás un nuevo código de verificación.
+No pudimos enviar un nuevo código. Inténtalo de nuevo.
+d3519bee-71ed-4d0f-928c-9a4079086fb4
+PromoFooter
+ImageUrl
+mct
+clr-namespace:CommunityToolkit.Maui.Views;assembly=CommunityToolkit.Maui
+Title
+Description
+Redimir Cupón
+IsRedeemable
+123456789123
+Vigencia de uso:
+ExpirationDateFormated
+Consulta Términos y Condiciones
+modal_close_button.png
+CouponModal
+FirstCouponRated
+-5,-20,-5,-5
+-5,-15,-5,-5
+CouponData.HeaderUrl
+zxing
+clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.MAUI.Controls
+AspectFit
+220
+180
+IsHeaderVisible
+CouponData.Title
+CouponData.Description
+REDIMIR CUPÓN
+IsRedemptionVisible
+HasQRCode
+QRCode
+HasBarCode
+BarCode
+RedemptionData.BarCode
+RedemptionData.Code
+RedemptionData.ExpirationDateFormated
+HIR SEGUROS
+PF-KIT
+(IPasteboardService no disponible)
+publifon
+[ReadPasteBoard] Error: 
+1st row
+2nd row
+3rd row
+4th row
+5th. Pasteboard 
+ updated on 
+[SetPasteBoard] Error: 
+DigitalCardPopup mostrado correctamente
+Error mostrando popup: 
+RateUsPage mostrado correctamente
+Error mostrando RateUsPage: 
+(Sin entradas de log)
+Log limpiado correctamente.
+android.intent.action.VIEW
+market://details?id=
+https://play.google.com/store/apps/details?id=
+secHome
+imgBackground
+imgPhotoResult
+lblPhotoInfo
+lblPasteboard
+publifon_home_background.jpg
+Read PasteBoard
+Clear Screen
+Set PasteBoard
+Launch App
+Get/Set Token
+Probar Ubicación
+Test Digital Card
+Get Photo
+Test QR Code
+Test Rate Us Modal
+Ver Log
+Limpiar Log
+Compartir
+📋 Copiar
+Pasteboard result.
+Courier New
+✅ Copiado
+Firebase token enviado.
+Code: 
+
+Message: 
+[FCM] Error: 
+[GetPhoto] Error: no hay una sesión autenticada.
+[GetPhoto] Plataforma : 
+Handler    : 
+URL        : 
+https://api.yena.com.mx/mobile/v5.0
+Identity   : derivada de la sesión autenticada
+UserName   : [redacted]
+ApiKey     : [redacted]
+
+── Request JSON ──
+[request body redacted]
+
+Enviando...
+jpg
+(sin detalle)
+[GetPhoto] Response es null.
+
+Error detallado:
+
+
+
+URL base: 
+
+
+── Request JSON enviado ──
+
+[request body redacted]
+CodeNumber : 
+CodeName   : 
+Message    : 
+Extension  : 
+PhotoUrl   : [redacted]
+Base64 len : 
+ chars
+✅ Imagen recibida (
+ bytes)
+Imagen     : OK (
+❌ Error decodificando Base64: 
+Imagen     : ERROR - 
+⚠️ PhotoBase64 vacío
+Imagen     : Sin Base64 en respuesta
+Result     : null
+⚠️ Result es null
+[GetPhoto] Excepción: 
+io.cordova.publifon
+ABC123XYZ
+[LaunchApp] Error: 
+No hay archivo de log que compartir.
+Crash Log - YenaApp
+Error al compartir log: 
+Ubicación enviada: Lat=
+, Lng=
+, EventoId=
+Error enviando ubicación: 
+[TestQRCode] No hay una sesión autenticada.
+[TestQRCode] 
+(sin tarjeta)
+QR recibido desde /card/cardkeyqr
+QR completo : 
+BarCode     : 
+Longitud QR    : 
+ caracteres
+[TestQRCode] Error: 
+Generado el 
+dd-MMMM-yyyy hh:mm tt
+Número de la tarjeta Yena!
+Número de la tarjeta Puntada
+CardImage
+lblCardNumber
+TimeLabel
+Tarjeta generada
+Lo invitamos a descargar la versión más reciente de la aplicación de Yena!
+Lo invitamos a descargar la versión más reciente de la aplicación de Puntada
+https://play.google.com/store/search?q=yena!&c=apps&hl=es_MX
+https://play.google.com/store/search?q=puntada&c=apps&hl=es_MX
+objNavbar
+lblText
+0,-70,0,0
+Actualizar app
+btnGenerateDigitalCard
+btnAddPhysicalCard
+Reemplazar tarjeta:
+Generar tarjeta digital
+Reemplazar tarjeta física
+Generar tarjeta
+¿Deseas generar tu tarjeta digital?
+Tu historial, beneficios y saldos actuales se conservarán sin cambios. Todas las tarjetas anteriores serán inválidas.
+Ya cuenta con una tarjeta digital: 
+Notificaciones
+Funcionalidad de notificaciones por implementar
+CouponImage
+hir_banner.png
+HomeNavbar
+OfflineModeFrame
+ContentGrid
+DynamicCouponsContainer
+IsOfflineMode
+renders
+clr-namespace:YenaV4.Renders
+system
+clr-namespace:System;assembly=System.Runtime
+Sin conexión
+IsRefreshing
+RefreshCommand
+ProfilePhotoSource
+FullName
+CustomerData.UserName
+Editar perfíl
+CustomerData.LevelBannerUrlMaui
+LevelName
+DiscountValue
+MoneyBalance
+PointsBalance
+ShowPointsBalance
+Has ahorrado:
+{0:c2}
+CustomerData.SavedMoney
+home_medal_icon.png
+CustomerData.QuantityGoal
+MODO SIN CONEXIÓN
+Tu última conexión fue:
+
+dd/MM/yyyy
+ a las 
+HH:mm
+
+
+En este modo, las funciones que requieren conexión, incluido el código QR, no están disponibles.
+Modo offline
+alertpopup_nonetwork.png
+CouponsList
+ShowHirInsurance
+CouponsListFiltered
+Redirecting to Page: 
+Push Notification
+[PERF] App version expired, redirecting
+No pudimos completar la verificación. Inténtalo de nuevo.
+No se pudo validar esta aplicación.
+LoadDataWithTimeoutSafe after LoadData
+LoadDataWithTimeoutSafe after retry
+[UPDATE] Update available detected
+[UPDATE] Should show update popup
+[UPDATE] Creating update popup
+[UPDATE] Showing update popup
+[UPDATE] Update popup shown successfully
+[UPDATE ERROR] Failed to show popup: 
+[UPDATE ERROR] Stack trace: 
+[UPDATE] Should NOT show update popup (frequency limit)
+[UPDATE] No update available
+[UPDATE] Update popup already shown this session
+[UPDATE ERROR] Error checking for updates: 
+Primera vez usando modo offline
+
+En este modo, las funciones que requieren conexión, incluido el código QR, no están disponibles.
+Modo sin conexión
+Primera vez usando modo offline: 
+Última conexión: 
+dd/MM/yyyy HH:mm
+txtName
+Facturación
+Tipo de Contribuyente
+CustomersList
+clr-namespace:YenaV4.Renders;assembly=YenaV4
+renders1
+SelectedCustomerType
+Nombre(s) o Razón Social
+Plain
+FormData.BusinessName
+RFC
+FormData.BusinessID
+Correo Electrónico
+FormData.eMail
+Calle
+FormData.Address
+No. Ext.
+FormData.ExteriorNumber
+No. Int.
+FormData.InteriorNumber
+Código Postal
+FormData.ZipCode
+País
+CountriesList
+SelectedCountry
+Estado
+StatesList
+SelectedState
+Municipio
+CitiesList
+SelectedCity
+Localidad
+LocalitiesList
+SelectedLocality
+Colonia
+NeighborhoodsList
+SelectedNeighborhood
+Uso de CFDI
+UsagesList
+SelectedUsage
+Forma de Pago
+PaymentsList
+SelectedPayment
+Régimen Fiscal
+RegimensList
+SelectedRegimen
+send_button.png
+El tipo de contribuyente no se ha especificado
+El nombre o razón social del contribuyente no se ha especificado
+El RFC del contribuyente no se ha especificado
+El email del contribuyente no se ha especificado
+El domicilio del contribuyente no se ha especificado
+El código postal del contribuyente no se ha especificado
+El País del contribuyente no se ha especificado
+El Estado del contribuyente no se ha especificado
+El Municipio del contribuyente no se ha especificado
+La Localidad del contribuyente no se ha especificado
+La Colonia del contribuyente no se ha especificado
+El Uso del CFDI no se ha especificado
+El método de pago del contribuyente no se ha especificado
+El régimen del contribuyente no se ha especificado
+¿La información es correcta?
+Facturación automática activada
+Ha ocurrido un error, favor de reintentar más tarde.
+hir_download_header.png
+Te invitamos a imprimir y firmar tu póliza. Recuerda compartirla con tus seres queridos y revisar los términos y condiciones.
+hir_download_footer.png
+hir_download_button.png
+30
+SEGURO-YENA-HIR-
+.pdf
+Compartir Documento
+btnNumberPad
+hir_header.png
+Por cada $600 pesos de carga o más, Yena! te regala un seguro por muerte accidental.
+Beneficios
+- 
+Cobertura por muerte accidental de $150,000.00 pesos MXN por una semana.
+Renovación semanal cargando $600 pesos o más pasando la tarjeta Yena!
+Vigencia del servicio, 7 días a partir de su activación.
+hir_registration_button.png
+Historial de Pólizas
+Restricciones
+Aplica únicamente a usuarios del programa Yena! registrados y activos. Es necesario cargar $600 pesos o más, pasar la tarjeta Yena! y llenar el formato correspondiente en la app Yena! para obtener el seguro. El beneficio aplica a personas entre 18 y 65 años de edad. Consulta términos y condiciones en:
+www.yena.com.mx/hirseguros
+Estimado cliente, te informamos que no cuentas con un cupón válido para esta promoción. Te invitamos a seguir cargando con nosotros para obtenerlo. Consulta términos y condiciones.
+Cupón no válido
+Masculino
+Femenino
+Hermano(a)
+Hijo(a)
+Cónyuge
+Concubino(a)
+Madre
+Padre
+Sobrino(a)
+Tío(a)
+Nieto(a)
+txtPaterno
+txtMaterno
+lstGenderName
+txtCURP
+txtMail
+tblBeneficiario
+txtBeneficiarioNombre
+txtBeneficiarioPaterno
+txtBeneficiarioMaterno
+ctrBeneficiarioRelationship
+btnTerms
+btnConsentimiento
+btnRecomendacion
+#e8eaec
+Seguro por Muerte Accidental
+Información del Asegurado
+Nombre
+PreviousData.FirstName
+Paterno
+PreviousData.FathersName
+Materno
+PreviousData.MothersName
+Género
+PreviousData.GenderName
+CURP
+PreviousData.CURP
+Correo
+Email
+PreviousData.Email
+Información del Beneficiario
+PreviousData.RelativeFirstName
+PreviousData.RelativeFathersName
+PreviousData.RelativeMothersName
+Parentesco
+PreviousData.RelationshipName
+He leído y acepto los Términos y Condiciones, así como el Aviso de Privacidad.
+Con el registro de sus datos, usted otorga su consentimiento para estar asegurado con HIR Compañia de Seguros, el cuál comenzará su vigencia a partir de las 00:00 hrs. del día siguiente de la emisión de la póliza.
+Es recomendable imprimir, firmar y entregar a sus beneficiarios el certificado enviado por este medio, para ser entregado en caso de reclamación del seguro. En caso de la renovación de su seguro, el certificado de seguro tendrá validez en cualquier reclamación siempre que exista un certificado vigente del asegurado en la fecha que ocurra el evento reclamado.
+No se han aceptado los términos y condiciones.
+No se ha confirmado el consentimiento para estar asegurado.
+No se ha confirmado como leída la recomendación de impresión.
+Micro
+PoliciesList
+Ha ocurrido un error al descargar la lista de p�lizas, favor de contactar con centro de atenci�n a clientes.
+Number
+Fecha:
+{0:dd/MMM/yyyy}
+CreatedDate
+Inicia:
+StartDate
+Finaliza:
+FinishDate
+Descargar
+ShowDownloadButton
+txtPhoneNumber
+txtPassword
+btnSignIn
+Inicio de sesión
+Número de teléfono
+Telephone
+Contraseña
+Iniciar sesión
+Al continuar, confirmas que has leído y aceptado los Términos y Condiciones, así como el Aviso de Privacidad.
+¿Olvidaste tu contraseña?
+El inicio de sesión no devolvió el usuario necesario para confirmar la cuenta.
+El inicio de sesión está tardando demasiado. Verifica tu conexión e inténtalo de nuevo.
+Ocurrió un problema inesperado durante el inicio de sesión.
+El número especificado no existe o es inválido
+home_yena_puntada.png
+imgLogo
+itemHome
+itemProfile
+itemNotifications
+notificationBadgeSidebar
+itemRewards
+itemPurchases
+itemPromCode
+itemStatusCard
+Line1
+btnLifeInsurance
+btnPublifon
+promo1
+promo2
+promo3
+Line2
+itemPrivacy
+itemTerms
+itemLogout
+Line3
+txtVersion
+Menu
+sidebar_menu_icon.png
+0,0
+welcome_logo.png
+sidebar_home_icon.png
+Inicio
+sidebar_profile_icon.png
+Perfil
+sidebar_notification_icon.png
+sidebar_rewards_icon.png
+Recompensas
+sidebar_orders_icon.png
+Consumos
+sidebar_promos_icon.png
+Código Promocional
+sidebar_card_icon.png
+Encender/Apagar tarjeta
+sidebar_insurance_icon.png
+Seguro
+sidebar_publifon_icon.png
+Publifon
+sidebar_scan_icon.png
+Escanea tu Boleto
+sidebar_promo_icon.png
+Promo1
+Promo2
+Promo3
+sidebar_privacy_icon.png
+Aviso de Privacidad
+sidebar_terms_icon.png
+Términos y Condiciones
+exit_button.png
+Cerrar Sesión
+Promo1Visible
+Promo2Visible
+Promo3Visible
+Promo1Text
+Promo2Text
+Promo1Url
+Promo2Url
+Promo3Url
+DeveloperPage
+HomePage
+InvoiceSettingsPage
+LifeInsuranceInfoPage
+logout
+NotificationsPage
+PrivacyPage
+ProfilePage
+RedeemPromoCodePage
+PurchasesPage
+RewardsPage
+PromoPage
+StatusCardPage
+TermsPage
+PublifonInfoPage
+QRScannerPage
+CrashPanel
+CrashText
+⚠️ La app cerró inesperadamente
+Reporte del crash anterior:
+Compartir log
+Ignorar y continuar
+Sin log
+No hay archivo de log disponible.
+NotificationsPageRef
+FilterSwitch
+viewmodels
+clr-namespace:YenaV4.ViewModels
+IsDataLoaded
+Filtrar no leídas
+2
+Notifications
+HasNotifications
+ShowEmptyMessage
+notification_empty_icon.png
+No tienes notificaciones
+No se pudieron actualizar las notificaciones. Intenta nuevamente.
+No se pudieron cargar las notificaciones. Intenta nuevamente.
+No hay conexión disponible.
+
+El código QR requiere conexión a internet.
+15,10,15,10
+ShowUnreadIndicator
+DateFormatted
+Converter
+IsExpanded
+MaterialIcons
+MessagePreview
+Message
+txtPassword1
+txtPassword2
+20,20,20,10
+Cambiar contraseña
+30,14,10,10
+10,14,10,0
+Ingresa tu contraseña nueva
+password_icon.png
+Contraseña nueva
+Confirmar contraseña
+La contraseña ha sido cambiada exitosamente.
+Ha ocurrido un error en la operación, favor de intentar más tarde.
+Ha ocurrido un error. Inténtalo de nuevo.
+Tu contraseña ha sido actualizada exitosamente. Por favor inicia sesión.
+Ocurrió un problema inesperado. Inténtalo de nuevo.
+La contraseña nueva es requerida.
+La contraseña debe ser mayor a 6 caracteres.
+La confirmación de la contraseña es requerida.
+Las contraseñas no coinciden.
+btnWhatsapp
+btnSms
+btnCall
+Recupera tu cuenta
+Ingresa tu número telefónico para recuperar tu contraseña
+Enviar código de validación por:
+Llamada
+Selecciona un método de recuperación válido.
+Favor de especificar el número telefónico
+No fue posible enviar el código de recuperación.
+imgCamera
+imgGallery
+Tomar foto
+Elegir de galería
+F
+M
+No Clasificado
+https://yena.com.mx/Home/Conditions
+lblTitle
+imgProfileAvatar
+itemName
+itemLastName
+itemBirthday
+txtBirthDate
+itemPhone
+itemEmail
+itemGender
+boxGender
+GenderHeaderFrame
+lblGenderSelected
+boxSepGender
+itemZipCode
+boxZipCode
+txtZipCode
+boxSepZipCode
+itemPlates
+boxPlates
+txtPlatesNumber
+boxSepPlates
+itemCardNumber
+boxCardNumber
+boxSepCardNumber
+boxSepPin
+btnCardChange
+btnPasswordChange
+lblDeleteAccount
+PhotoDropdownOverlay
+GenderDropdownOverlay
+GenderDropdownFrame
+GenderCollection
+PhotoDropdownFrame
+imgPhotoCamera
+imgPhotoGallery
+0,10
+Información Personal
++
+profile_silhouette_icon.png
+CustomerData.Name
+CustomerData.LastName
+profile_birthday_icon.png
+CustomerData.BirthDate
+MinBirthDate
+MaxBirthDate
+profile_phone_icon.png
+CustomerData.PhoneNumber
+profile_mail_icon.png
+CustomerData.Email
+Código postal
+ZipCode
+Matrícula vehículo
+Plates
+CardNumber
+Cambiar tarjeta
+Guardar
+DeleteAccountLabel
+Permiso requerido
+Se necesita acceso a la cámara para tomar una foto. Por favor, habilita el permiso en la configuración de tu dispositivo.
+Se necesita acceso a la cámara para tomar una foto.
+Tomar foto de perfil
+Se necesita acceso a la galería para cambiar la foto de perfil. Por favor, habilita el permiso en la configuración de tu dispositivo.
+No se pudo obtener acceso a la galería. Por favor, revisa los permisos en la configuración.
+N
+Ha ocurrido un error al subir la foto de perfil.
+Foto de perfil
+La fecha de nacimiento es requerida.
+Datos de acceso actualizados correctamente.
+silhouette_icon.png
+DisplayName
+PhoneNumber
+PadNumberCall
+ModalCloseButton
+Publifon Response
+PopupClosed_MakeCall_Executed
+ de 
+txtContactsNumber
+ContactList
+btnBackToPanic
+btnSaveEmContacts
+Selecciona tus Contactos de Emergencia
+RightToLeft
+Regresar
+Solo puedes seleccionar hasta 5 contactos
+publifon_contact_unchecked.png
+IsSelected
+publifon_contact_checked.png
+Preguntas frecuentes
+Question
+Answer
+IsFirstTimePublifon
+publifon_guide_01
+publifon_guide_02
+publifon_guide_03
+publifon_guide_04
+objCarouselView
+stkTerms
+chkTermsAndCond
+He leído y acepto los Términos y Condiciones
+https://www.yena.com.mx/terminos-y-condiciones
+btnStartPublifon
+Carga y gana con Yena!
+Carga con Yena! y obtén un cupón para canjear en la app de Publifon y disfruta de llamadas y whatsapp ilimitados durante 7 días.
+Llamadas y mensajes ilimitados.
+Comunicación en todo momento.
+Redimir
+Consulta términos y condiciones en:
+www.yena.com.mx/terminos-y-condiciones
+KIT
+No se pudo redimir el cupón. Por favor, intenta más tarde.
+Sin cupones disponibles
+No tienes cupones de Publifon asignados en este momento.
+3
+4
+5
+6
+7
+9
+YenaV4.Resources.Images.publifon_whatsapp_activate.png
+YenaV4.Resources.Images.publifon_whatsapp_off.png
+YenaV4.Resources.Images.publifon_calls_activate.png
+YenaV4.Resources.Images.publifon_calls_off.png
+YenaV4.Resources.Images.publifon_panic_icon.png
+YenaV4.Resources.Images.publifon_panic_off.png
+1. �C�mo puedo hacer una llamada gratuita?
+Debes descargar la APP Publifon desde la librer�a que te corresponda, ya sea GOOGLE PLAY o APP STORE. Al abrir la APP deber�s ingresar el c�digo de tu promoci�n y posteriormente tu n�mero celular. Al validar tu cup�n, ser�s beneficiado con llamadas ilimitadas gratuitas y en tu pantalla principal tendr�s dos opciones de marcado "LLAMAR" y "CONTACTOS". Si quieres marcar desde tus contactos, solo debes presionar el nombre de la persona a la que le quieres marcar, si eliges marcar manualmente, en el teclado debes marcar a 10 d�gitos si el n�mero es celular o fijo NACIONAL, pero si tu llamada es al extranjero, deber�s marcar 00 + clave de pa�s + clave de ciudad + n�mero. Al marcar, cualquiera que sea la forma que elijas, recibir�s una llamada, al contestarla se enlazar� a la persona que le marcaste. *Aseg�rate de aceptar que la aplicaci�n tenga acceso a tu libreta telef�nica.
+2. �D�nde encuentro las instrucciones de marcado?
+Dentro de la pantalla principal deber�s ir al men� de opciones(parte superior derecha de la pantalla), encontrar�s una opci�n llamada "Tutorial" y en ella podr�s encontrar, entre otra informaci�n, la forma de marcar.
+3. �Desde qu� celular puedo realizar las llamadas gratuitas?
+Desde cualquier SMARTPHONE con sistema operativo lOS o ANDROID, con l�nea celular mexicana activa, con Telcel, Movistar o AT&T, sin importar si el plan es de prepago o de post pago.
+4. �Debo tener saldo en mi celular para realizar una llamada?
+No, no es necesario contar con SALDO, WIFI o DATOS M�VILES, solo necesita WiFI, DATOS o saldo suficiente para descargar la app, y podr�s hacer uso del beneficio siempre y cuando tu c�digo est� vigente.
+5. �A d�nde puedo llamar con este beneficio ? 
+A celulares y fijos en M�xico, EUA, Canad�, Alemania, Corea Del Sur, Francia, Italia, Puerto Rico, Argentina, Croacia, Grecia, Jap�n, R. Checa, Austria, Dinamarca, Holanda, Latvia, Rumania, Brasil, Eslovaquia, Hong Kong, Luxemburgo, Rusia, Canad�, Eslovenia, Hungr�a, Malta, Singapur, Chile, Espa�a, India, N. Zelanda, Suecia, China, Estonia, Inglaterra, Per�, Suiza, Cd.Vaticano, Irlanda, Polonia, Tailandia, Colombia, Finlandia, Israel, Portugal, Venezuela.
+6. �Por qu� se corta la llamada a los 10 minutos ? 
+El beneficio de llamadas ilimitadas est� programado para funcionar de esta forma, pero puedes volver a llamar cuantas veces quieras siempre y cuando tu c�digo este vigente.
+7. �Cu�nto tiempo tengo para hacer las llamadas ilimitadas?
+Depende de las condiciones de tu promoci�n, las cu�les las podr�s consultar en los T�rminos y Condiciones que se encuentran en el men� de la APP.
+8. �Qu� puedo hacer para seguir hablando si mi c�digo ya expir� ? 
+Deber�s ingresar otro c�digo premiado de alguna promoci�n vigente.
+9. �Puedo hacer llamadas fuera de M�xico?
+No, el servicio solamente se puede usar dentro de la Rep�blica Mexicana.
+10. �Puedo acumular los c�digos de llamadas ilimitadas ? 
+No, el c�digo deber� expirar o suspenderse de manera manual para poder ingresar un nuevo c�digo.
+11. �Qu� vigencia tiene esta promoci�n ? 
+Consultar t�rminos y condiciones.
+PadBarHome
+PadBarNumbers
+PadBarContacts
+PadBarHomeActive
+btnShowWhatsapp
+btnShowContactsList
+btnShowPanicPage
+secWhatsapp
+secContactList
+txtSearchText
+secPadNumber
+btnPad1
+btnPad2
+btnPad3
+btnPad4
+btnPad5
+btnPad6
+btnPad7
+btnPad8
+btnPad9
+btnPadStar
+btnPad0
+btnPadHash
+btnCallNumber
+secCallingView
+secPanicButton
+secFAQ
+faqItems
+btnHome
+btnPadNumbers
+btnContacts
+btnFAQ
+SELECCIONE SU SERVICIO
+publifon_whatsapp_off.png
+publifon_calls_off.png
+publifon_panic_off.png
+Da click en la aplicación Yena! Connect, la cual activará tu servicio. Ten en cuenta que dicha aplicación debe estar instalada previamente, antes de empezar a utilizar el servicio.
+yena_logo.png
+Yena! Connect
+WhatsappVpnU
+views
+clr-namespace:YenaV4.Views
+WhatsappVpnP
+search_icon.png
+9211288538
+pad_number_1.png
+pad_number_2.png
+pad_number_3.png
+pad_number_4.png
+pad_number_5.png
+pad_number_6.png
+pad_number_7.png
+pad_number_8.png
+pad_number_9.png
+pad_number_star.png
+pad_number_0.png
+pad_number_hash.png
+pad_number_calls.png
+pad_number_delete.png
+publifon_calling_background.jpg
+Preguntas Frecuentes
+PadBarFaq
+Debes introducir un n�mero telef�nico de 10 d�gitos: 
+ d�gitos detectados
+Marcaci�n R�pida
+Ser�s redireccionado a la app Yena! Connect, en caso de que no cuentes con ella ser�s direccionado a la tienda de aplicaciones para descargarla. Espera a que se active la conexi�n
+PadBarNumbersActive
+PadBarContactsActive
+Se proceder� a Registrar los tel�fonos en el cup�n: 
+Registro de Contactos
+Publifon SetPhones Response
+Bot�n de Emergencia
+txtTitle
+btnLaunch
+imgSuccess
+footerPage
+txtCounter
+btnRegister
+PublifonPanicButton
+PublifonPanicSuccess
+Presiona el botón por 3 segundos
+Avisará a tus contactos seleccionados
+Registrar Contactos
+Enviado con �xito
+Publifon API: 
+...Enviando notificaci�n...
+Registra tus contactos antes de utilizar este servicio
+Abrir publifón
+Instalar publifón
+btnCopyKIT
+btnBegin
+Servicios Disponibles
+publifon_calls_whatsapp_activate.png
+Redimido
+Vigencia
+Copiar
+KitCode
+{0:dd/MM/yyyy}
+KitStartDate
+KitEndDate
+publifon_copy.png
+Para disfrutar los beneficios, sigue estos pasos:
+1.
+Dale click al botón iniciar para descargar o abrir la app de publifon.
+2.
+Ingresa el cupón, previamente copiado
+3.
+Disfruta de llamadas y whatsapp ilimitado.
+INICIAR
+No se pudo copiar el código
+No se pudo cargar la información de Publifon. Intenta de nuevo más tarde.
+No se pudo completar la acción. Intenta de nuevo.
+El código 
+ ha sido copiado al portapapeles, abre la app de publifón para utilizarlo.
+Código Copiado
+No se pudo copiar el código al portapapeles
+Ocurrió un problema. Intenta de nuevo más tarde.
+No se pudo obtener la información de Publifon
+Redención de Cupón
+Se procederá a Redimir el cupón del servicio de 
+Publifon Redeem Response
+Error de Redención
+Estimado Usuario no se pudo Redimir el Cupón, favor de intentarlo más tarde
+Sin Cupones
+Estimado Usuario no cuentas con cupones disponibles para utilizar este servicio
+Desactiva tu WIFI
+Para comenzar con los servicios
+publifon_wifi_disabled.png
+0,40,0,0
+0,24,10,0
+20,40,20,20
+DETALLE DE COMPRA
+OperationNumber
+IMPORTE
+AmountFormatted
+CANTIDAD
+{0:N1} lts
+Quantity
+DESCUENTO
+DiscountAmountFormatted
+ACUMULACIÓN
+AccumulationAmountFormatted
+HasBenefits
+BENEFICIOS OBTENIDOS
+BenefitsMessage
+ThanksMessage
+Compra realizada el
+FrameContent
+Historial de Cargas
+Últimos 12 meses
+Sin historial de cargas
+PurchasesList
+NÚMERO DE TICKET:
+
+N/A
+N2
+0.00
+N1
+Se realizó la compra el: 
+Consumo: {0}
+TicketNumber
+Total
+Fecha: {0}
+CreatedDateFormated
+{0:N1} litros
+Estación: {0}
+StoreName
+viewModel
+Consultado el 
+Número de Tarjeta Puntada
+Número de Tarjeta Yena!
+zx
+clr-namespace:ZXing.Net.Maui;assembly=ZXing.Net.MAUI
+CloseQRPopupButton
+scannerView
+Activación de Código
+¿Qué te ha parecido Yena!?
+¿Qué te ha parecido Puntada?
+Gracias por ser parte de Yena!
+Gracias por ser parte de Puntada
+HeaderView
+lbltitle
+lblthanks
+Tu opinión nos ayuda a seguir mejorando
+M12,17.27L18.18,21l-1.64-7.03L22,9.24l-7.19-.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z
+Califícanos
+Ahora no
+https://apps.apple.com/app/
+?action=write-review
+Navbar
+PromoCodeEntry
+FocusDummy
+Canjea tu Código Promocional
+Ingresa tu código promocional
+Código promocional
+Canjear
+Por favor ingresa un código válido.
+CANJEOK1
+CANJERED
+CANJECUP
+Código promocional canjeado correctamente.
+Cupón generado: 
+Se generó un cupón, pero no se recibió el número correctamente.
+Operación realizada.
+Ocurrió un problema al procesar el canje. Intenta de nuevo.
++52
++1
+Otro
+¡Sí! Quiero recibir actualizaciones, ofertas especiales y otra información de Yena!.
+¡Sí! Quiero recibir actualizaciones, ofertas especiales y otra información de Puntada.
+Cuento con tarjeta física (opcional)
+Tarjeta física *
+Sin especificar
+RegistrationPageRoot
+MainScrollView
+txtLastName
+ddlBirthDate
+txtEmail
+txtPromotionalCode
+txtMatricula
+txtPasswordConfirm
+btnCRM
+lblCRMText
+Crea tu cuenta
+Nombre(s) *
+Apellido(s) *
+Género (opcional)
+Número de teléfono *
+Fecha de Nacimiento (opcional)
+Source
+controls
+ios
+clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls
+Correo Electrónico (opcional)
+Código postal (opcional)
+Nip (NNNN) *
+¿Cuentas con código promocional? (opcional)
+Text
+Contraseña *
+Confirmar Contraseña *
+He leído y aceptado los Términos y Condiciones, así como el Aviso de Privacidad.
+El Nombre es requerido.
+El Apellido es requerido.
+El Número telefónico es requerido.
+El Número de tarjeta es requerido.
+El Nip de la tarjeta es requerido.
+El Número de tarjeta es incorrecto.
+El Correo electrónico no tiene el formato correcto.
+La Contraseña es requerida.
+Las Contraseñas no coinciden.
+No pudimos completar el registro. Inténtalo de nuevo.
+Registro realizado. En breve recibirás un código de verificación.
+La información proporcionada ya está registrada.
+Ingresar
+Recuperar Contraseña
+No pudimos completar el registro. Revisa tus datos e inténtalo de nuevo.
+NoWrap
+Nuestras Recompensas
+Sin recompensas disponibles
+CouponList
+No hay conexión disponible.
+
+En este modo, las funciones que requieren conexión, incluido el código QR, no están disponibles.
+LeftCoupon.ImageUrl
+LeftCoupon.Count
+ShowRightCoupon
+RightCoupon.ImageUrl
+RightCoupon.Count
+Activa
+#C8E6C9
+Inactiva
+#FFCDD2
+CardInfoFrame
+imageCard
+CardNumberLabel
+StatusLabel
+SwitchFrame
+CardStatusSwitch
+Encender/Apagar Tarjeta
+Número de Tarjeta:
+**** **** **** 1234
+Estatus:
+18,2
+18,4
+Al desactivar tu tarjeta, no podrás redimir hasta que la vuelvas a activar.
+0000000000000000
+No se pudieron cargar los datos de la tarjeta
+Error al cargar los datos: 
+Desactivar Tarjeta
+¿Está seguro de desactivar la tarjeta?
+No se podrá redimir hasta que se active nuevamente.
+Tarjeta Activada
+Tarjeta activada exitosamente
+No se pudieron obtener los datos actualizados de la tarjeta
+No se pudo cambiar el estado de la tarjeta. Por favor, intenta de nuevo.
+No se pudo cambiar el estado de la tarjeta: 
+Copiado
+Número de tarjeta copiado al portapapeles
+No se pudo copiar: 
+Número de tarjeta Yena!: 
+Compartir número de tarjeta
+No se pudo compartir: 
+map_icon_green.png
+gulf
+map_icon_gulf.png
+lagas
+map_icon_lagas.png
+gomart
+tienda
+conveniencia
+map_icon_gomart.png
+FilterContainerGrid
+FilterOverlay
+FilterContainer
+FilterTextLabel
+FilterArrow
+FilterOptionsContainer
+MostrarTodosFrame
+MostrarTodosSwitch
+GasolinerasFrame
+GasolinerasSwitch
+TiendasConvenienciaFrame
+TiendasConvenienciaSwitch
+MainContentGrid
+MapContainer
+map
+EmptyStateMessage
+StoresListView
+InlineLoadingOverlay
+InlineLoadingIndicator
+maps
+clr-namespace:Microsoft.Maui.Controls.Maps;assembly=Microsoft.Maui.Controls.Maps
+ShowStoreTypeFilter
+M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z
+Filtrar por negocio
+M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z
+FilterIconSource
+Mostrar todos
+FilterGasIconSource
+Gasolineras
+FilterStoreIconSource
+Tienda de conveniencia
+M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M3.05,13H1V11H3.05C3.5,6.83 6.83,3.5 11,3.05V1H13V3.05C17.17,3.5 20.5,6.83 20.95,11H23V13H20.95C20.5,17.17 17.17,20.5 13,20.95V23H11V20.95C6.83,20.5 3.5,17.17 3.05,13M12,5A7,7 0 0,0 5,12A7,7 0 0,0 12,19A7,7 0 0,0 19,12A7,7 0 0,0 12,5Z
+M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z
+M19,13H5V11H19V13Z
+No se encontraron tiendas
+Mostrando mapa
+Cargando tiendas...
+StoresList
+Sincronizando...
+Tienda
+Conveniencia
+Gasolinera
+green
+Ubicación no disponible
+No se pudo obtener tu ubicación actual. Mostrando estaciones de Mérida, Yucatán.
+
+Para ver las estaciones cercanas a ti, verifica que la ubicación esté habilitada en tu dispositivo.
+alertpopup_location.png
+Permisos de Ubicación Denegados
+Para mostrar tu ubicación y encontrar las tiendas más cercanas, necesitamos acceso a tu ubicación.
+
+Ve a: Configuración > Aplicaciones > Yena! > Permisos > Ubicación > Permitir
+Servicios de Ubicación Desactivados
+Los servicios de ubicación están desactivados en tu dispositivo.
+
+Para ver tu ubicación en el mapa y las tiendas más cercanas, activa la ubicación en:
+
+Configuración > Ubicación > Activar
+
+¿Ya activaste la ubicación?
+Sí, reintentar
+No, continuar sin ubicación
+Store
+Tiendas
+Gasolineras y Tiendas
+Tiendas de conveniencia
+M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z
+Para ver tu ubicación en el mapa, necesitamos acceso a tu ubicación.
+
+Ve a Configuración > Aplicaciones > Yena! > Permisos > Ubicación > Permitir
+No se pudo obtener tu ubicación actual. Asegúrate de que los servicios de ubicación estén activados.
+Los servicios de ubicación están desactivados en tu dispositivo.
+
+Para ver tu ubicación en el mapa, activa la ubicación en:
+Configiguración > Ubicación > Activar
+No se pudo acceder a tu ubicación. Verifica los permisos de la aplicación.
+Ha ocurrido un error al intentar obtener tu ubicación.
+
+ 
+F2
+ km de tu ubicación
+ Información de la Tienda
+alertpopup_info.png
+maps:
+,
+?q=
+(Gasolinería 
+)
+geo:
+Ha ocurrido un error al intentar abrir el mapa.
+#E0E0E0
+Tiendas conveniencia
+TIENDA
+GAS
+UNKNOWN
+CellGrid
+location_route_black.png
+Name
+5.0
+M10,1 L12,7 L18,7 L13,11 L15,17 L10,13 L5,17 L7,11 L2,7 L8,7 Z
+{0:N0} Km
+Distance
+TypeName
+ShowTypeName
+Address
+Availability
+ShowAvailability
+Actualiza Yena! para disfrutar de mejoras en rendimiento, seguridad y nuevas funcionalidades pensadas para ti.
+
+
+La actualización toma menos de 1 minuto.
+
+¿Deseas actualizar ahora?
+
+Actualiza Puntada para disfrutar de mejoras en rendimiento, seguridad y nuevas funcionalidades pensadas para ti.
+
+
+La actualización toma menos de 1 minuto.
+
+¿Deseas actualizar ahora?
+
+[POPUP] Screen size: 
+[POPUP ERROR] Setting size: 
+[POPUP] Later button clicked
+[POPUP ERROR] OnLaterClicked: 
+MainGrid
+SlidePanel
+btnUpdate
+btnLater
+0,0,0,-150
+0,0,0,-100
+30,40,30,80
+30,30,30,50
+M13.13 22.19L11.5 18.36C13.07 17.78 14.54 17 15.9 16.09L13.13 22.19M5.64 12.5L1.81 10.87L7.91 8.1C7 9.46 6.22 10.93 5.64 12.5M21.61 2.39C21.61 2.39 16.66 .269 11 5.93C8.81 8.12 7.5 10.53 6.65 12.64C6.37 13.39 6.56 14.21 7.11 14.77L9.24 16.89C9.79 17.45 10.61 17.63 11.36 17.35C13.5 16.53 15.88 15.19 18.07 13C23.73 7.34 21.61 2.39 21.61 2.39M14.54 9.46C13.76 8.68 13.76 7.41 14.54 6.63S16.59 5.85 17.37 6.63C18.14 7.41 18.15 8.68 17.37 9.46C16.59 10.24 15.32 10.24 14.54 9.46M8.88 16.53L7.47 15.12L8.88 16.53M6.24 22L9.88 18.36C9.54 18.27 9.21 18.12 8.91 17.91L4.83 22H6.24M2 22H3.41L8.18 17.24L6.76 15.83L2 20.59V22M2 19.17L6.09 15.09C5.88 14.79 5.73 14.47 5.64 14.12L2 17.76V19.17Z
+Nueva versión disponible
+Actualizar
+48
+40
+Helvetica-Bold
+Más tarde
+[POPUP] Opening with slide animation
+[POPUP] Animation completed
+[POPUP ERROR] OnPopupOpened: 
+[POPUP] Update button clicked
+[POPUP ERROR] OnUpdateClicked: 
+WebView1
+https://www.yena.com.mx
+btnSignup
+btnLogin
+btnAbout
+objCouponList
+Registrarse
+Acerca de
+https://webhook.yena.com.mx/coupon/
+TextCode
+CouponData
+Ingresa a continuación el Código que recibiste para activar tus beneficios.
+RedemptionData
+BarcodeFormat
+976012345678
+Ean13
+Code128
+user_silhouette.png
+CustomerData
+ChangeBenefitAllowed
+Hola!, {0}
+Nivel {0}
+Descuento: {0:c2} / Litro
+Saldo en monedero: {0:c2}
+Puntos: {0:0}
+Location
+ShowPublifon
+InsuranceStatus
+ShowInsuranceCoupon
+OfflineModeMessage
+P
+Persona Física
+C
+Persona Moral
+FormData
+b
+PreviousData
+IsLoading
+NotificationData
+IsRead
+IsUnread
+Sin título
+Sin contenido
+...
+Hace un momento
+Hace 
+ min
+ h
+Ayer a las 
+ días
+Fecha desconocida
+es
+Delete Account
+Eliminar Cuenta
+SelectedGenderIndex
+Pin
+Amount
+$
+#CONYENA
+#CONPUNTADA
+PAGO $
+ CON EL PROGRAMA
+AHORRO PROGRAMA DE PUNTOS
+
+MUCHAS GRACIAS POR SU COMPRA
+ EN 
+ ¡ESPERAMOS VERLE PRONTO!
+BenefitsDescription
+AdditionalInfo
+HasAdditionalInfo
+FooterMessage
+HasStoreName
+AccumulationAmount
+DiscountAmount
+-
+ErrorMessage
+No hay conexión a internet. El código QR no está disponible en modo sin conexión.
+No se recibió un valor válido para el código QR.
+La consulta del código QR fue cancelada.
+No se pudo obtener el código QR.
+LeftCoupon
+RightCoupon
+map_icon_filter_yena.png
+map_icon_filter_gas_yena.png
+map_icon_filter_store_yena.png
+BaseFontSize
+contexto
+context
+token
+tab_navigation
+screen
+source
+tabbar
+TabBar
+sidebar_navigation
+sidebar
+Sidebar
+screen_view
+screen_name
+screen_class
+(sin parámetros)
+, 
+App
+] 
+=
+/collection/parameters
+/customer/CardLevelUpdate
+Microsoft.Maui
+Microsoft.Maui.Controls.Xaml
+APP_BRAND
+Puntada
+Yena
+#e1126e
+#2e2f2f
+com.synergo.puntada.app
+com.cimpsa.yena
+com.cimpsa.yena.ios
+id1246254773
+https://puntada.com/terminos
+https://yena.com.ar/terminos
+navbar_white_logo.png
+profile_silhouette_icon_puntada.png
+navbar_white_back_button.png
+card_blue_puntada.png
+card_blue.png.
+profile_cam.png
+profile_gal.png
+profile_genero.png
+profile_cp.png
+profile_matricula.png
+profile_pais.png
+profile_tarjeta.png
+#E1126E
+#e1126E
+#E1126e
+#2E2F2F
+#2e2F2f
+#2E2f2F
+[BrandResource ERROR] Failed to create branded ImageSource: 
+Resources/Images/
+[BrandResource] SVG loaded and branded: 
+ with color 
+[BrandResource ERROR] Failed to load SVG 
+INFO
+  Exception: 
+ | Inner: 
+  StackTrace: 
+ERROR
+*** CRASH DETECTADO ***
+Type: 
+Unknown
+Message: 
+No message
+Inner: 
+No stack trace
+CRASH
+(El archivo de log está vacío o no existe todavía)
+Error al leer el log: 
+][
+Excepción no capturada: 
+Desconocida
+Stack: 
+No disponible
+ExceptionHandlerService.Unhandled
+Excepción de tarea no observada: 
+ExceptionHandlerService.UnobservedTask
+Share File
+firebase_token
+firebase_token_pending
+firebase_token.txt
+firebase_token_pending.txt
+micro
+small
+large
+title
+medium
+default
+caption
+subtitle
+headline
+YenaV4/5.0 (MAUI)
+Unable to get location
+Location returned (0,0) — likely no GPS fix available
+Success
+offline_coupons.json
+offline_cards.json
+offline_last_sync.txt
+OfflineCustomerData
+OfflineCouponsData
+LastSyncDate
+cardsList
+SEGURO-YENA-HIR-*.pdf
+o
+https://dns.google
+profile_
+.jpg
+profile_*.jpg
+profile_*.jpg*
+.tmp
+[invalid-url]
+application/json
+/
+HTTP 
+ | Response body omitted for security.
+TIMEOUT/Cancel.
+HttpRequestException: 
+Exception 
+UpdatePopup_ShownThisSession
+UpdatePopup_CurrentAppVersion
+UpdatePopup_ShowCount
+UpdatePopup_LastShownDate
+O
+^[0-9]{13}$
+^[0-9]{16}$
+^[1-9]{1}[0-9]{9}$
+▼
+▲
+#E0136E
+ImageSource
+StoreData
+Placeholder
+HasBottomBorder
+SelectedDate
+NativeCodeService executing from Android!
+user
+password
+&hl=es
+android.intent.action.PICK
+image/*
+ImageMapHandler
+ImageMapHandler CONSTRUCTOR called with CustomMapper
+Registered pin mapping: 
+ -> 
+ Batch pin adding STARTED - suspending individual pin processing
+ Batch pin adding ENDED - processing all pins now
+ Native GoogleMap 
+ - CLEARED
+ Error clearing native markers: 
+HH:mm:ss.fff
+ Google Map ready - setting up custom image pins
+ VirtualView.Pins count: 
+ Processing pending pin update...
+ Error in OnMapReady: 
+ [DEBUG] MarkerClick event fired! Marker title: 
+ Error in OnMarkerClick: 
+ SKIPPING MapPins - Batch add in progress
+ MapPins STATIC METHOD called - AGGRESSIVE PIN PROCESSING
+ Handler type: 
+ Map pins count: 
+ CORRECT: Handler is ImageMapHandler, calling UpdatePins
+⏳ GoogleMap not ready yet, marking pins as pending
+ ERROR: Handler is NOT ImageMapHandler, it's: 
+ SKIPPING base MapPins call to prevent red pins
+.png
+drawable
+Pins
+  MISMATCH: Tienda con icono de gasolinera!
+ Finished adding 
+ pins to GoogleMap (from 
+ MAUI pins)
+ NAME: 
+Sin nombre
+ ADDRESS: 
+Sin dirección
+Sin TypeName
+ LABEL: 
+Sin label
+ No pin found for marker! Title: 
+AccessibleFont
+#E5E5EA
+#10000000
+dd MMM yyyy
+Acumulación
+MapIconLagas
+MapIconGulf
+MapIconGreen
+No phones
+dd-MMM HH:mm
+Redeem
+Keep Loading
+Expira: 00/00/0000
+Expira: 
+CardLevelGold
+CardLevelSilver
+CardLevelBronze
+card_level_gold.png
+card_level_silver.png
+card_level_bronze.png
+EMC
+EDI
+{0:dd} de {0:MMMM} de {0:yyyy}
+dd/MMM/yyyy
+Confirmation
+Yes
+sender
+Signed requests require a non-empty UserName.
+Signed requests require an explicit ApiKey.
+apikey
+]
+cwi0206132q1
+request
+Signed requests require a non-empty Token.
+Signed requests require a non-empty Signature.
+Cannot prepare 
+: no active authenticated session is available.
+Prepare
+Prepare<
+>
+content
+Cannot prepare pre-login request: the activation context has no valid UserName.
+Application validation requires a platform.
+Application validation requires a version.
+<empty>
+***
+****
+PrepareForPublifon
+Please specify the operation parameters
+Please specify the operation content
+La operación excedió el tiempo límite de 
+ segundos.
+La app actual es: Puntada
+La app actual es: Yena
+Marca: 
+Color principal: 
+Texto con color de marca
+Bienvenido a 
+Android: 
+iOS: 
+<svg><path fill="#e1126e"/></svg>
+SVG con colores de marca: 
+========== BRAND INFO ==========
+Brand: 
+App Name: 
+Primary Color: 
+Secondary Color: 
+Android Package: 
+iOS Package: 
+iOS App Store ID: 
+================================
+Esta página se adapta automáticamente a la marca configurada
+Botón con color de marca
+navbar_locations.svg
+Imagen cargada con colores de marca aplicados
+SVG cargado con 
+Error al abrir tienda: 
+/card/cardkeyqr
+An error occurred while retrieving the card QR. Please check your internet connection.
+/card/generate
+An error occurred while generating the card. Please check your internet connection.
+/card/new
+An error occurred while changing the card. Please check your internet connection.
+/customer/cards
+An error occurred while retrieving the card list. Please check your internet connection.
+Endpoint /collection/parameters is not supported by the current WS surface.
+An error occurred while retrieving the parameter list.
+/coupon/list
+An error occurred while retrieving the coupon list. Please check your internet connection.
+/coupon/redeem
+An error occurred while redeeming the coupon.
+Endpoint /customer/CardLevelUpdate is not supported by the current WS surface.
+Ha ocurrido un error al actualizar el beneficio, favor de verificar su conexión a internet.
+/customer/Confirm
+El servidor no respondió. Verifica tu conexión e intenta de nuevo.
+An error occurred in the application while confirming the activation code. Please check your internet connection.
+/customer/find
+An error occurred in the application while retrieving customer data. Please check your internet connection.
+Sesión no inicializada todavía para registrar token.
+La sesión cambió antes de registrar el token.
+El token de Firebase es obligatorio.
+/customer/firebase
+An error occurred while updating Firebase registration data. Please check your internet connection.
+/customer/PhotoGet
+An error occurred while getting the profile photo.
+/customer/insert
+An error occurred while registering the customer. Please check your internet connection.
+/customer/LocationInsert
+An error occurred while updating customer location data. Please check your internet connection.
+/customer/login
+An error occurred in the application while performing login. Please check your internet connection.
+/customer/recovery
+An error occurred in the application while performing password recovery. Please check your internet connection.
+/customer/reset
+Response was null
+An error occurred in the application while performing the password reset. Please check your internet connection.
+/customer/password
+An error occurred while updating the password. Please check your internet connection.
+/customer/Redemption
+Ha ocurrido un error al actualizar el estatus de la redención, favor de verificar su conexión a internet.
+/customer/CodeResend
+An error occurred in the application while resending the activation code. Please check your internet connection.
+/customer/update
+An error occurred while updating customer information. Please check your internet connection.
+/customer/PhotoUpload
+No response from server while uploading photo.
+An error occurred while uploading the profile photo.
+/insurance/check
+An error occurred while retrieving insurance information.
+/insurance/download
+An error occurred while downloading the insurance policy.
+/insurance/list
+An error occurred while retrieving the list of active policies.
+/insurance/redeem
+An error occurred while registering the insurance policy.
+/invoice/cities
+An error occurred while retrieving the list of cities for invoicing. Please verify your internet connection.
+/invoice/countries
+An error occurred while retrieving the list of countries for invoicing. Please verify your internet connection.
+/invoice/locations
+An error occurred while retrieving the list of locations for invoicing. Please verify your internet connection.
+/invoice/neighborhoods
+An error occurred while retrieving the list of neighborhoods for invoicing. Please verify your internet connection.
+/invoice/payments
+An error occurred while retrieving the list of payment methods. Please verify your internet connection.
+/invoice/regimens
+An error occurred while retrieving the list of regimens for invoicing. Please verify your internet connection.
+/invoice/states
+An error occurred while retrieving the list of states for invoicing. Please verify your internet connection.
+/invoice/usages
+An error occurred while retrieving the list of CFDI usage types. Please verify your internet connection.
+/invoice/settings
+An error occurred while retrieving the invoice configuration settings. Please verify your internet connection.
+/invoice/submit
+An error occurred while saving the invoice information. Please verify your internet connection.
+/promocode/find
+An error occurred while retrieving the code data. Please check your internet connection.
+/promocode/submit
+An error occurred while submitting the promo code. Please check your internet connection.
+petition
+RequestEmpty
+Publifon petitions require a signed RequestEmpty envelope.
+Publifon petitions require a RequestEmpty envelope.
+\D
+Action
+Check
+/broadcasting
+Respuesta vacía del servidor de Publifon.
+An error occurred while retrieving Yena! Connect coupon information.
+MakeCall
+Data
+An error occurred while attempting to establish the call.
+PanicSendMessage
+An error occurred while attempting to send the panic button message.
+PanicSetPhones
+An error occurred while registering the panic button phone numbers.
+An error occurred while attempting to redeem the coupon.
+RedeemYena
+La API no devolvió respuesta.
+Formato de respuesta inválido de la API.
+La solicitud excedió el tiempo de espera. Por favor, intenta nuevamente.
+Error de conexión con el servidor. Verifica tu conexión a internet.
+Error al procesar la respuesta del servidor.
+An error occurred while attempting to redeem the Yena coupon.
+https://crm.datoslibres.mx/api/yena
+/notification/list
+An error occurred while retrieving push notification history. Please check your internet connection.
+/notification/update
+An error occurred while marking the push notification as viewed. Please check your internet connection.
+/store/list
+Endpoint /store/list is not supported by the current WS surface.
+An error occurred while retrieving the store list. Please check your internet connection.
+/app/validation
+An error occurred while determining the app version.
+/customer/transactions
+An error occurred while retrieving the transaction list. Please check your internet connection.
+activityIndicator
+pay_button.png
+[NavbarWhite] Logo set to: 
+[NavbarWhite] Background color set to: 
+[NavbarWhite] Pay button set to: 
+[NavbarWhite] IsPuntada: 
+gridContainer
+statusBarRow
+navbarRow
+statusBarSpacer
+navContentGrid
+homeBrandingLayout
+homeBrandingLogo
+homeBrandingBanner
+menuButtonLayout
+btnBackButton
+btnMenuButton
+standardLogoLayout
+payButtonLayout
+btnButtonPay
+home_banner_logo.png
+QRTarjeta
+Código QR
+Debes iniciar sesión para consultar tu código QR.
+ImgIcon
+TxtText
+navbar_home.png
+navbar_locations.png
+navbar_rewards.png
+navbar_purchases.png
+[TabBar] Shared Yena icons loaded for 
+BtnHome
+BtnLocations
+BtnRewards
+BtnPurchases
+20,10,20,10
+StoreLocatorPage

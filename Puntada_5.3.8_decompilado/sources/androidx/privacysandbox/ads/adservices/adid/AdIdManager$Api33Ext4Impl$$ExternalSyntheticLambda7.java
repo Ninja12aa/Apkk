@@ -1,0 +1,11 @@
+package androidx.privacysandbox.ads.adservices.adid;
+
+import java.util.concurrent.Executor;
+
+/* loaded from: classes.dex */
+public final /* synthetic */ class AdIdManager$Api33Ext4Impl$$ExternalSyntheticLambda7 implements Executor {
+    @Override // java.util.concurrent.Executor
+    public final void execute(Runnable runnable) {
+        runnable.run();
+    }
+}

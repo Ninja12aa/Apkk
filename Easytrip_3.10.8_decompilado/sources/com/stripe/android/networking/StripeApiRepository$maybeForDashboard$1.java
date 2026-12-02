@@ -1,0 +1,34 @@
+package com.stripe.android.networking;
+
+import kotlin.Metadata;
+import kotlin.coroutines.Continuation;
+import kotlin.coroutines.jvm.internal.ContinuationImpl;
+import kotlin.coroutines.jvm.internal.DebugMetadata;
+
+/* JADX INFO: Access modifiers changed from: package-private */
+/* compiled from: StripeApiRepository.kt */
+@Metadata(k = 3, mv = {1, 6, 0}, xi = 48)
+@DebugMetadata(c = "com.stripe.android.networking.StripeApiRepository", f = "StripeApiRepository.kt", i = {0}, l = {1409}, m = "maybeForDashboard", n = {"$this$maybeForDashboard"}, s = {"L$0"})
+/* loaded from: classes5.dex */
+public final class StripeApiRepository$maybeForDashboard$1 extends ContinuationImpl {
+    Object L$0;
+    int label;
+    /* synthetic */ Object result;
+    final /* synthetic */ StripeApiRepository this$0;
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+    public StripeApiRepository$maybeForDashboard$1(StripeApiRepository stripeApiRepository, Continuation<? super StripeApiRepository$maybeForDashboard$1> continuation) {
+        super(continuation);
+        this.this$0 = stripeApiRepository;
+    }
+
+    @Override // kotlin.coroutines.jvm.internal.BaseContinuationImpl
+    public final Object invokeSuspend(Object obj) {
+        Object maybeForDashboard;
+        this.result = obj;
+        this.label |= Integer.MIN_VALUE;
+        maybeForDashboard = this.this$0.maybeForDashboard(null, null, this);
+        return maybeForDashboard;
+    }
+}

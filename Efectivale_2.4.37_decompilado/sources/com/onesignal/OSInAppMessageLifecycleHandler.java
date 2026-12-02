@@ -1,0 +1,23 @@
+package com.onesignal;
+
+import com.onesignal.OneSignal;
+
+/* compiled from: r8-map-id-5f45c9cc2298d36c5e76c92b7044e15b0857049cfd29c65d3815ec26a73b161a */
+/* loaded from: classes.dex */
+public abstract class OSInAppMessageLifecycleHandler {
+    public void onDidDismissInAppMessage(OSInAppMessage oSInAppMessage) {
+        OneSignal.Log(OneSignal.LOG_LEVEL.VERBOSE, "OSInAppMessageLifecycleHandler: IAM Did Dismiss: " + oSInAppMessage.getMessageId());
+    }
+
+    public void onDidDisplayInAppMessage(OSInAppMessage oSInAppMessage) {
+        OneSignal.Log(OneSignal.LOG_LEVEL.VERBOSE, "OSInAppMessageLifecycleHandler: IAM Did Display: " + oSInAppMessage.getMessageId());
+    }
+
+    public void onWillDismissInAppMessage(OSInAppMessage oSInAppMessage) {
+        OneSignal.Log(OneSignal.LOG_LEVEL.VERBOSE, "OSInAppMessageLifecycleHandler: IAM Will Dismiss: " + oSInAppMessage.getMessageId());
+    }
+
+    public void onWillDisplayInAppMessage(OSInAppMessage oSInAppMessage) {
+        OneSignal.Log(OneSignal.LOG_LEVEL.VERBOSE, "OSInAppMessageLifecycleHandler: IAM Will Display: " + oSInAppMessage.getMessageId());
+    }
+}
