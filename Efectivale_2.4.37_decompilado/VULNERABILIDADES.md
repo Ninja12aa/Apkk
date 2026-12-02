@@ -51,6 +51,64 @@ ninguna circunstancia, ni siquiera en desarrollo.
 
 ---
 
+## 0.2 [Alto] El esquema que "firma" el NIP y el id de tarjeta usa un secreto estático hardcodeado — se puede forjar sin la app
+
+Al revisar a fondo cómo se manda el NIP a `verifyCod`/`verCvv` (clase `e5/b.java`),
+aparece esto:
+
+```java
+public static String c(String nip) {
+    return a(nip + "|" + System.currentTimeMillis() + "|" + Constants.APP_SHARED_SECRET);
+}
+public static String d(String valor, String timestamp) {
+    return a(valor + "|" + timestamp + "|" + Constants.APP_SHARED_SECRET);
+}
+// a(texto) cifra "texto" con RSA-OAEP usando la llave pública del servidor (Constants.KEY_PUBLIC_RSA)
+```
+
+```java
+// Constants.java
+public static final String APP_SHARED_SECRET = "[REDACTADO — string corta hardcodeada]";
+```
+
+Tanto el NIP (`nipVerify`) como el id de la tarjeta (`idCard`) que se mandan a
+`cardManagement/v2/verifyCod` y `cardManagement/v2/verCvv` **no se cifran solos** —
+se concatenan primero con la hora actual y con este secreto fijo, y ese texto completo
+es lo que se cifra con la llave pública del servidor (la llave pública en sí no es
+sensible, es correcto que sea pública).
+
+El problema: `APP_SHARED_SECRET` es **el mismo valor, igual en todas las instalaciones
+de la app**, y queda a la vista en el código, como se demuestra aquí. Esto significa que
+cualquiera puede reconstruir exactamente el mismo paquete cifrado que mandaría la app
+real, para **cualquier NIP y cualquier id de tarjeta que quiera probar**, sin necesidad
+de tener la app instalada ni de pasar por su interfaz — solo necesita la llave pública
+del servidor (también en el código, eso sí es normal) y este secreto.
+
+En otras palabras: si el propósito de meter este secreto ahí era que el servidor pudiera
+confiar en que una petición de verificación de NIP viene de verdad de la app oficial (y
+no de un script armado a mano), **ese propósito ya no se cumple**, porque el secreto que
+lo sostenía está expuesto. Si el servidor usa esto como parte de su control contra
+fuerza bruta de NIP (además del bloqueo temporal por intentos fallidos que menciona la
+propia app en sus mensajes de error), un atacante con este secreto podría automatizar
+intentos de NIP por fuera de la app, sin que el límite de intentos "normal" de la
+interfaz lo frene — aunque el límite de intentos del lado del servidor (si existe, por
+cuenta o por tarjeta) seguiría aplicando independientemente de este detalle, eso no se
+puede verificar desde aquí.
+
+**Arreglo:**
+- Rotar `APP_SHARED_SECRET` no resuelve el problema de fondo (el valor nuevo también
+  quedaría expuesto en la siguiente versión del APK) — hay que rediseñar este control.
+- Si la intención es verificar la integridad/frescura de la petición, usar algo que no
+  dependa de un secreto compartido estático: Play Integrity API (ver punto 0.1, que
+  tampoco está implementado), o un desafío-respuesta donde el servidor emita un nonce de
+  un solo uso por sesión en vez de depender de un secreto fijo + timestamp.
+- Asegurarse de que el límite de intentos fallidos de NIP se aplique **del lado del
+  servidor**, por cuenta/tarjeta, de forma independiente a si la petición "parece" venir
+  de la app oficial — ese es el control que de verdad previene la fuerza bruta, no el
+  secreto compartido.
+
+---
+
 ## 0.1 [Bajo-Medio / a verificar] El header "Integrity-Token" del login no parece generarse en ningún lado del código
 
 ```java
@@ -261,6 +319,7 @@ otras apps revisadas.
 |---|----------|-----------|
 | 0 | Logs de depuración ("PRUEBAS") escriben CVV, NIP, contraseña y token de admin en el log | **Alto** |
 | 0.1 | "Integrity-Token" del login declarado pero sin generador visible en el código | Bajo-Medio (a confirmar) |
+| 0.2 | Secreto estático hardcodeado usado para "firmar" el NIP/idCard — forjable sin la app | **Alto** |
 | 1 | Cleartext permitido por default en casi todos los dominios | Medio-Alto |
 | 2 | Enlace `newUserNIP` sin `autoVerify`, dominio distinto (`.com` vs `.com.mx`) | Bajo |
 | 2.1 | `idUser`+`accessToken` como headers separados en toda la API — verificar validación cruzada en el servidor, especialmente en endpoints de administración (dinero, NIP) | Medio (a confirmar) |
