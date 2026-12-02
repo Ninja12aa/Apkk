@@ -124,6 +124,43 @@ esa cuenta QA tiene acceso a datos o entornos reales, el riesgo es el mismo.
 
 ---
 
+## 0.1 [Medio / a verificar] Toda la autenticación pasa por rutas "`/admin/api/...`", incluida la recuperación de contraseña por código — verificar límite de intentos
+
+Mapeando el resto de llamadas de red del bundle aparece la superficie completa de
+autenticación de la app, todas contra `https://chedraui.corebiz.ag` (el mismo host
+"admin" del hallazgo 1, aunque **se confirmó que estas rutas en particular usan una
+instancia de axios sin el header `x-vtex-api-appKey`/`appToken` del hallazgo 1** — no se
+afirma que compartan esa credencial, solo que viven en el mismo dominio admin):
+
+```
+POST /admin/api/v2/uservtex/login            { email, password }
+POST /admin/api/v3/uservtex/login-code       { email }              → envía código por correo
+POST /admin/api/v3/uservtex/validate-code    { email, code }        → valida el código (OTP)
+PUT  /admin/api/v3/uservtex/new-password     { password }           (header ApplicationToken: Bearer <token de la validación>)
+POST /admin/api/login/send-key-email         { email }
+POST /admin/api/login/login-accesskey        { email, accesskey }
+POST /admin/api/uservtex/login-social-network{ email, provider_oauth_code, provider_oauth }
+GET  /admin/api/v3/uservtex/token            (header ApplicationToken: Bearer <token>)
+PUT  /admin/api/user                         (header ApplicationToken: Bearer <token>)
+```
+
+Nada de esto es una falla confirmada por sí solo — el flujo de recuperación de
+contraseña sí parece pedir un token obtenido tras validar el código, no un secreto
+estático. Pero el patrón (`login-code` envía un código, `validate-code` lo verifica) es
+exactamente el tipo de endpoint donde conviene confirmar, del lado del servidor, que:
+
+- El código tiene longitud/entropía suficiente (no son 4-6 dígitos numéricos triviales).
+- Hay límite de intentos por cuenta/IP en `validate-code` (si no lo hay, un código corto
+  es forzable por fuerza bruta en poco tiempo).
+- El código expira pronto y se invalida tras un solo uso o tras varios intentos
+  fallidos.
+
+No se intentó probar esto activamente (implicaría mandar tráfico real contra el backend
+de producción), así que queda como recomendación de verificación, no como hallazgo
+confirmado.
+
+---
+
 ## 1.1 [Alto] WebView genérico sin validar origen, con `allowUniversalAccessFromFileURLs=true`, cargando URLs que vienen del catálogo/backend
 
 Hay una pantalla reutilizable (navegada como `WebViewProduct` y también usada para
@@ -304,6 +341,7 @@ diferencia de la app Puntada revisada antes).
 |---|----------|-----------|
 | 0 | "Eliminar cuenta" sin verificar al solicitante (clave estática + email provisto por el cliente) — borrado de cuenta de cualquier usuario | **Crítico** |
 | 1 | `AppKey`/`AppToken` de VTEX hardcodeados en el bundle JS | **Crítico** |
+| 0.1 | Verificar límite de intentos en el código OTP de recuperación de contraseña | Medio (a confirmar) |
 | 1.1 | WebView sin validar origen + `allowUniversalAccessFromFileURLs=true`, URL desde el catálogo | Alto |
 | 1.2 | Sesión/usuario persistido sin cifrar vía redux-persist/AsyncStorage | Medio |
 | 2 | Callback de Auth0 por esquema personalizado, no App Link | Medio |
