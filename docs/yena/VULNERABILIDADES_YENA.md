@@ -118,6 +118,49 @@ exclusiva del servidor, y nonces/timestamps validados server-side.
 
 ---
 
+## 3. [Alto] La contraseña se manda como SHA1 sin sal — ese hash es la credencial real ("pass the hash")
+
+**Dónde:** pantallas de login y cambio de contraseña (`LoginPage`,
+`PasswordChangeModal`), usando la misma función `Cryptography.SHA1()` del
+hallazgo #1.
+
+```csharp
+// Login
+Content = new CustomerLogin
+{
+    Password = Cryptography.SHA1(txtPassword.Text),
+    PackageName = BrandConfig.AppDisplayName
+}
+
+// Cambio de contraseña
+NewPassword = Cryptography.SHA1(txtPassword1.Text)
+```
+
+El cliente **nunca manda la contraseña en texto plano** — manda
+`SHA1(contraseña)`, sin sal y sin ninguna iteración (no es PBKDF2/bcrypt/
+Argon2, es un SHA1 de una sola pasada). Esto importa por dos razones:
+
+1. **El hash en sí se vuelve la credencial real.** Si alguna vez ese valor
+   se filtra —por una brecha en la base de datos del servidor (si ahí se
+   guarda tal cual, sin volver a salar/iterar), por un log, o por cualquier
+   otro de los vectores de fuga que ya vimos en otras apps de este
+   análisis— quien lo obtenga puede iniciar sesión directamente
+   reenviando ese mismo hash, **sin necesidad de conocer ni de crackear la
+   contraseña real** ("pass the hash").
+2. **SHA1 sin sal es trivial de atacar por tablas precalculadas** si el
+   hash llega a filtrarse desde una base de datos: contraseñas comunes se
+   revierten en segundos con rainbow tables, y GPUs modernas calculan SHA1
+   a miles de millones por segundo (al no tener sal ni iteraciones, no hay
+   ningún "costo" que frene un ataque de fuerza bruta).
+
+**Recomendación:** mandar la contraseña en texto plano (protegida solo por
+TLS, como es el estándar) y que sea el **servidor** quien la hashee con un
+algoritmo lento y salado (bcrypt, scrypt o Argon2) al guardarla — nunca que
+el cliente pre-hashee con un algoritmo rápido y sin sal, porque eso
+convierte el hash transmitido en el secreto real.
+
+---
+
 ## Nota positiva
 
 `SecureStorage.Default` (API de .NET MAUI respaldada por el Keystore de
@@ -127,6 +170,13 @@ un secreto de sesión en Android, a diferencia de las apps de Pakar/Bellisima
 que usaban almacenamiento local sin cifrar. Vale la pena señalarlo como lo
 que sí está bien hecho.
 
+También, a diferencia de la app de Pakar (hallazgo #3b de ese informe), la
+`MainActivity` de Yena! **sí valida correctamente** el `action` que llega
+por notificación/Intent externo: solo acepta el valor literal `"coupon"` y
+navega a una pantalla fija usando `promoId` como clave de búsqueda —
+**no abre ninguna URL arbitraria ni WebView con contenido externo**, así
+que no hereda ese problema aunque `MainActivity` también esté exportada.
+
 ---
 
 ## Resumen priorizado
@@ -135,6 +185,7 @@ que sí está bien hecho.
 |---|---|---|---|
 | 1 | Crítico | Clave hardcodeada (`cwi0206132q1`) usada para "firmar" login/registro/recuperación de contraseña/validación de app → forjable por cualquiera | Medio (HMAC server-side, nonce de servidor) |
 | 2 | Medio | Esquema de firma post-login sin HMAC real, solo SHA1 de campos conocidos | Medio (mismo arreglo que el 1) |
+| 3 | Alto | Contraseña enviada como SHA1 sin sal (el hash es la credencial real, "pass the hash") | Medio (mandar la contraseña en claro por TLS, hashear con bcrypt/Argon2 en el servidor) |
 
 Queda pendiente mapear el resto de los endpoints de `api.yena.com.mx/mobile/v5.0`
 (`/card/cardkeyqr`, `/customer/password`, `/customer/CardLevelUpdate`,
