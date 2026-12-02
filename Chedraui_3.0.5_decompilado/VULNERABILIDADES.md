@@ -224,6 +224,90 @@ pruebe directamente, idealmente en un ambiente de pruebas, no en producción.
 
 ---
 
+## 0.4 [Medio-Alto / a verificar] `POST /admin/api/uservtex/verify` con solo el email, y su respuesta llena el estado de "usuario logueado"
+
+```js
+e.verifyUserEmail = function (email, store) {
+  return axios.post('/admin/api/uservtex/verify', { email: email }, { headers: { store: store } });
+};
+```
+
+Sin contraseña, sin código, sin token — solo un `email`. Lo relevante es qué hace la app
+con la respuesta: en **dos reducers distintos** de Redux, el resultado de esta llamada se
+guarda exactamente igual que el de un login real:
+
+```js
+case SET_USER:
+case VERIFY_USER_EMAIL:
+  return { ...state, user: action.payload.data };   // mismo caso que SET_USER (login)
+```
+
+Es decir, la app trata la respuesta de "verify" como si fuera la respuesta de un login
+exitoso, rellenando el mismo campo `user` del estado global de la app. No se pudo
+confirmar desde el cliente (no se encontró con certeza la pantalla exacta que la dispara
+ni qué campos manda el servidor en la respuesta) qué tan completos son esos datos, pero
+el nombre de la ruta (`/uservtex/verify`) y que comparta el mismo caso del reducer que el
+login sugieren que la respuesta puede incluir datos reales del perfil de esa cuenta — no
+solo un `true`/`false` de "este correo existe".
+
+**Lo que hay que confirmar contra el backend real (no se intentó desde aquí):**
+si mandar únicamente el `email` de **otra persona** a esta ruta devuelve datos de su
+perfil, sin pedir ninguna prueba de que quien pregunta es dueño de ese correo, es una
+fuga de datos personales sin autenticación — más grave que el punto 0.2 porque aquí sí
+hay evidencia de que la respuesta se usa como si fuera información real de cuenta, no
+una función sin usar.
+
+---
+
+## 0.5 [Bajo-Medio / a verificar] Login social: el backend debe validar el token del proveedor, no confiar en el email que manda el cliente
+
+```js
+e.loginSocial = function (email, provider_oauth_code, provider_oauth, store) {
+  return axios.post('/admin/api/uservtex/login-social-network',
+    { email, provider_oauth_code, provider_oauth }, { headers: { store } });
+};
+```
+
+Al iniciar sesión con Google/Facebook, la app manda el código/token que le dio el
+proveedor **junto con un `email` por separado**, elegido por el propio cliente. Esto es
+seguro **solo si** el backend verifica ese `provider_oauth_code` directamente contra
+Google/Facebook y comprueba que el correo verificado por el proveedor coincide con el
+`email` del cuerpo — si el backend confía en el campo `email` tal como lo manda la app
+en vez de sacarlo de la respuesta verificada del proveedor, alguien podría iniciar sesión
+como cualquier correo con un código de OAuth válido de su **propia** cuenta de
+Google/Facebook. No se pudo confirmar el comportamiento del servidor desde el cliente;
+queda como punto a revisar por el equipo de backend.
+
+---
+
+## 0.6 [Medio / a verificar] Insertar/quitar artículos de una lista de compra por su id, sin token
+
+```js
+e.insertShoppingListItem = (list_id, sku_id, name, store) =>
+  axios.post('/admin/api/v1/shoppinglist/item/insert',
+    { shopping_list_id: list_id, sku_id, name }, { headers: { store } });
+
+e.removeShoppingListItem = (list_id, sku_id, store) =>
+  axios.post('/admin/api/v1/shoppinglist/item/remove',
+    { shopping_list_id: list_id, sku_id, headers: { store } });  // (sic)
+```
+
+Igual que en los puntos 0.2/0.4: no se manda ningún `ApplicationToken`, solo el
+`shopping_list_id` que decide el cliente. Si esos ids son consecutivos o adivinables, en
+teoría cualquiera podría agregar o **quitar** artículos de la lista de compras/deseos de
+otra persona sin ser dueño de ella — y a diferencia de 0.2/0.4 (que son de lectura), esto
+es una operación que **modifica** datos de otro usuario.
+
+Nota aparte, de calidad de código más que de seguridad: en `removeShoppingListItem` el
+`headers:{store}}` quedó escrito **dentro** del objeto que se manda como cuerpo de la
+petición, no como configuración real de axios — es decir, esa llamada en particular ni
+siquiera manda el header `store` que sí llevan las demás. Puede ser inofensivo o puede
+hacer que la operación actúe sobre la tienda por defecto equivocada; de cualquier forma
+es un indicio más de que esta zona del código no se probó con el mismo cuidado que el
+resto.
+
+---
+
 ## 1.1 [Alto] WebView genérico sin validar origen, con `allowUniversalAccessFromFileURLs=true`, cargando URLs que vienen del catálogo/backend
 
 Hay una pantalla reutilizable (navegada como `WebViewProduct` y también usada para
@@ -407,6 +491,9 @@ diferencia de la app Puntada revisada antes).
 | 0.1 | Verificar límite de intentos en el código OTP de recuperación de contraseña | Medio (a confirmar) |
 | 0.2 | `GET /admin/api/uservtex/{id}` sin token — posible IDOR, sin confirmar | Medio (a confirmar) |
 | 0.3 | "Monedero" es un WebView al sitio de VTEX — no hay OTP propio de la app que probar | Informativo |
+| 0.4 | `verify` con solo el email llena el estado de "usuario logueado" — posible fuga de perfil sin auth | Medio-Alto (a confirmar) |
+| 0.5 | Login social: verificar que el backend valide el token del proveedor y no el email que manda el cliente | Bajo-Medio (a confirmar) |
+| 0.6 | Insertar/quitar artículos de la lista de compra de otro usuario por id, sin token | Medio (a confirmar) |
 | 1.1 | WebView sin validar origen + `allowUniversalAccessFromFileURLs=true`, URL desde el catálogo | Alto |
 | 1.2 | Sesión/usuario persistido sin cifrar vía redux-persist/AsyncStorage | Medio |
 | 2 | Callback de Auth0 por esquema personalizado, no App Link | Medio |
