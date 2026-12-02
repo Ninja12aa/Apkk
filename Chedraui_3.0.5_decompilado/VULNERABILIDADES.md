@@ -69,6 +69,94 @@ esa cuenta QA tiene acceso a datos o entornos reales, el riesgo es el mismo.
 
 ---
 
+## 1.1 [Alto] WebView genérico sin validar origen, con `allowUniversalAccessFromFileURLs=true`, cargando URLs que vienen del catálogo/backend
+
+Hay una pantalla reutilizable (navegada como `WebViewProduct` y también usada para
+`Cart`) que recibe la URL a cargar por parámetro de navegación y la mete directo en un
+`WebView` sin validar nada:
+
+```js
+var p = useRoute().params;
+var [b] = useState(p?.uri);
+...
+<WebView
+  allowUniversalAccessFromFileURLs={true}
+  javaScriptEnabled={true}
+  domStorageEnabled={true}
+  injectedJavaScript="...manipula el DOM de la página cargada..."
+  onMessage={t => console.log(t.nativeEvent.data)}
+  source={{uri: b}}
+  ... />
+```
+
+Quien navega a esta pantalla construye la URL así:
+
+```js
+navigate('WebViewProduct', { uri: "https://www.chedraui.com.mx/" + t.data.DetailUrl })
+navigate('Cart',           { uri: "https://www.chedraui.com.mx/checkout/?orderFormId=" + H.oms.cookies + "#/cart" })
+```
+
+Es decir: la URL que se carga en este WebView con JavaScript activo depende de
+`DetailUrl`, un campo que viene de la respuesta de la API del catálogo (VTEX). No hay
+`originWhitelist` ni `onShouldStartLoadWithRequest` que restrinja a qué dominios puede
+navegar esta pantalla (la librería `RNCWebView` sí soporta ambos, pero la app no los usa
+aquí).
+
+Combinado con el hallazgo 1 (credenciales de VTEX expuestas, que probablemente permiten
+modificar datos de catálogo como `DetailUrl`), esto forma una cadena de ataque:
+alguien con esas credenciales — o con acceso directo a VTEX por cualquier otra vía —
+podría poner una URL propia como `DetailUrl` de un producto, y cualquier usuario que
+abra ese producto cargaría esa página en un WebView con JavaScript, almacenamiento DOM,
+y `allowUniversalAccessFromFileURLs=true` (que permite que contenido `file://` lea
+contenido de cualquier origen, rompiendo el aislamiento habitual del navegador).
+`onMessage` además reenvía lo que la página envíe por `postMessage` hacia código nativo
+de la app.
+
+**Arreglo:**
+- Poner `allowUniversalAccessFromFileURLs={false}` (y `allowFileAccessFromFileURLs={false}`)
+  salvo que haya una razón concreta y documentada para necesitarlo — casi nunca la hay.
+- Añadir `originWhitelist` con los dominios exactos esperados (p. ej. solo
+  `https://www.chedraui.com.mx/*`) y/o `onShouldStartLoadWithRequest` que rechace
+  cualquier navegación fuera de esos dominios, incluidas las redirecciones dentro de la
+  propia página cargada.
+- Tratar `DetailUrl` (y cualquier otro campo que acabe en un `source.uri` de un WebView)
+  como entrada no confiable: validar que es una URL absoluta `https://` de un dominio en
+  la lista blanca antes de navegar, no solo concatenarla.
+- Revisar qué hace el handler real de `onMessage` en producción (aquí solo se ve un
+  `console.log`, pero puede haber más lógica en otras variantes/pantallas) y asegurarse
+  de que no ejecuta acciones sensibles basándose en datos que vienen de la página cargada.
+
+---
+
+## 1.2 [Medio] El estado de sesión se persiste sin cifrar en el dispositivo (redux-persist)
+
+La configuración raíz de `redux-persist` es:
+
+```js
+{ key: 'root', storage: AsyncStorage, blacklist: ['admin', 'catalog'] }
+```
+
+No hay `whitelist`: por defecto **se persiste todo excepto** los reducers `admin` y
+`catalog`. Eso casi con certeza incluye el estado de sesión/usuario (token, perfil,
+posiblemente datos de carrito o del programa de lealtad), guardado por `AsyncStorage` en
+almacenamiento plano de la app (SQLite/archivos en el sandbox privado de la app), **sin
+cifrar** con Keystore/Keychain.
+
+En un dispositivo no rooteado, el sandbox de Android ya protege ese archivo de otras
+apps, y `allowBackup="false"` evita que salga por `adb backup`. El riesgo real es en
+dispositivos rooteados, con malware con privilegios, o con acceso físico/forense al
+equipo: ahí el token de sesión queda disponible en texto plano sin que haga falta romper
+ningún cifrado.
+
+**Arreglo:** mover al menos el token de sesión/autenticación (y cualquier dato de pago o
+del programa de lealtad) a almacenamiento cifrado respaldado por el Keystore de Android
+— `react-native-keychain`, `expo-secure-store`, o el propio gestor de credenciales de
+Auth0 (`Auth0.webAuth` + `CredentialsManager`, que ya usa este mecanismo si se usa el SDK
+nativo) — en vez de dejarlo pasar por el `blacklist` de redux-persist, que por defecto
+termina guardándolo en `AsyncStorage` sin cifrar.
+
+---
+
 ## 2. [Medio] Redirect de login (Auth0) por esquema personalizado, no por App Link verificado
 
 ```xml
@@ -160,6 +248,8 @@ diferencia de la app Puntada revisada antes).
 | # | Hallazgo | Severidad |
 |---|----------|-----------|
 | 1 | `AppKey`/`AppToken` de VTEX hardcodeados en el bundle JS | **Crítico** |
+| 1.1 | WebView sin validar origen + `allowUniversalAccessFromFileURLs=true`, URL desde el catálogo | Alto |
+| 1.2 | Sesión/usuario persistido sin cifrar vía redux-persist/AsyncStorage | Medio |
 | 2 | Callback de Auth0 por esquema personalizado, no App Link | Medio |
 | 3 | Reglas de Firebase Realtime Database sin verificar | Bajo (a confirmar) |
 | 4 | `minSdkVersion` antiguo | Bajo |
