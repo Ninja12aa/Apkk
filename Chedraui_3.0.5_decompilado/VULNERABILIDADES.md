@@ -308,6 +308,43 @@ resto.
 
 ---
 
+## 0.7 [Medio-Alto] "Mis pedidos": existe una versión vieja (v1) sin token junto a la versión nueva (v2) que sí lo exige — y las dos escriben en el mismo lugar
+
+```js
+// v2 — la versión correcta, con token:
+e.getMyOrdersV2 = (userId, pageNumber, pageSize, token) =>
+  axios.get('/oms/v2/api/user/orders/' + userId,
+    { headers: { ApplicationToken: 'Bearer ' + token, pageNumber, pageSize } });
+
+// v1 — sigue ahí, SIN token:
+e.getMyOrders = (userId, store, pageNumber, pageSize) =>
+  axios.get('/oms/v1/api/user/orders/' + userId + '/' + store,
+    { headers: { pageNumber, pageSize } });   // sin ApplicationToken
+```
+
+Esto es el ejemplo más claro de todo el informe de un patrón que se repite: en algún
+momento alguien corrigió este endpoint agregándole la exigencia de un token (`v2`), pero
+**la versión vieja sin protección se quedó en el código y, presumiblemente, el servidor
+todavía la atiende** (si no, no tendría sentido que la app la siga llevando). Ambas
+versiones, al responder, alimentan exactamente el mismo dato en la app
+(`type: MY_ORDERS`, el mismo que usa la pantalla real de "Mis pedidos") — es decir, no es
+una función decorativa sin efecto: si alguien la llama, obtiene el **historial de
+compras real** de ese usuario (productos comprados, probablemente domicilio de envío),
+solo con el id de usuario y la tienda, sin ninguna prueba de sesión.
+
+No se pudo determinar con certeza, solo leyendo el bundle, si la pantalla de "Mis
+pedidos" en esta versión de la app todavía llama a la `v1` o ya solo usa la `v2` — pero
+eso no cambia el riesgo real: **la función (y presumiblemente el endpoint en el
+servidor) existe y es llamable directamente**, aunque la app ya no la use desde su
+interfaz, por cualquiera que lea este mismo bundle como se hizo aquí.
+
+**Arreglo:** si el servidor todavía acepta `GET /oms/v1/api/user/orders/{id}/{store}`
+sin `ApplicationToken`, debe desactivarse (o exigir el mismo token que `v2`) de
+inmediato — es historial de compras de clientes reales expuesto sin ninguna
+autenticación.
+
+---
+
 ## 1.1 [Alto] WebView genérico sin validar origen, con `allowUniversalAccessFromFileURLs=true`, cargando URLs que vienen del catálogo/backend
 
 Hay una pantalla reutilizable (navegada como `WebViewProduct` y también usada para
@@ -494,6 +531,7 @@ diferencia de la app Puntada revisada antes).
 | 0.4 | `verify` con solo el email llena el estado de "usuario logueado" — posible fuga de perfil sin auth | Medio-Alto (a confirmar) |
 | 0.5 | Login social: verificar que el backend valide el token del proveedor y no el email que manda el cliente | Bajo-Medio (a confirmar) |
 | 0.6 | Insertar/quitar artículos de la lista de compra de otro usuario por id, sin token | Medio (a confirmar) |
+| 0.7 | "Mis pedidos" v1 (historial de compras real) sin token, junto a la v2 que sí lo exige | **Medio-Alto** |
 | 1.1 | WebView sin validar origen + `allowUniversalAccessFromFileURLs=true`, URL desde el catálogo | Alto |
 | 1.2 | Sesión/usuario persistido sin cifrar vía redux-persist/AsyncStorage | Medio |
 | 2 | Callback de Auth0 por esquema personalizado, no App Link | Medio |
