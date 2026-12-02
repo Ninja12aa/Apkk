@@ -126,16 +126,37 @@ absoluto: puede escribir un script que genere las 10,000 combinaciones de NIP, l
 envuelva con el mismo secreto fijo y la llave pública del servidor (ambos ya conocidos),
 y las mande una tras otra contra `cardManagement/v2/verifyCod`.
 
-**Actualización — sí existe un límite de intentos real del lado del servidor, y esto
-reduce bastante el riesgo práctico de fuerza bruta.** Revisando `VerCvvFragment` se
-confirma que el servidor manda códigos de respuesta específicos (`codeResponse` 3, 4 y 5)
-para avisar "NIP incorrecto, favor de validar para evitar un bloqueo temporal", y un
-campo dentro de los propios datos de respuesta sirve de contador de intentos
-(`i6 >= 3 && i6 <= 5` dispara el mismo aviso). Esto es un conteo que lleva el servidor,
-no algo que dependa del cliente ni que se pueda evitar con el secreto expuesto — y
-según confirma el equipo, el límite real es de **3 intentos** antes del bloqueo
-temporal. Con eso, la probabilidad de adivinar un NIP de 4 dígitos antes del bloqueo es
-de 3/10,000 (0.03%) por tarjeta, que es un riesgo bajo si ese bloqueo es efectivo.
+**Actualización — importante: hay que distinguir entre los dos endpoints, porque el
+límite de intentos confirmado solo aplica a uno de los dos.**
+
+`cardManagement/v2/verCvv` y `cardManagement/v2/verifyCod` son llamadas **distintas**,
+manejadas por métodos distintos en el cliente (`p2.e()` para `verCvv`, `p2.f()` para
+`verifyCod`), con modelos de respuesta distintos (`VerCvvApiResponse` vs `VerCvvResponse`):
+
+- **`VerCvv`** (`VerCvvFragment.onVerCvvSuccess`): el servidor manda códigos de
+  respuesta específicos (`codeResponse` 3, 4 y 5) con el mensaje "NIP incorrecto, favor
+  de validar para evitar un bloqueo temporal...", y un campo de los datos de respuesta
+  actúa como contador (`i6 >= 3 && i6 <= 5` dispara el mismo aviso). Aquí sí hay
+  evidencia clara, en el código del cliente, de que el servidor lleva un conteo de
+  intentos — y, según confirma el equipo, el límite real es de **3 intentos** antes del
+  bloqueo temporal.
+
+- **`verifyCod`** (`VerCvvFragment.onVerifyCodSuccess`): la lógica es mucho más simple —
+  ```java
+  if (Integer.parseInt(verCvvResponse.getData().getCodigo()) != 2) {
+      onVerifyCodError(codigo + "");  // solo "código incorrecto, intente nuevamente"
+  }
+  ```
+  **No hay ningún aviso de intentos ni mención de bloqueo en este flujo.** Eso no
+  prueba que el servidor no tenga un límite ahí también — solo que, si lo tiene, no se
+  ve reflejado en el cliente para este endpoint en particular, a diferencia de `VerCvv`.
+
+Para `VerCvv`, con el límite de 3 confirmado, la probabilidad de adivinar un NIP de 4
+dígitos antes del bloqueo es de 3/10,000 (0.03%) por tarjeta — riesgo bajo. Para
+`verifyCod`, al no haber evidencia del lado del cliente de ningún límite, **sigue sin
+poder descartarse el riesgo de fuerza bruta** tal como se describió originalmente — hay
+que confirmar explícitamente con el equipo de backend si `verifyCod` tiene su propio
+límite de intentos, independiente del de `VerCvv`.
 
 **Lo que sigue siendo un problema real, aunque el riesgo de fuerza bruta esté
 contenido:** el esquema del secreto fijo (punto 0.2 de arriba) sigue sin tener sentido
