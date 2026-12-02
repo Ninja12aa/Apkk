@@ -60,6 +60,33 @@ Con el `client_id` + `client_secret` extraídos del APK, cualquiera puede:
 
 ---
 
+## 1.1 [Medio] El token de sesión se guarda en `SharedPreferences` sin cifrar — y además se puede sacar por backup (ver punto 2)
+
+```java
+// TokenManager.java
+public final void persistTokenData(String tokenValue, String username) {
+    this.persistData.setPreferenceBooleanByKey("isAuthenticated", true);
+    this.persistData.setPreferenceStringByKey(SDKConstants.PARAM_ACCESS_TOKEN, tokenValue);
+    this.persistData.setPreferenceStringByKey("userNameKey", username);
+}
+```
+
+`PersistData` usa `PreferenceManager.getDefaultSharedPreferences(context)` — es decir,
+**`SharedPreferences` normal, no `EncryptedSharedPreferences`** ni nada respaldado por el
+Keystore de Android. El token de acceso completo queda en un archivo XML plano dentro del
+almacenamiento privado de la app.
+
+En un dispositivo normal (sin root) esto no es alcanzable por otras apps. Pero
+combinado con el punto 2 de abajo (`allowBackup="true"`), significa que **el token de
+sesión completo sale tal cual en un `adb backup`**, sin que haga falta ni rootear el
+teléfono ni ningún exploit — solo acceso físico/USB al dispositivo desbloqueado (o backup
+en la nube si el fabricante lo permite).
+
+**Arreglo:** migrar el token (y cualquier dato de sesión) a `EncryptedSharedPreferences`
+o al Android Keystore directamente, y corregir el punto 2 (`allowBackup`).
+
+---
+
 ## 2. [Medio] `android:allowBackup="true"` declarado explícitamente
 
 ```xml
@@ -99,6 +126,25 @@ el que se publica en la tienda.
 
 ---
 
+## 3.1 [Positivo] La API exige explícitamente el header de Authorization en todas las rutas
+
+Se revisó `ApiService.java` completo (más de 70 endpoints: cuentas, tags RFID, tarjetas,
+recargas por tarjeta/SPEI/PayPal/OXXO, direcciones, facturación). **Todas y cada una**
+de las funciones reciben `@Header("Authorization") String` como parámetro obligatorio
+del método — a diferencia de Chedraui, donde varios endpoints simplemente omitían el
+token por completo en el código. Aquí, para que una llamada salga sin token, alguien
+tendría que pasar explícitamente una cadena vacía — el diseño no lo deja pasar por
+omisión. Esto no prueba que el servidor valide bien ese token en cada ruta (eso ya es
+responsabilidad del backend), pero el lado del cliente está hecho de forma consistente.
+
+También se buscó manejo de JWT (hay una librería, Nimbus JOSE+JWT, entre las
+dependencias) por si el token se decodificaba o verificaba de forma insegura en el
+cliente — el único uso encontrado es una importación (`JWKParameterNames`) que no se
+usa en ningún lado del código propio de la app; no hay verificación ni decodificación de
+JWT hecha a mano. No es un hallazgo, se descarta explícitamente.
+
+---
+
 ## 4. [Informativo] Claves públicas presentes (no son el problema de fondo)
 
 - `STRIPE_PUBLIC_KEY` (`pk_live_...`): es la clave **publicable** de Stripe, diseñada
@@ -116,6 +162,8 @@ el que se publica en la tienda.
 | # | Hallazgo | Severidad |
 |---|----------|-----------|
 | 1 | `client_secret` de OAuth de Google hardcodeado y usado desde la app | **Alto** |
-| 2 | `allowBackup="true"` explícito | Medio |
+| 1.1 | Token de sesión en `SharedPreferences` sin cifrar | Medio |
+| 2 | `allowBackup="true"` explícito (agrava el 1.1: el token sale por backup) | Medio |
 | 3 | Cleartext permitido hacia `beta.easytrip.com.mx` | Bajo |
+| 3.1 | Toda la API exige Authorization explícito por diseño (control positivo) | — |
 | 4 | Claves públicas (Stripe publishable, Google) — normal, verificar restricciones | Informativo |
