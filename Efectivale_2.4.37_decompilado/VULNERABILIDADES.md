@@ -80,6 +80,72 @@ NIP de una cuenta nueva.
 
 ---
 
+## 2.1 [Medio / a verificar] Toda la API usa `idUser` + `accessToken` como headers separados — en vez de un solo token que ya identifique al usuario
+
+Se revisaron los 7 servicios de Retrofit (`AccessService`, `CardManagementService`,
+`AdministrationService`, `MovementsService`, `ExpensesService`, `ReceiptsService`,
+`LocationService`): prácticamente todos los endpoints piden `idUser` y `accessToken`
+como **dos headers separados**, en vez de un solo token que ya identifique por sí mismo
+de quién se trata (como un JWT o un `Authorization: Bearer`). Ejemplos, incluyendo
+operaciones financieras:
+
+```java
+@GET("movements/balanceInfo")
+balanceInfo(apiKey, idUser, accessToken, idCard)
+
+@POST("administration/v2/assignAmount")   // asignar fondos a la tarjeta de un empleado
+assignAmount(apiKey, idUser, accessToken, AssignAmountRequest)
+
+@POST("administration/v2/refundAmount")   // reembolsar
+refundAmount(apiKey, idUser, accessToken, RefundAmountRequest)
+
+@POST("administration/v2/resetNip")       // resetear el NIP de la tarjeta de otra persona
+resetNip(apiKey, idUser, accessToken, ResetNipRequest)
+
+@POST("cardManagement/v2/unasignCard")
+unasignCard(apiKey, idUser, accessToken, UnasignCardRequest)
+```
+
+Esto en sí mismo no es necesariamente inseguro — pero **solo si el servidor valida en
+cada petición que el `accessToken` recibido fue emitido específicamente para ese
+`idUser`**, y no simplemente "¿es un `accessToken` válido de alguien?". Si esa
+verificación cruzada no se hace del lado del servidor, cualquier usuario autenticado
+podría intentar mandar su propio `accessToken` válido junto con el `idUser` **de otra
+persona** y ver si el servidor igual lo acepta — un patrón IDOR clásico, aquí con
+impacto potencial sobre saldo, NIP y estatus de tarjetas de otras personas.
+
+Lo mismo aplica, con más peso, a los endpoints de `AdministrationService`
+(`assignAmount`, `refundAmount`, `changeCardStatus`, `resetNip`, `searchCard`,
+`getCards`): ahí el servidor además necesita verificar que el `idUser` administrador
+tiene autoridad sobre la `idCard`/empresa indicada, no solo que su sesión es válida en
+general — de lo contrario, un administrador de una empresa podría operar sobre tarjetas
+de otra empresa con la que no tiene relación.
+
+No se intentó esta prueba contra el servidor real. Queda como recomendación de
+verificación explícita para el equipo de backend, dado lo sensible de las operaciones
+involucradas (dinero y NIPs).
+
+---
+
+## 2.2 [Positivo] Ver el CVV exige el NIP de la tarjeta y una capa extra de cifrado
+
+```java
+// VerCvvRequest
+private String appPublicKey;     // llave pública (probablemente la del Keystore, ver punto 5)
+private String nipVerify;        // el NIP de la tarjeta, obligatorio
+private int versionCifrado;      // versión del esquema de cifrado usado
+```
+
+A diferencia de lo que se temía al ver un endpoint que devuelve el CVV
+(`cardManagement/v2/verCvv`), la petición exige el **NIP de la tarjeta** como prueba
+adicional, y usa una capa de cifrado propia (`appPublicKey`/`versionCifrado`) encima del
+HTTPS normal — un diseño más cuidadoso que simplemente "si tienes sesión, ves el CVV".
+Esto no elimina la necesidad de que el servidor valide bien el `idUser`/`accessToken`
+del punto 2.1 para esta ruta también, pero el NIP como segundo factor es un control
+real adicional.
+
+---
+
 ## 3. [Positivo] No se encontró ningún WebView cargando contenido controlado por el atacante
 
 Se revisaron todos los usos de `WebView`/`CustomWebView` en la app
@@ -123,6 +189,8 @@ otras apps revisadas.
 |---|----------|-----------|
 | 1 | Cleartext permitido por default en casi todos los dominios | Medio-Alto |
 | 2 | Enlace `newUserNIP` sin `autoVerify`, dominio distinto (`.com` vs `.com.mx`) | Bajo |
+| 2.1 | `idUser`+`accessToken` como headers separados en toda la API — verificar validación cruzada en el servidor, especialmente en endpoints de administración (dinero, NIP) | Medio (a confirmar) |
+| 2.2 | Ver el CVV exige el NIP de la tarjeta + cifrado propio (control positivo) | — |
 | 3 | WebViews sin URL controlable por el atacante (control positivo) | — |
 | 4 | "Admin" es una función de negocio legítima, no un backdoor (aclaración) | — |
 | 5 | Sesión protegida con llave del Android Keystore (control positivo) | — |
