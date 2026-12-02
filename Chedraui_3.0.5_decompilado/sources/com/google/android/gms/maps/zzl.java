@@ -1,0 +1,24 @@
+package com.google.android.gms.maps;
+
+import com.google.android.gms.maps.internal.ILocationSourceDelegate;
+
+/* JADX INFO: Access modifiers changed from: package-private */
+/* loaded from: classes2.dex */
+public final class zzl extends ILocationSourceDelegate.zza {
+    private final /* synthetic */ LocationSource zzt;
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public zzl(GoogleMap googleMap, LocationSource locationSource) {
+        this.zzt = locationSource;
+    }
+
+    @Override // com.google.android.gms.maps.internal.ILocationSourceDelegate
+    public final void activate(com.google.android.gms.maps.internal.zzah zzahVar) {
+        this.zzt.activate(new zzm(this, zzahVar));
+    }
+
+    @Override // com.google.android.gms.maps.internal.ILocationSourceDelegate
+    public final void deactivate() {
+        this.zzt.deactivate();
+    }
+}

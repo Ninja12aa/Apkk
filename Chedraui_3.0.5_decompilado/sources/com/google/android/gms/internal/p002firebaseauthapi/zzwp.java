@@ -1,0 +1,40 @@
+package com.google.android.gms.internal.p002firebaseauthapi;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/* compiled from: com.google.firebase:firebase-auth@@21.0.1 */
+/* loaded from: classes.dex */
+public final class zzwp implements zzuj<zzwp> {
+    private static final String zza = "zzwp";
+    private List<String> zzb;
+
+    @Override // com.google.android.gms.internal.p002firebaseauthapi.zzuj
+    public final /* bridge */ /* synthetic */ zzwp zza(String str) throws zzpz {
+        zzb(str);
+        return this;
+    }
+
+    public final zzwp zzb(String str) throws zzpz {
+        try {
+            JSONObject jSONObject = new JSONObject(str);
+            this.zzb = new ArrayList();
+            JSONArray optJSONArray = jSONObject.optJSONArray("authorizedDomains");
+            if (optJSONArray != null) {
+                for (int i = 0; i < optJSONArray.length(); i++) {
+                    this.zzb.add(optJSONArray.getString(i));
+                }
+            }
+            return this;
+        } catch (JSONException e) {
+            throw zzyc.zza(e, zza, str);
+        }
+    }
+
+    public final List<String> zzc() {
+        return this.zzb;
+    }
+}

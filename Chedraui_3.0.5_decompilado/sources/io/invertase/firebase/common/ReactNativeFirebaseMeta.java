@@ -1,0 +1,79 @@
+package io.invertase.firebase.common;
+
+import android.content.Context;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
+import com.facebook.react.bridge.Arguments;
+import com.facebook.react.bridge.WritableMap;
+import io.invertase.firebase.app.ReactNativeFirebaseApp;
+
+/* loaded from: classes2.dex */
+public class ReactNativeFirebaseMeta {
+    private static final String META_PREFIX = "rnfirebase_";
+    private static final String TAG = "RNFBMetaProvider";
+    private static ReactNativeFirebaseMeta sharedInstance = new ReactNativeFirebaseMeta();
+
+    public static ReactNativeFirebaseMeta getSharedInstance() {
+        return sharedInstance;
+    }
+
+    private Bundle getMetaData() {
+        ApplicationInfo applicationInfo;
+        try {
+            Context applicationContext = ReactNativeFirebaseApp.getApplicationContext();
+            PackageManager packageManager = applicationContext.getPackageManager();
+            if (packageManager == null || (applicationInfo = packageManager.getApplicationInfo(applicationContext.getPackageName(), 128)) == null) {
+                return null;
+            }
+            return applicationInfo.metaData;
+        } catch (PackageManager.NameNotFoundException unused) {
+            return null;
+        }
+    }
+
+    public boolean contains(String key) {
+        Bundle metaData = getMetaData();
+        if (metaData == null) {
+            return false;
+        }
+        return metaData.containsKey(META_PREFIX + key);
+    }
+
+    public boolean getBooleanValue(String key, boolean defaultValue) {
+        Bundle metaData = getMetaData();
+        if (metaData == null) {
+            return defaultValue;
+        }
+        return metaData.getBoolean(META_PREFIX + key, defaultValue);
+    }
+
+    public String getStringValue(String key, String defaultValue) {
+        Bundle metaData = getMetaData();
+        if (metaData == null) {
+            return defaultValue;
+        }
+        return metaData.getString(META_PREFIX + key, defaultValue);
+    }
+
+    public WritableMap getAll() {
+        Bundle metaData = getMetaData();
+        WritableMap createMap = Arguments.createMap();
+        if (metaData == null) {
+            return createMap;
+        }
+        for (String str : metaData.keySet()) {
+            if (str.startsWith(META_PREFIX)) {
+                Object obj = metaData.get(str);
+                if (obj == null) {
+                    createMap.putNull(str);
+                } else if (obj instanceof String) {
+                    createMap.putString(str, (String) obj);
+                } else if (obj instanceof Boolean) {
+                    createMap.putBoolean(str, ((Boolean) obj).booleanValue());
+                }
+            }
+        }
+        return createMap;
+    }
+}
