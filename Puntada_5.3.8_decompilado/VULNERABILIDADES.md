@@ -14,42 +14,68 @@ descompilado) y luego recompilar y firmar de nuevo.
 
 ---
 
-## 0. [Alto] Posible clave de firma de API hardcodeada en el cliente (`cwi0206132q1`)
+## 0. [Crítico] El esquema de "firma" de la API está roto: hash sin clave de datos que el propio atacante controla
 
-En las cadenas literales de `Puntada.dll` aparece, en este orden, dentro del mismo bloque:
+**Confirmado leyendo el IL (bytecode .NET) real de `Puntada.dll`, no solo las cadenas.**
+Se desensambló con `dnfile` + `dncil` el método `Requests.Sign` y el genérico
+`Sign<TRequest>(TRequest, string apikey)` que invoca. El algoritmo exacto es:
 
 ```
-Signed requests require a non-empty UserName.
-Signed requests require an explicit ApiKey.
-apikey
-]
-cwi0206132q1
-request
-Signed requests require a non-empty Token.
-Signed requests require a non-empty Signature.
+request.Token     = Guid.NewGuid().ToString().ToLowerInvariant();   // generado por el propio cliente
+request.Signature = SHA1( "[" + request.UserName + "][" + request.Token + "][" + apikey.Trim() + "]" );
 ```
 
-Esto corresponde casi con certeza a la clase que firma las peticiones a
-`https://api.yena.com.mx/mobile/v5.0` (mensajes de validación de `UserName`, `ApiKey`,
-`Token`, `Signature`). El literal `cwi0206132q1` aparece justo entre el nombre de campo
-`apikey` y el de `request`, lo que indica que es el **valor constante** usado como
-`ApiKey` para firmar las peticiones — es decir, un secreto compartido compilado dentro
-del cliente, extraíble por cualquiera que descompile el APK (como se hizo aquí).
+donde `apikey` es siempre el literal constante `"cwi0206132q1"`, inyectado así en **todas**
+las rutas de firma encontradas (`Requests.Sign`, `RequestsExtensions.PreparePreLogin`,
+`RequestsExtensions.PrepareApplicationValidation`, y en el flujo de alta de cliente
+`Customer.Insert`) — incluido el flujo de *pre-login* y de *validación de la app*, es
+decir, antes de que exista ninguna sesión de usuario.
 
-Si el backend usa ese valor estático para validar/firmar solicitudes, un atacante puede
-reconstruir firmas válidas y llamar a la API directamente sin pasar por la app.
+Esto no es "una clave que se puede extraer": es un esquema de firma **criptográficamente
+roto por diseño**, incluso sin descompilar nada:
 
-**Arreglo:**
-- Confirmar en el código fuente (clase `RequestBase`/`Requests` en `Puntada.dll`) si
-  `cwi0206132q1` es en efecto el `ApiKey` de firma.
-- No usar un secreto estático embebido como mecanismo de autorización. La autorización
-  real debe depender de la sesión del usuario (token emitido tras login), no de una
-  clave fija igual para todas las instalaciones de la app.
-- Si debe existir un `ApiKey` de identificación de cliente, tratarlo como público (no
-  como secreto de autorización) y reforzar el backend con autenticación de usuario +
-  límites de tasa por cuenta/IP.
-- Rotar este valor en el backend y revisar logs por abuso con firmas válidas no
-  originadas en la app real.
+- `SHA1` aquí es un hash plano, **no HMAC-SHA1** (no usa la clave como clave de HMAC,
+  solo la concatena como texto).
+- Los tres valores que entran al hash son: `UserName` (lo elige quien hace la petición),
+  `Token` (un GUID que **genera el propio cliente**, no el servidor), y `ApiKey`
+  (constante, igual en todas las instalaciones de la app, y ahora pública).
+- Como los tres son conocidos o elegibles por el atacante, **cualquiera puede calcular
+  una `Signature` válida para cualquier `UserName` y cualquier `Token` que invente**,
+  sin tener la app instalada ni haber iniciado sesión nunca. La "firma" no demuestra
+  nada sobre el origen de la petición.
+
+Prueba de concepto (cálculo local, sin tocar el backend — así se puede verificar):
+
+```python
+import hashlib, uuid
+username = "cualquiera@ejemplo.com"
+token = str(uuid.uuid4()).lower()
+apikey = "cwi0206132q1"
+signature = hashlib.sha1(f"[{username}][{token}][{apikey}]".encode()).hexdigest()
+print(token, signature)  # válido para el backend si solo valida este esquema
+```
+
+Si el backend (`api.yena.com.mx`) no tiene ninguna otra capa de autenticación real detrás
+de esto (sesión de usuario con contraseña verificada server-side, mTLS, etc.), esto
+permite registrar clientes, validar "aplicación" y potencialmente invocar endpoints de
+pre-login sin restricción alguna más allá de lo que el propio backend valide por su
+cuenta.
+
+**Arreglo (urgente):**
+- Eliminar este esquema de "firma" como mecanismo de seguridad; no aporta ninguna
+  protección real tal como está construido.
+- Si se necesita autenticar la app en sí (no al usuario), usar **HMAC-SHA256 con una
+  clave que nunca viaje en el binario** (p. ej. atestación de Play Integrity / App
+  Attest, o un secreto emitido por servidor tras un canal autenticado), nunca una
+  constante compilada igual para todas las instalaciones.
+- La autorización de cada usuario debe depender exclusivamente de credenciales
+  verificadas server-side (contraseña, OTP) y de un token de sesión emitido tras ese
+  login — nunca de este esquema de `UserName`+`Token`+`ApiKey` autogenerado.
+- Rotar `cwi0206132q1` no soluciona el problema de fondo (el nuevo valor también
+  quedaría expuesto en la siguiente versión del APK); hay que rediseñar el esquema.
+- Revisar logs del backend por peticiones de pre-login/validación de app con `UserName`
+  o patrones anómalos, ya que no hay garantía de que solo la app real las haya enviado
+  hasta ahora.
 
 ---
 
@@ -246,9 +272,8 @@ permitió los hallazgos 0, 0.1 y 0.2 de arriba. Lo que **no** se hizo por falta 
 descarga de .NET, a pedido del usuario) es una descompilación completa a C# legible con
 cuerpos de método. Eso significa que:
 
-- El punto 0 (clave de firma) se infiere por la posición de la cadena en el heap, no se
-  vio el código exacto que la usa — hay que confirmarlo leyendo `RequestBase`/`Requests`
-  en el proyecto fuente.
+- El punto 0 (esquema de firma roto) **ya está confirmado** desensamblando el IL exacto
+  de `Requests.Sign` (ver detalle en ese punto) — no es una inferencia.
 - El punto 0.2 (posible clave criptográfica en bytes crudos) no se pudo confirmar en
   absoluto, solo se señaló como punto a revisar.
 - No se revisó dónde se guarda el token de sesión (`SecureStorage` vs `Preferences`) ni
@@ -264,7 +289,7 @@ correr ILSpy/dotPeek sobre `Puntada.dll`, que ya quedó descomprimido y es un en
 
 | # | Hallazgo | Severidad |
 |---|----------|-----------|
-| 0 | Posible clave de firma de API hardcodeada (`cwi0206132q1`) | Alto |
+| 0 | Esquema de firma de API roto (hash SHA1 sin clave real, `ApiKey` estático `cwi0206132q1`) | **Crítico** |
 | 1 | CA de usuario confiable en producción (`network_security_config`) | Alto |
 | 0.1 | Pantalla "Developer" (token FCM, crash log) viva en producción | Medio |
 | 2 | Dominio placeholder con cleartext permitido | Medio |
