@@ -1,217 +1,171 @@
-# Parche estático con apktool para reproducir el bypass de OTP — Chapur 6.6.58
+# Parche con apktool para el bypass de OTP — Chapur 6.6.58 (versión corregida)
 
-Este documento desarrolla, con el máximo detalle posible a partir del análisis estático ya hecho, **solo el Camino B** mencionado en `POC_MODIFICACION_APK.md`: modificar directamente el APK (vía smali) para que el login nunca pida el OTP, y así comprobar si el backend lo exige realmente o no.
+**Esta versión reemplaza a `POC_PARCHE_APKTOOL_OTP.md`.** La anterior solo editaba dos llamadas a `preInitTwoFactor()` dentro de `addLogicalProcessStartValidationLogin()`. Eso es **incompleto**: hay otros tres puntos del código, en archivos distintos, que también llaman a `preInitTwoFactor()` por otros caminos (el flujo de "esperar aprobación" vía notificación push). Si la prueba pasó por cualquiera de esos tres, la app sigue pidiendo OTP aunque el parche original esté bien aplicado — eso explica por qué "no funcionó".
 
-**Uso exclusivo:** ambiente de pruebas propio (QA/DEV de Chapur), con cuentas de prueba creadas para este fin. No usar contra producción ni contra cuentas que no sean propias. El resultado de esta prueba debe registrarse como evidencia para el hallazgo 1 de `SECURITY_REPORT.md` y servir para que backend corrija el diseño, no para acceder a cuentas reales.
-
----
-
-## 1. Qué vamos a modificar exactamente
-
-El método objetivo es:
-
-```
-chapur.imasd.com.chapurandroid.view.fragment.login.LoginFragment
-  → private final void addLogicalProcessStartValidationLogin(UserResponse)
-```
-
-Este método corre justo después de que `Auth/Login` respondió correctamente (usuario/contraseña válidos) y ya guardó el token de sesión (ver hallazgo 1). Decide, con lógica puramente local, si navegar hacia la pantalla de OTP (`preInitTwoFactor(...)`) o seguir derecho a la app (`continueFlowLogin(...)`).
-
-Usando Androguard sobre el DEX real del APK (`classes*.dex` dentro de `Chapur_6.6.58.apk`) obtuve el bytecode Dalvik exacto de este método — es decir, no es una reconstrucción aproximada como el Java del resto del reporte, sino las instrucciones reales que corren en el dispositivo. Las tres invocaciones relevantes son:
-
-```
-# "if-eqz v2, +04dh"  → si el dispositivo NO es nuevo, salta a esta rama:
-...
-108: iput-boolean v4, v14, LoginFragment;->requireReeAuthInsecurePass:Z
-109: invoke-direct {v14, v15, v3}, LoginFragment;->preInitTwoFactor(UserResponse;Z)V   # <-- PATCH 1
-110: goto +5ch
-
-111: if-nez v7, +008h
-112: iput-boolean v4, v14, LoginFragment;->requireReeAuthInsecurePass:Z
-113: invoke-direct {v14, v15, v4}, LoginFragment;->preInitTwoFactor(UserResponse;Z)V   # <-- PATCH 2
-114: goto +54h
-
-115: iput-boolean v3, v14, LoginFragment;->requireReeAuthInsecurePass:Z
-116: invoke-direct {v14, v4}, LoginFragment;->continueFlowLogin(Z)V                    # <-- éste es el camino "sin OTP" que ya existe en la app
-117: goto +4eh
-```
-
-Notas de registros (válidas para esta compilación; en el smali real que genere `apktool` los nombres pueden variar ligeramente — verificar siempre contra el contexto, no copiar a ciegas):
-- `v14` = `this` (la instancia de `LoginFragment`, equivalente a `p0` en smali).
-- `v15` = el parámetro `UserResponse` del método.
-- `v3` = constante `1` (`true`), definida antes en el método con `const/4 v3, 1`.
-- `v4` = constante `0` (`false`), definida antes en el método con `const/4 v4, 0`.
-
-Es decir: las instrucciones 109 y 113 llaman a `preInitTwoFactor(userResponse, true/false)` — la pantalla de OTP —, mientras que la 116 llama a `continueFlowLogin(false)` — el camino que la propia app ya usa cuando decide que **no** hace falta OTP (dispositivo reconocido + 2FA exitoso previo).
-
-El parche consiste en que las instrucciones 109 y 113 dejen de llamar a `preInitTwoFactor` y en su lugar llamen a `continueFlowLogin`, igual que la 116.
+**Uso exclusivo:** ambiente de pruebas propio (QA/DEV), con cuentas de prueba. No usar contra producción ni cuentas reales.
 
 ---
 
-## 2. Herramientas necesarias
+## 1. Qué estaba incompleto en la versión anterior
 
-Ninguna de estas está instalada en este entorno de análisis (se confirmó: no hay `apktool`, `zipalign`, `apksigner`, `frida`; solo `jarsigner`). Instalarlas en una máquina de pruebas con JDK 11+ y Android SDK:
+Busqué **todas** las invocaciones reales a `preInitTwoFactor(...)` en el código fuente reconstruido, no solo las de un método:
+
+```
+LoginFragment.java:266   → dentro de addLogicalProcessStartValidationLogin()
+LoginFragment.java:287   → dentro de addLogicalProcessStartValidationLogin()   (las 2 que sí se patcharon antes)
+LoginFragment.java:1116  → dentro de validateWaitingApprove()
+LoginFragment$redirectWaitingApprove$fragment$1.java:34  → callback del flujo "esperar aprobación"
+LoginFragment$setupViewModel$2.java:36                   → observador de notificaciones push (caso IGNORED)
+```
+
+Son **5 puntos de llamada**, repartidos en **3 archivos `.smali` distintos** (`LoginFragment.smali` y dos clases internas que apktool genera como archivos separados: `LoginFragment$redirectWaitingApprove$fragment$1.smali` y `LoginFragment$setupViewModel$2.smali`). Parchar solo 2 de los 5 deja activos los otros 3 caminos — ese es, casi con certeza, el motivo de que el comportamiento no cambiara.
+
+## 2. La corrección: un solo punto de parche
+
+En lugar de perseguir los 5 lugares donde algo *llama* a `preInitTwoFactor`, conviene editar **la propia definición** del método — ese sí existe en un único lugar, y los 5 llamadores pasan automáticamente por ahí.
+
+Extraje con un disassembler el bytecode real (confirmado contra el DEX del APK, no una aproximación) de `preInitTwoFactor`:
+
+```smali
+.method private final preInitTwoFactor(Lchapur/imasd/com/chapurandroid/data/remote/models/response/auth/UserResponse;Z)V
+    .locals 2
+    # p0 = this            (registro v2 en notación "todo v")
+    # p1 = UserResponse     (registro v3)
+    # p2 = boolean          (registro v4)
+
+    new-instance v0, Lchapur/imasd/com/chapurandroid/view/fragment/secureauth/twofactor/method/data/SecurityMethodData;
+
+    invoke-virtual {p1}, Lchapur/imasd/com/chapurandroid/data/remote/models/response/auth/UserResponse;->getEmail()Ljava/lang/String;
+    move-result-object v1
+
+    invoke-virtual {p1}, Lchapur/imasd/com/chapurandroid/data/remote/models/response/auth/UserResponse;->getPhone()Ljava/lang/String;
+    move-result-object p1
+
+    if-nez p1, :cond_0
+    const-string p1, ""
+
+    :cond_0
+    invoke-direct {v0, v1, p1}, Lchapur/imasd/com/chapurandroid/view/fragment/secureauth/twofactor/method/data/SecurityMethodData;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-direct {p0, v0, p2}, Lchapur/imasd/com/chapurandroid/view/fragment/login/LoginFragment;->startTwoFactorProcess(Lchapur/imasd/com/chapurandroid/view/fragment/secureauth/twofactor/method/data/SecurityMethodData;Z)V
+
+    return-void
+.end method
+```
+
+(Nota: el DEX usa registros `v2,v3,v4` para `this`/`UserResponse`/`boolean` sin importar qué tool se use para desensamblar — los números de registro vienen del propio bytecode, no los invent each herramienta. Si `apktool`/`baksmali` te los muestra en notación `p0`/`p1`/`p2`, es el mismo dato, solo con otro nombre de etiqueta; usar la notación `p` de arriba simplifica el parche porque no depende de cuántos locales use el método.)
+
+### El parche
+
+Reemplazar **todo el cuerpo** del método por una sola llamada a `continueFlowLogin(false)` — el método que la propia app ya usa cuando decide que no hace falta OTP, y que internamente vuelve a leer `UserSession`/`RequestLogin` desde `SharedPreferences` (confirmado: su primera instrucción es `invoke-direct {p0}, ...->resetAndInitializeInfoScreen()V`, que repuebla esos datos por su cuenta, así que no depende de que el llamador le haya pasado nada):
+
+```smali
+.method private final preInitTwoFactor(Lchapur/imasd/com/chapurandroid/data/remote/models/response/auth/UserResponse;Z)V
+    .locals 2
+
+    const/4 v0, 0x0
+
+    invoke-direct {p0, v0}, Lchapur/imasd/com/chapurandroid/view/fragment/login/LoginFragment;->continueFlowLogin(Z)V
+
+    return-void
+.end method
+```
+
+Con esto, **sin importar cuál de los 5 llamadores** invoque a `preInitTwoFactor`, el método ya no muestra la pantalla de OTP: redirige directo al flujo "sin OTP". Un solo archivo (`LoginFragment.smali`), un solo método, ningún registro ambiguo que depender de los otros 4 call-sites.
+
+---
+
+## 3. Herramientas
 
 | Herramienta | Para qué | Cómo obtenerla |
 |---|---|---|
-| **apktool** (≥ 2.9) | Desensamblar el APK a smali y volver a empaquetarlo | `https://apktool.org/` — descargar el `.jar` y el wrapper, o `brew install apktool` / `apt install apktool` según el sistema |
-| **Android SDK Build-Tools** | Trae `zipalign` y `apksigner` | Vía Android Studio → SDK Manager → "Android SDK Build-Tools", o `sdkmanager "build-tools;34.0.0"` |
-| **JDK** | Para correr `apktool`, `apksigner`, `keytool` | JDK 11 o superior |
-| **keystore de prueba** | Firmar el APK modificado (la firma original de Chapur no se puede reutilizar) | se genera en el paso 5 con `keytool` |
-| **adb** | Instalar y depurar en el dispositivo/emulador de pruebas | Android SDK Platform-Tools |
-| Proxy de intercepción (Burp Suite / mitmproxy) | Confirmar en la red qué llamadas hace la app ya parchada | opcional pero muy recomendable para la evidencia |
+| **apktool** (≥ 2.9) | Desensamblar/reensamblar | `https://apktool.org/` |
+| **Android SDK Build-Tools** | `zipalign`, `apksigner` | Android Studio → SDK Manager |
+| **JDK 11+** | Correr todo lo anterior | — |
+| **adb** | Instalar/depurar | Android SDK Platform-Tools |
+| Proxy (Burp/mitmproxy) | Confirmar en red qué llama la app ya parchada | recomendado |
 
 ---
 
-## 3. Paso a paso
+## 4. Paso a paso
 
-### 3.1. Desensamblar el APK
-
+### 4.1. Desensamblar
 ```bash
 apktool d Chapur_6.6.58.apk -o chapur_mod
 ```
 
-Esto crea `chapur_mod/` con:
-- `AndroidManifest.xml` ya legible (sin binario AXML)
-- `res/` con los recursos decodificados
-- `smali/`, `smali_classes2/` … `smali_classes7/` — una carpeta por cada `classes*.dex` del APK (la app trae 7, según el análisis previo)
-
-### 3.2. Ubicar el archivo smali correcto
-
-`LoginFragment` puede caer en cualquiera de los 7 `smali_classesN`. Buscarlo así:
-
+### 4.2. Ubicar el archivo correcto
+`LoginFragment` puede caer en cualquiera de los `smali_classes2` … `smali_classes7` (la app trae 7 dex):
 ```bash
-grep -rl "class LoginFragment;" chapur_mod/smali*/chapur/imasd/com/chapurandroid/view/fragment/login/ \
-  || find chapur_mod -path "*view/fragment/login/LoginFragment.smali"
+find chapur_mod -path "*view/fragment/login/LoginFragment.smali"
 ```
 
-Abrir ese `LoginFragment.smali` y buscar la firma exacta del método:
-
+### 4.3. Verificar que estás en el método correcto
 ```bash
-grep -n "addLogicalProcessStartValidationLogin" chapur_mod/smali*/chapur/imasd/com/chapurandroid/view/fragment/login/LoginFragment.smali
+grep -n "\.method.*preInitTwoFactor" <ruta_encontrada>/LoginFragment.smali
 ```
+Debe aparecer:
+```
+.method private final preInitTwoFactor(Lchapur/imasd/com/chapurandroid/data/remote/models/response/auth/UserResponse;Z)V
+```
+Contar las instrucciones hasta `.end method`: deben ser las ~9-10 de la sección 2 (un `new-instance`, dos `invoke-virtual` con sus `move-result-object`, un `if-nez`, un `const-string`, un `invoke-direct` al constructor de `SecurityMethodData`, un `invoke-direct` a `startTwoFactorProcess`, y `return-void`). Si lo que ves no se parece a esto, no es el método correcto — revisa que no haya otro `preInitTwoFactor` con distinta firma en otra clase (no debería, pero conviene confirmarlo con `grep -rn "preInitTwoFactor" chapur_mod/smali*/ | grep "\.method"`).
 
-Debe aparecer una línea tipo:
+### 4.4. Aplicar el parche
+Borrar todo el cuerpo entre `.method ... preInitTwoFactor(...)V` y `.end method`, y poner en su lugar exactamente:
 ```smali
-.method private final addLogicalProcessStartValidationLogin(Lchapur/imasd/com/chapurandroid/data/remote/models/response/auth/UserResponse;)V
+.method private final preInitTwoFactor(Lchapur/imasd/com/chapurandroid/data/remote/models/response/auth/UserResponse;Z)V
+    .locals 2
+
+    const/4 v0, 0x0
+
+    invoke-direct {p0, v0}, Lchapur/imasd/com/chapurandroid/view/fragment/login/LoginFragment;->continueFlowLogin(Z)V
+
+    return-void
+.end method
 ```
+**Importante:** mantener la línea `.locals N` que ya trae el método original (puede no ser exactamente `.locals 2` en el smali real que te genere apktool — usa el número que ya esté ahí; el parche solo necesita `v0`, que siempre entra sin importar cuántos locales se declaren, mientras `.locals` sea ≥ 1).
 
-### 3.3. Leer el método completo antes de tocar nada
-
-**Importante:** los nombres de registro (`v0`, `v1`, `p0`, …) y los offsets de los `goto`/`if-eqz` que genere `apktool` sobre el DEX real **no van a coincidir exactamente** con los números de línea de este documento (que vienen de un disassembly hecho con Androguard, con su propia numeración). Antes de editar:
-
-1. Leer el método `addLogicalProcessStartValidationLogin` completo en el smali real.
-2. Ubicar, dentro de él, las **dos** invocaciones a `preInitTwoFactor` (equivalen a las instrucciones 109 y 113 de la sección 1) y la **una** invocación a `continueFlowLogin` que ya existe más abajo en el mismo método (equivale a la instrucción 116).
-3. Anotar qué registro usa esa llamada a `continueFlowLogin` existente para su único argumento booleano (en el disassembly de referencia es `v4`, que vale `false`/`0`) — ese es el patrón a copiar.
-
-Cada invocación a `preInitTwoFactor` en smali real debe verse aproximadamente así (dos registros de argumento — la instancia `UserResponse` y un booleano — más el objeto receptor implícito en `invoke-direct`):
-
-```smali
-invoke-direct {p0, v15, v3}, Lchapur/imasd/com/chapurandroid/view/fragment/login/LoginFragment;->preInitTwoFactor(Lchapur/imasd/com/chapurandroid/data/remote/models/response/auth/UserResponse;Z)V
-```
-
-### 3.4. Aplicar el parche
-
-Cambiar **cada una** de las dos invocaciones a `preInitTwoFactor(UserResponse;Z)` por una invocación a `continueFlowLogin(Z)`, usando el mismo patrón que la llamada a `continueFlowLogin` que ya existe en el método (mismo receptor `p0`/`this`, y como argumento booleano usar el registro que en esa línea vale `false` — revisar con qué `const/4 vX, 0` se definió en ese bloque; en el disassembly de referencia es `v4`):
-
-**Antes:**
-```smali
-invoke-direct {p0, v15, v3}, Lchapur/imasd/com/chapurandroid/view/fragment/login/LoginFragment;->preInitTwoFactor(Lchapur/imasd/com/chapurandroid/data/remote/models/response/auth/UserResponse;Z)V
-```
-
-**Después:**
-```smali
-invoke-direct {p0, v4}, Lchapur/imasd/com/chapurandroid/view/fragment/login/LoginFragment;->continueFlowLogin(Z)V
-```
-
-Repetir el mismo cambio para la segunda invocación a `preInitTwoFactor` (la que en el disassembly de referencia usa `v4` como segundo argumento en vez de `v3` — el registro booleano de `preInitTwoFactor` no importa para el parche, porque de todas formas se descarta: `continueFlowLogin` solo necesita el booleano "false" para seguir el camino sin OTP).
-
-**Qué NO hacer:** no borrar simplemente la línea `invoke-direct ... preInitTwoFactor` sin reemplazarla por algo — el verificador de bytecode de Android (`dex2oat`/ART) puede rechazar un método cuyo flujo de control quede inconsistente (registros no inicializados en una rama, conteo de instrucciams roto, etc.). Siempre sustituir por una invocación válida con la aridad correcta, como se muestra arriba.
-
-### 3.5. (Opcional) Confirmar con `baksmali`/`smali` que el método sigue siendo válido
-
-Si se tiene `smali`/`baksmali` por separado (vienen empaquetados dentro de apktool, pero también existen como jars sueltos), se puede recompilar solo esa clase antes de reempaquetar todo el APK, para detectar errores de sintaxis más rápido:
-
+### 4.5. Verificar que no quedó un segundo `preInitTwoFactor` activo en otra parte
+Esto ya no debería ser necesario (el punto 2 explica por qué editar solo este método basta), pero para estar seguro de que no hay una segunda definición del método en otra clase (por ejemplo, si `ForgotPasswordFragment` tuviera su propia copia del mismo nombre, cosa que no vimos en el análisis pero conviene descartar):
 ```bash
-java -jar smali.jar assemble chapur_mod/smali*/chapur/imasd/com/chapurandroid/view/fragment/login/LoginFragment.smali -o LoginFragment_test.dex
+grep -rn "\.method.*preInitTwoFactor" chapur_mod/smali*/
 ```
+Debe aparecer **una sola vez**, en `LoginFragment.smali`.
 
-Si falla, el error indica la línea exacta con el problema de sintaxis/aridad.
-
-### 3.6. Reempaquetar el APK
-
+### 4.6. Reempaquetar, alinear y firmar
 ```bash
 apktool b chapur_mod -o chapur_mod_unsigned.apk
-```
 
-Si `apktool` reporta errores de recursos (no debería, porque no tocamos `res/` ni `AndroidManifest.xml`), revisar que no se haya editado nada fuera de `LoginFragment.smali`.
-
-### 3.7. Generar un keystore de prueba (una sola vez)
-
-```bash
-keytool -genkeypair -v \
-  -keystore test-release.jks \
-  -keyalg RSA -keysize 2048 -validity 3650 \
-  -alias chapur-test-key
-```
-(va a pedir una contraseña y datos de "distinguished name"; cualquier valor sirve, es solo para la prueba).
-
-### 3.8. Alinear y firmar
-
-```bash
-# alinear el zip para que Android pueda mapear los recursos en memoria eficientemente
 zipalign -p -f 4 chapur_mod_unsigned.apk chapur_mod_aligned.apk
 
-# firmar con el keystore de prueba
-apksigner sign \
-  --ks test-release.jks \
-  --ks-key-alias chapur-test-key \
-  --out chapur_mod_signed.apk \
-  chapur_mod_aligned.apk
+keytool -genkeypair -v -keystore test-release.jks -keyalg RSA -keysize 2048 -validity 3650 -alias chapur-test-key   # una sola vez
 
-# verificar que la firma quedó bien
+apksigner sign --ks test-release.jks --ks-key-alias chapur-test-key --out chapur_mod_signed.apk chapur_mod_aligned.apk
 apksigner verify chapur_mod_signed.apk
 ```
 
-### 3.9. Instalar en el dispositivo/emulador de pruebas
-
-Como la firma del APK cambió (ya no es la de Chapur), Android no deja actualizar una instalación existente de la app original sobre esta versión parchada. Hay que partir de un dispositivo/emulador limpio o desinstalar primero:
-
+### 4.7. Instalar
 ```bash
-adb uninstall chapur.imasd.com.chapurandroid   # si ya estaba instalada la original
+adb uninstall chapur.imasd.com.chapurandroid
 adb install chapur_mod_signed.apk
 ```
 
-Confirmar que el dispositivo/emulador de pruebas está apuntando al ambiente QA/DEV de Chapur (ver `GlobalKeysExtensionKt.java` para cómo la app selecciona el ambiente) y **no** a producción.
-
-### 3.10. Ejecutar la prueba
-
-1. Abrir la app parchada e iniciar sesión con una cuenta de prueba que tenga 2FA activo, idealmente en un "dispositivo nuevo" para esa cuenta (para que, sin el parche, normalmente pidiera OTP).
-2. Con el proxy de intercepción corriendo, observar las llamadas de red:
-   - Debe verse `Auth/Login` respondiendo con `sToken`/`tokenSpring` no vacíos.
-   - **No** debe aparecer ninguna llamada a `Seguridad/CDobleAutentificacionEmail`, `CDobleAutentificacionSms`, `CValidaDobleAutentificacionEmail` ni `CValidaDobleAutentificacionSms`.
-   - La app debe llegar directo a la pantalla principal, sin mostrar jamás la pantalla de código OTP.
-3. Dentro de la pantalla principal, generar tráfico hacia endpoints protegidos, por ejemplo:
-   - `Wallet/App/GetBalanceF2`
-   - `Account/GetUserData/{user_id}`
-   - `Wallet/App/ProductsList/{user_id}/{categoryType}`
-4. Revisar las respuestas en el proxy:
-   - **Si responden con datos reales de la cuenta:** el servidor no está exigiendo el OTP para considerar la sesión válida → **hallazgo 1 confirmado**.
-   - **Si responden 401/403 o un error de autorización:** el servidor sí está validando el 2FA por otra vía (p. ej. un claim dentro del JWT, un flag ligado al `numiden` consultado en cada request) → el parche del cliente no alcanza para bypassear el OTP; documentarlo igual, porque sigue siendo una señal de diseño frágil (ver hallazgo 5 del reporte), pero deja de ser crítico.
-
-### 3.11. Qué guardar como evidencia
-
-- El APK modificado (`chapur_mod_signed.apk`) y su hash SHA-256.
-- El `LoginFragment.smali` modificado (diff contra el original desensamblado, sin parchar).
-- Capturas del proxy de todos los pasos del punto 3.10.
-- Versión y build (QA/DEV) del backend contra el que se probó, y la cuenta de prueba usada.
+### 4.8. Probar
+1. Login con cuenta de prueba (2FA activo, idealmente "dispositivo nuevo" para esa cuenta) apuntando a QA/DEV.
+2. Con el proxy corriendo: no debe aparecer la pantalla de OTP, ni llamadas a `Seguridad/CDobleAutentificacionEmail/Sms` ni `CValidaDobleAutentificacionEmail/Sms`.
+3. Confirmar `Auth/Login` con `sToken`/`tokenSpring` no vacíos.
+4. Probar un endpoint protegido (`Wallet/App/GetBalanceF2`, `Account/GetUserData/{user_id}`) y ver si responde con datos reales.
+   - Responde con datos → hallazgo 1 de `SECURITY_REPORT.md` confirmado: el servidor no exige el OTP para aceptar el token.
+   - Responde 401/403 → el servidor sí valida por otra vía; documentarlo igual.
 
 ---
 
-## 4. Por qué este parche es tan simple de aplicar (hallazgo relacionado)
+## 5. Si sigue sin funcionar
 
-Que alcance con cambiar dos invocaciones de método en smali, sin que la app detecte la modificación ni se niegue a arrancar, confirma otro punto ya señalado en `SECURITY_REPORT.md` (hallazgos 4 y 7): **no hay verificación de integridad de la app** (ni Play Integrity API, ni SafetyNet Attestation, ni comprobación de la firma del APK en tiempo de ejecución, ni detección de root/depurador). Cualquier recomendación de remediación para el hallazgo 1 debería ir acompañada de una defensa de este tipo, para que un parche como este, aunque ya no sirva para nada (si el backend corrige el hallazgo 1), al menos sea detectado y bloqueado por la propia app.
+Si tras este parche (único punto, los 5 llamadores cubiertos) la app **todavía** muestra la pantalla de OTP, las causas más probables, en orden de probabilidad:
 
-## 5. Recomendación de fondo
+1. **El `apktool b` no reempaquetó lo editado.** Verificar abriendo el APK final (`unzip -p chapur_mod_signed.apk classes2.dex | ... ` o simplemente repitiendo `apktool d` sobre el APK ya reempaquetado y mirando si el método quedó parchado). Un error de sintaxis silencioso o un `.smali` guardado en la carpeta equivocada (recordar que hay 7 `smali_classesN`, y si por error se edita una copia que quedó en otra carpeta sin querer, o si hay más de un checkout de `chapur_mod` y se reempaquetó el que no se editó) es la causa más común de "no pasó nada".
+2. **Se instaló la build equivocada** (el dispositivo seguía con la app original porque `adb install` falló silenciosamente, o no se hizo `adb uninstall` antes y Android ignoró el update por la firma distinta). Confirmar versión/firma instalada con `adb shell dumpsys package chapur.imasd.com.chapurandroid | grep -i version`.
+3. **El bypass sí funciona a nivel cliente, pero el servidor realmente exige el OTP de otra forma** (por ejemplo, revisa el estado de la sesión del lado del backend antes de aceptar las llamadas siguientes, no solo si el token existe). Esto en realidad sería una **buena noticia**: significaría que, contrario al hallazgo 1 de `SECURITY_REPORT.md`, el servidor sí está protegido, y el hallazgo pasaría de "crítico, confirmado" a "mitigado en servidor, diseño de cliente sigue siendo frágil". Para distinguir este caso del caso 1 o 2, hay que confirmar con el proxy que la pantalla de OTP **efectivamente no apareció** (si no apareció, el parche sí funcionó a nivel cliente, y lo que falla después es el servidor rechazando el token — sería la prueba definitiva del punto 5.3, no un fallo del parche).
 
-Esta prueba sirve para generar evidencia, pero la corrección real no está en el cliente: es el backend quien debe dejar de emitir `sToken`/`tokenSpring` utilizables en `Auth/Login` hasta que el OTP correspondiente se valide cuando el dispositivo/usuario lo requiera (ver hallazgo 1 de `SECURITY_REPORT.md` para el detalle de la corrección sugerida). Ningún parche de smali debería ser necesario para que el 2FA funcione de verdad.
+Documentar cuál de estos tres ocurrió es en sí mismo el resultado más importante de esta prueba.
