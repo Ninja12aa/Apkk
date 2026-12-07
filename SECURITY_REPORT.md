@@ -6,6 +6,8 @@
 **Método:** ingeniería inversa del APK (descompilación con Androguard/DAD ante la falta de acceso a jadx/Maven en el entorno de análisis; el código Java resultante es una aproximación legible pero no 1:1 con el Kotlin original — faltan anotaciones como las de Retrofit).
 **Alcance:** análisis estático del APK proporcionado. No se hicieron pruebas contra el backend real; los hallazgos de servidor se marcan como "a confirmar" y requieren validación con el equipo de backend antes de tratarse como vulnerabilidad confirmada en producción.
 
+**Documento relacionado:** `POC_MODIFICACION_APK.md` describe, paso a paso, cómo reproducir en un ambiente de pruebas autorizado el bypass del hallazgo 1 (instrumentación dinámica con Frida o parche estático con apktool).
+
 ---
 
 ## Resumen ejecutivo
