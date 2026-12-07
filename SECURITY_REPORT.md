@@ -1,12 +1,16 @@
 # Reporte de seguridad — Chapur Android 6.6.58
 
+> **Nota:** los valores de secretos encontrados en el APK se redactaron en esta copia del repositorio para no dejarlos permanentemente en el historial de git. Los valores reales se entregaron directamente al usuario fuera de git; también pueden recuperarse releyendo el APK en los archivos y líneas que se citan junto a cada placeholder `[REDACTADO — ...]`.
+
 **App:** `chapur.imasd.com.chapurandroid` (Chapur)
 **Versión analizada:** 6.6.58 (versionCode 1379)
 **minSdk:** 24 — **targetSdk:** 36
 **Método:** ingeniería inversa del APK (descompilación con Androguard/DAD ante la falta de acceso a jadx/Maven en el entorno de análisis; el código Java resultante es una aproximación legible pero no 1:1 con el Kotlin original — faltan anotaciones como las de Retrofit).
 **Alcance:** análisis estático del APK proporcionado. No se hicieron pruebas contra el backend real; los hallazgos de servidor se marcan como "a confirmar" y requieren validación con el equipo de backend antes de tratarse como vulnerabilidad confirmada en producción.
 
-**Documento relacionado:** `POC_MODIFICACION_APK.md` describe, paso a paso, cómo reproducir en un ambiente de pruebas autorizado el bypass del hallazgo 1 (instrumentación dinámica con Frida o parche estático con apktool).
+**Documentos relacionados:**
+- `POC_MODIFICACION_APK.md` / `POC_PARCHE_APKTOOL_OTP.md`: cómo reproducir el bypass modificando el APK (Frida o apktool).
+- `REPLICA_LOGIN_SIN_OTP.md`: cómo reproducir el hallazgo 1 **sin tocar la app**, replicando la llamada `Auth/Login` con un script independiente — la forma más directa de confirmarlo.
 
 ---
 
@@ -21,6 +25,7 @@
 | 5 | Validación de OTP sin "challenge" ligado al envío, sin límite de intentos visible en cliente | **Media-Alta** | Sí | Sí |
 | 6 | `WebView` de pagos con `addJavascriptInterface` + `setAllowFileAccess` + mixed content `ALWAYS_ALLOW` | **Media** | Sí | — |
 | 7 | `TestActivity` de librería de terceros embebida en build de producción | **Baja** | Sí | — |
+| 8 | Secretos de API hardcodeados en el cliente (`X-Secret-Key`, token "default" de respaldo) | **Alta** | Sí | — |
 
 ---
 
@@ -298,6 +303,45 @@ Riesgo directo bajo (no tiene `intent-filter`, por lo que no es trivialmente alc
 
 ### Remediación
 Excluir módulos/actividades de test de las dependencias en el build de `release` (p. ej. vía `tools:node="remove"` en el manifest merge, o usando la variante "release" de la librería si existe).
+
+---
+
+## 8. Secretos de API hardcodeados en el cliente
+
+### Severidad: Alta
+
+### Evidencia
+`core/drivers/api/interceptors/ChapurApiInterceptor.java`:
+```java
+public static final String BEARER_PREFIX = "Bearer ";
+public static final String DEFAULT_TOKEN = "[REDACTADO — ver DEFAULT_TOKEN en ChapurApiInterceptor.java]";
+public static final String HEADER_AUTHORIZATION = "Authorization";
+public static final String HEADER_ID_DEVICE = "X-Device-Id";
+public static final String HEADER_REAL_IP = "X-Real-IP-Device";
+public static final String HEADER_X_SECRET_KEY = "X-Secret-Key";
+```
+Este interceptor de OkHttp agrega a **cada** petición hacia los endpoints "clásicos" (`ServicioAPP.PCCRE_V3`, `WSRF.PCCRE_*`, etc.) los encabezados:
+- `Authorization: Bearer <sToken>` si el usuario tiene sesión, o **`Authorization: Bearer [REDACTADO — ver DEFAULT_TOKEN en ChapurApiInterceptor.java]`** (el `DEFAULT_TOKEN` fijo embebido en el APK) si no la tiene.
+- `X-Secret-Key: <valor fijo según ambiente>`, calculado en `core/data/models/utils/GlobalKeysExtensionKt.getSecretKey()`:
+  ```java
+  // producción (case 1, 6):
+  "[REDACTADO — ver getSecretKey(), caso produccion, en GlobalKeysExtensionKt.java]"
+  // resto de ambientes (DEV/QA/preprod):
+  "[REDACTADO — ver getSecretKey(), resto de ambientes, en GlobalKeysExtensionKt.java]"
+  ```
+- `X-Device-Id` (el `ANDROID_ID` o el `deviceId` guardado) y `X-Real-IP-Device` (la IP local del dispositivo).
+
+Adicionalmente, `core/data/models/utils/GlobalKeysExtensionKt.getConektaPublicKEY()` trae embebida la llave pública de Conekta por ambiente (`key_W1GsUeqibXmGNbrq9F8zzsQ` en producción) — esto es esperado y no es un hallazgo por sí mismo, ya que las llaves públicas de pasarelas de pago están diseñadas para vivir en el cliente; se menciona aquí solo para que no se confunda con los dos secretos anteriores.
+
+### Impacto
+- `DEFAULT_TOKEN` y `X-Secret-Key` son constantes **idénticas para todas las instalaciones de la app** (no se derivan por usuario, dispositivo ni sesión). Cualquiera que extraiga el APK —cosa trivial, como ya se hizo en este análisis— obtiene credenciales válidas para autenticar peticiones contra el backend de producción sin necesidad de ninguna cuenta.
+- Si el backend acepta `Authorization: Bearer [REDACTADO — ver DEFAULT_TOKEN en ChapurApiInterceptor.java]` + `X-Secret-Key: <el de producción>` en endpoints que no deberían ser públicos, esto amplía la superficie de la API accesible sin autenticación de usuario (más allá de los endpoints explícitamente públicos como sliders/FAQ que parecen ser la intención original de `DEFAULT_TOKEN`).
+- Combinado con el hallazgo 1 (el login ya entrega `sToken`/`tokenSpring` reales), un atacante no necesita ni siquiera credenciales de usuario para probar qué endpoints responden solo con estos secretos estáticos — es el primer paso natural de cualquier prueba contra la API.
+
+### Remediación
+- Rotar `DEFAULT_TOKEN` y ambos `X-Secret-Key` de inmediato, dado que quedaron expuestos en un APK público.
+- No depender de secretos estáticos embebidos en el cliente para ninguna autorización real; si existe un caso de uso legítimo para contenido público sin sesión (sliders, FAQ), protegerlo con mecanismos que no otorguen el mismo nivel de confianza que una sesión de usuario (p. ej. limitarlo a endpoints de solo lectura sin datos sensibles, con rate-limiting agresivo).
+- Evaluar si estos valores deberían moverse a un mecanismo de aprovisionamiento por dispositivo/app attestation en vez de una constante compilada en el binario.
 
 ---
 
