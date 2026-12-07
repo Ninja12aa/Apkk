@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Herramienta interna de diagnóstico — SOLO QA/DEV, SOLO cuentas de prueba. No usar con cuentas reales de clientes."
+            android:textStyle="bold"
+            android:textColor="#B00020"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ambiente" />
+        <Spinner
+            android:id="@+id/spinnerEnvironment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <EditText
+            android:id="@+id/editUsername"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Usuario de prueba"
+            android:layout_marginTop="8dp" />
+
+        <EditText
+            android:id="@+id/editPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Contraseña de prueba"
+            android:inputType="textPassword"
+            android:layout_marginTop="8dp" />
+
+        <Button
+            android:id="@+id/buttonLogin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Probar login sin OTP"
+            android:layout_marginTop="16dp" />
+
+        <Button
+            android:id="@+id/buttonWallet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Probar Wallet/App/GetBalanceF2 (token nuevo)"
+            android:layout_marginTop="8dp"
+            android:enabled="false" />
+
+        <Button
+            android:id="@+id/buttonAccount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Probar Account/GetUserData (token clásico)"
+            android:layout_marginTop="8dp"
+            android:enabled="false" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Resultado:"
+            android:textStyle="bold"
+            android:layout_marginTop="16dp" />
+
+        <TextView
+            android:id="@+id/textResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textIsSelectable="true"
+            android:fontFamily="monospace"
+            android:textSize="12sp"
+            android:background="#F0F0F0"
+            android:padding="8dp" />
+
+    </LinearLayout>
+</ScrollView>
