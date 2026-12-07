@@ -93,6 +93,16 @@ public static final String CARD_CVV = "v1/tramite-digital/tarjetas/cvv";  // POS
 
 **No verificado:** si `claveTarjeta`/`cardNumber` requiere una sesión autenticada válida y si el servidor valida que la tarjeta pertenezca al usuario del token (riesgo de IDOR adicional, no confirmado).
 
+**Impacto concreto — por qué esto es monetizable directamente:**
+Con número de tarjeta + fecha de vencimiento (visibles ya dentro de la app) + CVV recuperado vía este endpoint, un atacante tiene el conjunto completo de datos que piden la mayoría de los comercios en línea para una compra "card not present" (CNP) — sin requerir 3D Secure/OTP del banco, sin necesitar la tarjeta física ni acceso al teléfono de la víctima. Esto permite:
+- Compras directas en tiendas en línea, streaming, marketplaces.
+- Suscripciones recurrentes (cargos recurrentes que pasan desapercibidos).
+- Recargas de saldo en otras plataformas (otro wallet, apuestas) — vector común para "lavar" el uso antes de que el banco detecte el fraude.
+
+El NIP, por su parte, habilita fraude con la tarjeta física/clonada (retiro en cajero, pago con tarjeta y NIP) y la posibilidad de autorizar cambios de seguridad sobre la cuenta (cambiar NIP, desbloquear tarjeta) que normalmente requieren el NIP actual como prueba de posesión.
+
+El requisito previo en ambos casos es una sesión autenticada como la víctima (robo de sesión, SIM swap, o spoofing del `deviceId`, ver hallazgo 4) — pero una vez dentro de la sesión, estos endpoints convierten "acceso a la cuenta de la app" en "control total de la tarjeta de crédito para gasto en línea", que es un salto de impacto mucho mayor al que debería permitir un wallet comprometido.
+
 **Clasificación:** CWE-200 (Exposure of Sensitive Information), violación directa de PCI-DSS req. 3.2.
 
 ---
