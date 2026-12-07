@@ -63,6 +63,8 @@ En lugar de hookear el fragment, se puede reproducir `Auth/Login` fuera de la ap
 
 Usar este camino solo si se necesita un APK que reproduzca el bypass sin agente de Frida corriendo (por ejemplo, para entregarlo como evidencia instalable, o para probar en un dispositivo sin root/Frida).
 
+> **Documentación detallada de este camino, con el bytecode real del método a parchar:** ver `POC_PARCHE_APKTOOL_OTP.md`.
+
 ### Herramientas necesarias
 Ninguna está instalada en este entorno de análisis; en una máquina de pruebas con Android SDK se instalan así:
 
