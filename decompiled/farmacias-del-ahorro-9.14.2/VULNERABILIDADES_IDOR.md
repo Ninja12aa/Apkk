@@ -241,6 +241,47 @@ Encontradas en el binario pero no analizadas en detalle arriba — podrían ser 
 
 ---
 
+---
+
+## 6. Flujo OTP (`createOTP`/`validateOTP`) — débil atadura a sesión + posible fuerza bruta (riesgo medio-alto, NO confirmado)
+
+**Hallazgo del 2026-12-09**, a raíz de que el usuario reportó que el login de una versión más reciente (9.26.1) ahora pide OTP. El flujo `createOTP`/`validateOTP` confirmado en los strings de 9.14.2 está diseñado para aplicar saldo del Monedero/crédito de tienda **en el carrito** ("MDA" = Monedero de Ahorro, ver `OTPDialogMDAState`, `errorApplyStoreCredits`), no para el login en sí — pero el patrón de la API es idéntico al típico de un OTP de login, y las mismas debilidades de diseño aplicarían si el backend reutiliza este mecanismo para el nuevo login OTP (no confirmado, requiere HAR de la versión 9.26.1).
+
+```graphql
+mutation($cart_id: String!) {
+  createOTP(input: { cart_id: $cart_id }) {
+    success
+    otp_id
+    message
+    email
+    cellphone
+  }
+}
+
+mutation ($otp: String!, $otp_id: String!, $cart_id: String!) {
+  validateOTP(input: {
+    cart_id: $cart_id,
+    otp: $otp,
+    otp_id: $otp_id
+  }) {
+    success
+    message
+    token
+  }
+}
+```
+
+**Por qué es candidato a vulnerabilidad:**
+
+- `cart_id`, `otp_id` y `otp` viajan como parámetros libres controlados por el cliente. No hay evidencia (ni en los strings, que sí capturarían UI de countdown/reintentos si existiera del lado del cliente) de un mecanismo de *cooldown* para reenvío o de bloqueo tras varios intentos fallidos — búsqueda de `throttle`, `resend`, `cooldown`, `attempt`, `lock` en el binario no encontró nada asociado a OTP. Esto no prueba que el backend no limite intentos (es lógica de servidor, invisible desde el cliente), pero sí que **la app no implementa ninguna restricción propia** — toda la defensa, si existe, depende exclusivamente del backend. CWE-307 (Improper Restriction of Excessive Authentication Attempts).
+- Si el código OTP es numérico de 4-6 dígitos (patrón típico) y no hay límite de intentos por `otp_id` en el servidor, es vulnerable a fuerza bruta directa.
+- `createOTP` devuelve `email` y `cellphone` en la respuesta — si estos vienen completos (no enmascarados tipo `***@***.com`) y el `cart_id` no está correctamente atado a la sesión del solicitante, cualquiera que adivine/enumere un `cart_id` ajeno podría: (a) forzar el envío de un OTP al correo/celular de otra persona (spam/CWE-799), y (b) recibir de regreso su email/celular parcial o completo como información de reconocimiento (CWE-200).
+- Si el nuevo login-OTP de 9.26.1 reutiliza este mismo patrón de diseño (identificador de sesión/intento controlado por el cliente, sin atadura visible más allá del token de sesión), el riesgo se traslada directamente a la autenticación: un atacante con sesión válida pero que intercepte o adivine el `otp_id`/`otp` de otra sesión de login podría potencialmente completar el login de otra cuenta.
+
+**Estado:** no confirmado con tráfico real — es un candidato basado en el diseño de la API de checkout, extrapolado como hipótesis de riesgo para el nuevo flujo de login OTP. Se necesita un HAR de 9.26.1 capturando el login completo para verificar: (1) si reutiliza `createOTP`/`validateOTP` o es una operación nueva, (2) longitud/formato del código, (3) si tras varios `validateOTP` fallidos el servidor responde distinto (bloqueo) o sigue aceptando intentos indefinidamente.
+
+---
+
 ## Recomendación de verificación (en orden de prioridad)
 
 1. **`getCards`/`disableCard` por `shopperReference`** y **`userAppManager` por `id`** — mayor impacto potencial (sabotaje de métodos de pago, account takeover). Priorizar captura de tráfico real para confirmar si el servidor ata el parámetro a la sesión.
