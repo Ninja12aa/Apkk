@@ -18,7 +18,44 @@ El denominador común: son operaciones **"get/update/delete by ID"** sobre un re
 
 ---
 
-## 1. Saldo de Monedero del Ahorro por número de tarjeta (riesgo alto)
+## 1. Saldo/estado del Monedero del Ahorro por `cardId` (riesgo alto) — CONFIRMADO CON TRÁFICO REAL
+
+> **Corrección (2026-12-09):** el campo `getBalanceCard` de más abajo (ahora §1-bis) resultó ser de una ruta distinta/obsoleta — nunca se confirmó en tráfico real y el propio backend lo rechazó al probarlo (`"Cannot query field 'getBalanceCard' on type 'Mutation'"`). **El campo que la app realmente usa es `getMonederoCardStatus`**, confirmado con un HAR capturado en vivo (HTTP Toolkit) contra la versión 9.25.0 de la app.
+
+**Endpoint real:** `GET https://www.fahorro.com/graphql` (GraphQL de Magento/Adobe Commerce — no el host "AppServer" `omni.pro` que se había asumido antes). Es una **query**, no una mutation.
+
+```graphql
+query {
+  __typename
+  getMonederoCardStatus(
+    cardId: "<numero_de_tarjeta>"
+    store_details: { pos: "android <version_app>", employee: "<id_dispositivo>" }
+  ) {
+    __typename
+    transaction_id
+    card
+    card_balance
+    card_balance_detail1
+    card_balance_detail2
+    operation_date
+    error_id
+    message
+  }
+}
+```
+
+Headers observados en la petición real: `authorization: Bearer <JWT>`, `app-token: <64 hex, distinto en cada request>`, `cookie: PHPSESSID=...`, `store: app`, `x-appversion`. El parámetro `cardId` es, en efecto, el número completo de la tarjeta Monedero.
+
+**Matiz importante sobre `app-token` (nuevo, no visto en el análisis estático):** su valor rota en cada petición dentro de la misma sesión, y en el binario aparece junto a un fragmento de texto `", buildSignature: "` — indicio de que es el resultado de una función de firma por petición, no una API key estática. **Esto puede o no estar atado al `cardId` consultado**, y eso es justamente lo que falta confirmar:
+
+- Si al reusar el mismo `Authorization`/`app-token`/`cookie` de una sesión propia pero cambiando solo `cardId` a otra tarjeta de prueba el backend **sí responde con esos datos** → `app-token` NO protege contra IDOR, el hallazgo queda confirmado en su totalidad.
+- Si el backend **rechaza** la petición (error de firma/autorización) → `app-token` probablemente ata la firma al `cardId`, mitigando (parcial o totalmente) este vector específico.
+
+Ver `poc_balance_monedero.py` en esta misma carpeta para el script de prueba.
+
+---
+
+## 1-bis. `getBalanceCard` (campo histórico — NO confirmado, probablemente de otra ruta/obsoleto)
 
 ```graphql
 mutation {
@@ -28,31 +65,24 @@ mutation {
 }
 ```
 
-El parámetro se llama literalmente `card`, no `cardId` ni un identificador interno — sugiere que es el **número impreso/escaneado de la tarjeta Monedero**. Si el backend solo exige sesión válida (sin validar que esa tarjeta esté asociada al cliente autenticado), cualquier cuenta logueada podría consultar el saldo de **cualquier tarjeta Monedero del Ahorro** conociendo o adivinando su número — igual que el hallazgo #1 de Spin by OXXO (vinculación de tarjeta física por número).
+Esta era la hipótesis original basada solo en el string literal encontrado en el binario de la 9.14.2. Al probarla contra el backend real, el servidor respondió que el campo no existe (`Cannot query field 'getBalanceCard' on type 'Mutation'`/`'Query'` según el host). Se mantiene aquí solo como registro de que el análisis estático por sí solo puede llevar a un nombre de campo incorrecto — el hallazgo real y confirmado es el de la sección 1.
 
 ---
 
-## 2. Estado, historial y transacciones del Monedero por `cardId` (riesgo alto)
+## 2. Historial y transacciones del Monedero por `cardId` (riesgo alto) — mismo patrón, parcialmente confirmado
 
 ```graphql
 query{
-  getMonederoCardStatus(
-        cardId: "<cardId>"
-  ) ...
-}
-query{
   getMonederoCardRecords(
-        cardId: "<cardId>"
-  ) ...
-}
-{
-  getMonederoTransactions(
-        cardId: "<cardId>"
-  ) ...
+        cardId: "<cardId>",
+        store_details: { pos: "...", employee: "..." }
+  ) { rule rule_description article_sku quantity_missing expire unclaimed_parts }
 }
 ```
 
-Las tres reciben `cardId` como parámetro directo. Si `cardId` es el mismo número de tarjeta (16 dígitos, con estructura de BIN predecible) o un ID interno secuencial/no-aleatorio, un atacante autenticado podría leer el **estado, historial de movimientos y transacciones** del Monedero de otro cliente. Complementa el hallazgo de `getMonederoCustomerInfo` (ya documentado aparte) que devuelve nombre completo + fecha de nacimiento + número de tarjeta del titular — si además las transacciones son accesibles por `cardId`, la combinación expone perfil completo + movimientos financieros de terceros.
+Confirmado en el mismo HAR: existe, usa el mismo esquema de parámetros que `getMonederoCardStatus` (`cardId` + `store_details`), y el mismo `app-token` rotativo. En la sesión capturada devolvió una lista vacía (`[]`) — no indica si está o no protegido contra otro `cardId`, solo que para ese usuario no había registros. `getMonederoTransactions` (mencionado en el análisis estático original) no apareció en este HAR — su nombre real sigue sin confirmar, puede tener el mismo destino que `getBalanceCard`.
+
+Complementa el hallazgo de `getMonederoCustomerInfo` (confirmado en el mismo HAR, vía `GET https://www.fahorro.com/graphql`) que devuelve nombre completo + fecha de nacimiento + número de tarjeta del titular — si además los registros/transacciones son accesibles por `cardId` sin atarlos a la sesión, la combinación expone perfil completo + movimientos financieros de terceros.
 
 ---
 
