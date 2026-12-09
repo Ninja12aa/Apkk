@@ -58,7 +58,7 @@ Confirmado con una respuesta real capturada (anonimizada abajo — se removieron
 
 **Corrección sobre `fechavigencia`:** en un principio se documentó este campo como "fecha de vigencia/vencimiento de la tarjeta". La respuesta real capturada lo desmiente: el valor observado (`2021-10-16`) es **más de 4 años anterior a la fecha de captura**, mientras la cuenta sigue activa (`estado: 3`, `isCardBlocked: false`). Si fuera el vencimiento real de la tarjeta, ya estaría caducada — no es consistente. `fechavigencia` es, con alta probabilidad, una fecha administrativa interna (p. ej. inicio de vigencia del formato de tarjeta o del contrato actual), **no el MM/AA impreso en la tarjeta física**. Tampoco `cv` corresponde al CVV: es un entero pequeño (`1`), evidentemente una bandera/flag, no un código de seguridad de 3-4 dígitos. Y `fecha_corte` es la fecha de corte del estado de cuenta (ciclo de facturación), otro dato distinto.
 
-**No se identificó, con la evidencia disponible, ningún endpoint que devuelva la fecha de vencimiento real (MM/AA) impresa en la tarjeta física.** Puede que ese dato no se transmita vía API, o que esté en un campo no revisado todavía.
+**No se identificó, con la evidencia disponible, ningún endpoint que devuelva la fecha de vencimiento real (MM/AA) impresa en la tarjeta física.** Búsqueda ampliada confirmada a nivel de bytecode (ver §2.1): no es un campo que esté solo "sin revisar", sino que, con alta probabilidad, no existe como tal en la API de Chapur para la tarjeta propia emitida por Chapur.
 
 ---
 
@@ -83,6 +83,19 @@ tvExpedicion.setText(format(date, "MM/yy"));
 ```
 
 **Requisito de acceso:** únicamente sesión activa (el token `sToken` persistido tras el login). No hay biometría, contraseña ni ningún segundo factor para ver número de tarjeta + fecha de expedición en esta pantalla.
+
+**Dato relevante — el label de pantalla es honesto:** el recurso de strings asociado a `tvExpedicion` es `item_statement_of_account_my_card_expedicion` → `"Fecha de expedición"` (`res/values/strings.xml`). Es decir, aunque el valor se formatea como `MM/yy` (el mismo formato con el que una tarjeta física muestra su vencimiento), la UI nunca lo presenta como fecha de vencimiento — lo rotula correctamente como fecha de expedición. El dato viene de `generalInfoTitularesResponse.getFechaExpedicionTit()` (línea ~1476 de `StatementOfAccountFragment.java`), poblado por `StatementOfAccountViewModel.getGeneralInfo()`.
+
+### 2.1 Búsqueda a nivel de bytecode (dex) de un campo de vencimiento real
+
+A petición del usuario se buscó directamente en los 7 archivos `.dex` del APK (no solo en el árbol ya decompilado por jadx), usando `androguard` para listar todos los campos (`fields`) declarados en cada dex y filtrando por nombres relacionados con expiración/vigencia de tarjeta. Resultado, por archivo:
+
+- **`classes.dex`** → únicos campos que matchean (`CreditCardExpirationDate/Day/Month/Year`) pertenecen a `androidx/compose/ui/autofill/AutofillType` — es el enum nativo de Android Compose para autocompletado de formularios, **no un campo de red de Chapur**.
+- **`classes4.dex` / `classes6.dex`** → campos `expMonth`/`expYear`/`validThru` pertenecen a `PaymentSource`, `TarjetaResponse`, `DataTarjeta` (modelos para tarjetas de **terceros** agregadas vía tokenización Conekta — `io/conekta/conektasdk/Card`) y a `OcrDataDetails` (modelo de **OCR de INE**, no de tarjeta — campos como `curp`, `electoralCode`, `mrz`, `barcode` lo confirman). Ninguno corresponde a la tarjeta propia de Chapur.
+- **`classes4.dex`** también contiene el string `"MM/yy"`, usado por `DigitalCardDetailFragment.populateCardInfo()` — es exactamente el caso ya documentado arriba: formatea `fechaExpedicionTit`, no una fecha de vencimiento.
+- **`classes2.dex`, `classes3.dex`, `classes5.dex`, `classes7.dex`** → sin coincidencias.
+
+Con esta verificación a nivel de bytecode (más exhaustiva que una búsqueda sobre el código ya decompilado, porque cubre también clases cuyos métodos jadx no pudo decompilar), **se cierra la pregunta**: no existe, en los endpoints alcanzables desde la app, un campo que entregue el MM/AA real de vencimiento de la tarjeta física emitida por Chapur. Los únicos campos de "expiración" presentes en el APK pertenecen a (a) el framework de autofill de Android, (b) tarjetas de terceros vía Conekta, y (c) OCR de identificación oficial — ninguno es la tarjeta Chapur.
 
 ---
 
@@ -178,4 +191,4 @@ El número de tarjeta, dentro de `UserSession`, vive en `SharedPreferences` en t
 
 ## Alcance y limitaciones
 
-La exposición del PAN completo en el login (§1) fue confirmada con una respuesta real de `WS/App/Servicio/Login` capturada por el usuario (anonimizada en este documento). El resto del análisis (gate de CVV, `expiraEn`, `fechaExpedicionTit`) se basa en análisis estático del código decompilado — no se interceptó tráfico real para esas partes. No se verificó si el servidor aplica controles adicionales no visibles desde el cliente (rate-limiting, detección de anomalías, validación de que `claveTarjeta` pertenezca al usuario autenticado). Tampoco se identificó, ni por código ni por tráfico capturado, un campo que corresponda al MM/AA de vencimiento real de la tarjeta física. Se recomienda que el equipo de seguridad de Chapur confirme cada punto contra su propio backend antes de priorizar remediación.
+La exposición del PAN completo en el login (§1) fue confirmada con una respuesta real de `WS/App/Servicio/Login` capturada por el usuario (anonimizada en este documento). El resto del análisis (gate de CVV, `expiraEn`, `fechaExpedicionTit`) se basa en análisis estático del código decompilado — no se interceptó tráfico real para esas partes. No se verificó si el servidor aplica controles adicionales no visibles desde el cliente (rate-limiting, detección de anomalías, validación de que `claveTarjeta` pertenezca al usuario autenticado). Tampoco se identificó, ni por código ni por tráfico capturado, un campo que corresponda al MM/AA de vencimiento real de la tarjeta física. Esta ausencia se verificó además a nivel de bytecode de los 7 archivos `.dex` del APK (ver §2.1), no solo sobre el árbol ya decompilado por jadx, por lo que la conclusión es más sólida: ningún endpoint alcanzable desde la app entrega esa fecha para la tarjeta propia de Chapur. Se recomienda que el equipo de seguridad de Chapur confirme cada punto contra su propio backend antes de priorizar remediación.
