@@ -16,18 +16,27 @@ Antes de correrlo:
      CARD_NUMBER por el de otra tarjeta de PRUEBA (no de un tercero real) y
      compara si el backend devuelve datos igual, o si rechaza la peticion.
 
+Este script prueba automaticamente los DOS hosts "AppServer" encontrados en
+el binario (prod y el que parece ser staging/default), y si getBalanceCard
+falla en alguno, dispara una query de introspeccion contra ese mismo host
+para listar los campos reales de Mutation y Query - asi se confirma si el
+campo se renombro/removio en vez de seguir adivinando.
+
 pip install requests
 """
 
 import json
 import requests
 
-GRAPHQL_URL = "https://fdafastapiprod.omni.pro/graphql"
+HOSTS = [
+    "https://fdafastapiprod.omni.pro/graphql",  # marcado como prod en el binario
+    "https://fdafastapi.omni.pro/graphql",      # aparece mas veces, posible staging/default
+]
 
 BEARER_TOKEN = "PON_AQUI_TU_TOKEN_DE_SESION"
 CARD_NUMBER = "PON_AQUI_EL_NUMERO_DE_TARJETA_A_PROBAR"
 
-QUERY_TEMPLATE = (
+BALANCE_QUERY_TEMPLATE = (
     "mutation {{\n"
     "    getBalanceCard(input:\n"
     "     {{\n"
@@ -47,28 +56,85 @@ QUERY_TEMPLATE = (
     "}}"
 )
 
+INTROSPECTION_QUERY = """
+query {
+  __schema {
+    mutationType {
+      fields {
+        name
+        args { name }
+      }
+    }
+    queryType {
+      fields {
+        name
+        args { name }
+      }
+    }
+  }
+}
+"""
 
-def consultar_balance(card_number: str, token: str) -> requests.Response:
+
+def post_graphql(url: str, query: str, token: str) -> requests.Response:
     headers = {
         "Content-Type": "application/json; charset=UTF-8",
         "Authorization": f"Bearer {token}",
     }
-    body = {"query": QUERY_TEMPLATE.format(card=card_number)}
-
-    print("--- Request ---")
-    print("POST", GRAPHQL_URL)
-    print("Headers:", json.dumps(headers, indent=2))
-    print("Body:", json.dumps(body, indent=2, ensure_ascii=False))
-
-    resp = requests.post(GRAPHQL_URL, headers=headers, json=body, timeout=15)
+    body = {"query": query}
+    resp = requests.post(url, headers=headers, json=body, timeout=15)
     return resp
 
 
-if __name__ == "__main__":
-    r = consultar_balance(CARD_NUMBER, BEARER_TOKEN)
-    print("\n--- Response ---")
+def intentar_balance(url: str, card_number: str, token: str):
+    query = BALANCE_QUERY_TEMPLATE.format(card=card_number)
+    print(f"\n=== POST {url} (getBalanceCard) ===")
+    print("Body:", json.dumps({"query": query}, indent=2, ensure_ascii=False))
+    r = post_graphql(url, query, token)
     print("Status:", r.status_code)
     try:
-        print(json.dumps(r.json(), indent=2, ensure_ascii=False))
+        data = r.json()
+        print(json.dumps(data, indent=2, ensure_ascii=False))
     except ValueError:
         print(r.text)
+        return False
+    return "errors" not in data or data.get("data") is not None
+
+
+def intentar_introspeccion(url: str, token: str):
+    print(f"\n=== POST {url} (introspeccion: campos reales de Mutation/Query) ===")
+    r = post_graphql(url, INTROSPECTION_QUERY, token)
+    print("Status:", r.status_code)
+    try:
+        data = r.json()
+    except ValueError:
+        print(r.text)
+        return
+
+    if "errors" in data and not data.get("data"):
+        print("Introspeccion bloqueada o fallo:", json.dumps(data["errors"], indent=2, ensure_ascii=False))
+        return
+
+    schema = data.get("data", {}).get("__schema", {})
+    for root_name in ("mutationType", "queryType"):
+        root = schema.get(root_name)
+        if not root:
+            continue
+        fields = root.get("fields", [])
+        print(f"\n-- Campos de {root_name} ({len(fields)}) --")
+        for f in fields:
+            args = ", ".join(a["name"] for a in f.get("args", []))
+            # Resalta cualquier campo que suene a balance/monedero/card para
+            # ubicar el nombre real si getBalanceCard cambio.
+            marker = " <<<" if any(
+                kw in f["name"].lower() for kw in ("balance", "monedero", "card")
+            ) else ""
+            print(f"  {f['name']}({args}){marker}")
+
+
+if __name__ == "__main__":
+    for host in HOSTS:
+        ok = intentar_balance(host, CARD_NUMBER, BEARER_TOKEN)
+        if not ok:
+            # Si getBalanceCard fallo en este host, intenta ver el esquema real
+            intentar_introspeccion(host, BEARER_TOKEN)
