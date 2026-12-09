@@ -14,33 +14,51 @@ El número completo de tarjeta se entrega **en la propia respuesta del login**, 
 
 ## 1. Login — el número de tarjeta ya viaja aquí
 
-**Endpoint:** `Auth/Login` (POST)
-**Archivos:** `LoginRequest.java`, `AuthenticateViewModel.java`, `UserResponse.java`
+**Endpoint:** `POST WS/App/Servicio/Login` (operación `loginUser`, interfaz `IAuthEndpoint.java`)
+**Archivos:** `UserLoginRequest.java`, `AuthenticateViewModel.java`, `UserResponse.java`
 
-```java
-// Petición
-POST Auth/Login
-body: {
-  "username": "<usuario>",
-  "password": "<password>",
-  "versionApp": "...",
-  "typeApp": "..."
+Confirmado con una respuesta real capturada (anonimizada abajo — se removieron nombre, teléfono, email, número de tarjeta completo, IDs de Conekta/FEMSA y tokens JWT reales, sustituidos por placeholders; la estructura y los nombres de campo son exactos):
+
+```json
+{
+  "id": 0,
+  "tokenSpring": "<JWT>",
+  "refreshTokenSpring": "<uuid>",
+  "resultado": "OK",
+  "estatus": 1,
+  "datos": {
+    "numiden": 000000,
+    "nombre": "<NOMBRE COMPLETO DEL TITULAR>",
+    "cvetar": 000000000,
+    "telefono": "<teléfono>",
+    "cv": 1,
+    "estado": 3,
+    "fechavigencia": "2021-10-16T05:00:00.000+00:00",
+    "femsaId": "cus_xxxxxxxxxxxxxxxx",
+    "numcorte": 17,
+    "fecha_corte": "2026-11-17",
+    "idtipocliente": 2,
+    "tipocliente": "CLASICA",
+    "numero_tarjeta": "6484XXXXXXXX7207",
+    "conekta_id": "cus_xxxxxxxxxxxxxxxx",
+    "fcm_token": "<token FCM>",
+    "idtipotarjeta": 2,
+    "pin_timeout": 180,
+    "tiene_nip": true,
+    "id_device": "<device id>",
+    "isCardBlocked": false,
+    "formato_tarjeta": 1
+  },
+  "sToken": "<JWT>",
+  "sTokenExpire": "09-12-2026 01:14:02"
 }
 ```
 
-La respuesta (`UserResponse`) es un objeto con más de 30 campos, que se guarda **completo** en `SharedPreferences` bajo la clave `UserSession` (ver hallazgo de almacenamiento sin cifrar, `VULNERABILIDADES.md` §3). Entre esos campos:
+**Punto clave confirmado con tráfico real:** el número de tarjeta COMPLETO (`numero_tarjeta`, 16 dígitos) viaja en texto plano en la respuesta del login, junto con `conekta_id`, `femsaId`, `id_device`, y los JWT de sesión (`tokenSpring`/`sToken`) y de refresh (`refreshTokenSpring`). No se obtiene en una pantalla dedicada bajo control de acceso — ya está presente en la respuesta de autenticación, igual que cualquier otro dato de perfil. Queda persistido en texto plano en `/data/data/chapur.imasd.com.chapurandroid/shared_prefs/` desde el momento del login, sin que el usuario haya interactuado con ninguna pantalla de "mi tarjeta".
 
-```java
-@SerializedName("numero_tarjeta") private String cardNumber;        // número de tarjeta COMPLETO
-@SerializedName("fechavigencia")  private final String validityDate; // fecha de vigencia
-@SerializedName("numiden")        private final int numiden;
-@SerializedName("tiene_nip")      private boolean hasNip;
-@SerializedName("id_device")      private String deviceId;
-@SerializedName("conekta_id")     private String conektaId;
-// ... + email, teléfono, cvetar, fecha_corte, etc.
-```
+**Corrección sobre `fechavigencia`:** en un principio se documentó este campo como "fecha de vigencia/vencimiento de la tarjeta". La respuesta real capturada lo desmiente: el valor observado (`2021-10-16`) es **más de 4 años anterior a la fecha de captura**, mientras la cuenta sigue activa (`estado: 3`, `isCardBlocked: false`). Si fuera el vencimiento real de la tarjeta, ya estaría caducada — no es consistente. `fechavigencia` es, con alta probabilidad, una fecha administrativa interna (p. ej. inicio de vigencia del formato de tarjeta o del contrato actual), **no el MM/AA impreso en la tarjeta física**. Tampoco `cv` corresponde al CVV: es un entero pequeño (`1`), evidentemente una bandera/flag, no un código de seguridad de 3-4 dígitos. Y `fecha_corte` es la fecha de corte del estado de cuenta (ciclo de facturación), otro dato distinto.
 
-**Punto clave:** el número de tarjeta no se obtiene en una pantalla dedicada bajo control de acceso — ya está presente en la respuesta de autenticación, igual que cualquier otro dato de perfil. Queda persistido en texto plano en `/data/data/chapur.imasd.com.chapurandroid/shared_prefs/` desde el momento del login, sin que el usuario haya interactuado con ninguna pantalla de "mi tarjeta".
+**No se identificó, con la evidencia disponible, ningún endpoint que devuelva la fecha de vencimiento real (MM/AA) impresa en la tarjeta física.** Puede que ese dato no se transmita vía API, o que esté en un campo no revisado todavía.
 
 ---
 
@@ -91,22 +109,25 @@ Tras pasar cualquiera de las dos rutas → onCvvAccessAuthorized()
 
 POST v1/tramite-digital/tarjetas/cvv
   body:     { "claveTarjeta": "<numero_tarjeta, el mismo del login>" }
-  response: { "cvv": "123", "expiraEn": "..." }
+  response: { "cvv": "123", "expiraEn": "<timestamp ISO-8601 cercano al momento actual>" }
 ```
+
+**Corrección sobre `expiraEn`:** se documentó inicialmente como "la fecha real de vencimiento de la tarjeta". Verificado en `CardCvvExpirationCalculator.java`, **no lo es**: el valor se parsea con `Instant.parse(...)` y se usa únicamente para calcular `remainingSecondsUntil(...)` — es decir, es la **expiración de la ventana en que el CVV se muestra en pantalla** (con un fallback de 300 segundos si no se puede parsear), no el MM/AA de la tarjeta. Sigue siendo un dato sensible porque viaja junto al CVV, pero no es "la fecha de vencimiento para pagos".
 
 ---
 
 ## 4. Cadena completa, de principio a fin
 
 ```
-Auth/Login
+WS/App/Servicio/Login (loginUser)
    │
-   ├─► UserResponse.cardNumber ────────────────► CARD disponible de inmediato,
+   ├─► numero_tarjeta (PAN completo) ───────────► disponible de inmediato,
    │   (persistido sin cifrar en SharedPreferences)   sin pantalla ni control dedicado
    │
 GeneralInfo (sesión activa, sin gate adicional)
    │
    └─► fechaExpedicionTit ──────────────────────► FECHA de expedición, mostrada sin control
+       (dato informativo, no confirmado como fecha de vencimiento para pagos)
 
    cardNumber (ya obtenido arriba) se reutiliza como "claveTarjeta"
    │
@@ -116,10 +137,10 @@ GeneralInfo (sesión activa, sin gate adicional)
    │
    ▼
 POST tarjetas/cvv
-   └─► CVV + fecha real de expiración (expiraEn)
+   └─► CVV + ventana de expiración de la visualización (expiraEn, NO es el vencimiento de la tarjeta)
 ```
 
-Con los tres datos (número, fecha de expiración/vigencia y CVV) un atacante tiene el conjunto exacto que piden la mayoría de comercios en línea para una compra "card not present" — ver detalle de impacto en `VULNERABILIDADES.md` §2.
+Con el número completo de tarjeta ya expuesto en login, y el CVV obtenible mediante un gate débil (biometría local o la misma contraseña), un atacante que compromete una sesión tiene dos de los tres datos típicos para fraude "card not present" (CNP). **No se confirmó un tercer endpoint que entregue el MM/AA real de vencimiento** — ver corrección en §1 y §3. Esto no descarta el riesgo de fraude CNP (algunos comercios no exigen fecha de vencimiento, o el atacante podría obtenerla por otros medios, p. ej. la tarjeta física), pero la cadena documentada con evidencia directa queda en: PAN (login) + CVV (gate débil), ver impacto en `VULNERABILIDADES.md` §2.
 
 ---
 
@@ -157,4 +178,4 @@ El número de tarjeta, dentro de `UserSession`, vive en `SharedPreferences` en t
 
 ## Alcance y limitaciones
 
-Hallazgo obtenido exclusivamente por análisis estático del código decompilado. No se interceptó tráfico real ni se probaron peticiones contra el backend de producción de Chapur. No se verificó si el servidor aplica controles adicionales no visibles desde el cliente (rate-limiting, detección de anomalías, validación de que `claveTarjeta` pertenezca al usuario autenticado). Se recomienda que el equipo de seguridad de Chapur confirme cada punto contra su propio backend antes de priorizar remediación.
+La exposición del PAN completo en el login (§1) fue confirmada con una respuesta real de `WS/App/Servicio/Login` capturada por el usuario (anonimizada en este documento). El resto del análisis (gate de CVV, `expiraEn`, `fechaExpedicionTit`) se basa en análisis estático del código decompilado — no se interceptó tráfico real para esas partes. No se verificó si el servidor aplica controles adicionales no visibles desde el cliente (rate-limiting, detección de anomalías, validación de que `claveTarjeta` pertenezca al usuario autenticado). Tampoco se identificó, ni por código ni por tráfico capturado, un campo que corresponda al MM/AA de vencimiento real de la tarjeta física. Se recomienda que el equipo de seguridad de Chapur confirme cada punto contra su propio backend antes de priorizar remediación.
