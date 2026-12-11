@@ -1,0 +1,38 @@
+package X2;
+
+import B.AbstractC0020i;
+import com.google.firebase.analytics.FirebaseAnalytics;
+
+/* loaded from: classes.dex */
+public abstract class Y2 {
+    public static void a(int i5, int i6) {
+        String a3;
+        if (i5 < 0 || i5 >= i6) {
+            if (i5 < 0) {
+                a3 = Z2.a("%s (%s) must not be negative", FirebaseAnalytics.Param.INDEX, Integer.valueOf(i5));
+            } else {
+                if (i6 < 0) {
+                    throw new IllegalArgumentException(AbstractC0020i.l(new StringBuilder(String.valueOf(i6).length() + 15), "negative size: ", i6));
+                }
+                a3 = Z2.a("%s (%s) must be less than size (%s)", FirebaseAnalytics.Param.INDEX, Integer.valueOf(i5), Integer.valueOf(i6));
+            }
+            throw new IndexOutOfBoundsException(a3);
+        }
+    }
+
+    public static void b(int i5, int i6, int i7) {
+        if (i5 < 0 || i6 < i5 || i6 > i7) {
+            throw new IndexOutOfBoundsException((i5 < 0 || i5 > i7) ? c(i5, "start index", i7) : (i6 < 0 || i6 > i7) ? c(i6, "end index", i7) : Z2.a("end index (%s) must not be less than start index (%s)", Integer.valueOf(i6), Integer.valueOf(i5)));
+        }
+    }
+
+    public static String c(int i5, String str, int i6) {
+        if (i5 < 0) {
+            return Z2.a("%s (%s) must not be negative", str, Integer.valueOf(i5));
+        }
+        if (i6 >= 0) {
+            return Z2.a("%s (%s) must not be greater than size (%s)", str, Integer.valueOf(i5), Integer.valueOf(i6));
+        }
+        throw new IllegalArgumentException(AbstractC0020i.l(new StringBuilder(String.valueOf(i6).length() + 15), "negative size: ", i6));
+    }
+}
