@@ -1,0 +1,139 @@
+package io.sentry;
+
+import io.sentry.util.Objects;
+
+/* loaded from: classes4.dex */
+public final class TracesSampler {
+    private final SentryOptions options;
+
+    public TracesSampler(SentryOptions sentryOptions) {
+        this.options = (SentryOptions) Objects.requireNonNull(sentryOptions, "options are required");
+    }
+
+    /* JADX WARN: Removed duplicated region for block: B:10:0x0038  */
+    /* JADX WARN: Removed duplicated region for block: B:20:0x008d  */
+    /* JADX WARN: Removed duplicated region for block: B:22:0x0092  */
+    /* JADX WARN: Removed duplicated region for block: B:31:0x0057 A[EXC_TOP_SPLITTER, SYNTHETIC] */
+    /*
+        Code decompiled incorrectly, please refer to instructions dump.
+        To view partially-correct add '--show-bad-code' argument
+    */
+    public io.sentry.TracesSamplingDecision sample(io.sentry.SamplingContext r12) {
+        /*
+            r11 = this;
+            java.lang.Double r3 = r12.getSampleRand()
+            io.sentry.TransactionContext r0 = r12.getTransactionContext()
+            io.sentry.TracesSamplingDecision r0 = r0.getSamplingDecision()
+            if (r0 == 0) goto L13
+            io.sentry.TracesSamplingDecision r12 = io.sentry.util.SampleRateUtils.backfilledSampleRand(r0)
+            return r12
+        L13:
+            io.sentry.SentryOptions r0 = r11.options
+            io.sentry.SentryOptions$ProfilesSamplerCallback r0 = r0.getProfilesSampler()
+            r1 = 0
+            if (r0 == 0) goto L35
+            io.sentry.SentryOptions r0 = r11.options     // Catch: java.lang.Throwable -> L27
+            io.sentry.SentryOptions$ProfilesSamplerCallback r0 = r0.getProfilesSampler()     // Catch: java.lang.Throwable -> L27
+            java.lang.Double r0 = r0.sample(r12)     // Catch: java.lang.Throwable -> L27
+            goto L36
+        L27:
+            r0 = move-exception
+            io.sentry.SentryOptions r2 = r11.options
+            io.sentry.ILogger r2 = r2.getLogger()
+            io.sentry.SentryLevel r4 = io.sentry.SentryLevel.ERROR
+            java.lang.String r5 = "Error in the 'ProfilesSamplerCallback' callback."
+            r2.log(r4, r5, r0)
+        L35:
+            r0 = r1
+        L36:
+            if (r0 != 0) goto L3e
+            io.sentry.SentryOptions r0 = r11.options
+            java.lang.Double r0 = r0.getProfilesSampleRate()
+        L3e:
+            r5 = r0
+            r2 = 0
+            if (r5 == 0) goto L4a
+            boolean r0 = r11.sample(r5, r3)
+            if (r0 == 0) goto L4a
+            r0 = 1
+            goto L4b
+        L4a:
+            r0 = r2
+        L4b:
+            java.lang.Boolean r4 = java.lang.Boolean.valueOf(r0)
+            io.sentry.SentryOptions r0 = r11.options
+            io.sentry.SentryOptions$TracesSamplerCallback r0 = r0.getTracesSampler()
+            if (r0 == 0) goto L82
+            io.sentry.SentryOptions r0 = r11.options     // Catch: java.lang.Throwable -> L62
+            io.sentry.SentryOptions$TracesSamplerCallback r0 = r0.getTracesSampler()     // Catch: java.lang.Throwable -> L62
+            java.lang.Double r0 = r0.sample(r12)     // Catch: java.lang.Throwable -> L62
+            goto L71
+        L62:
+            r0 = move-exception
+            io.sentry.SentryOptions r6 = r11.options
+            io.sentry.ILogger r6 = r6.getLogger()
+            io.sentry.SentryLevel r7 = io.sentry.SentryLevel.ERROR
+            java.lang.String r8 = "Error in the 'TracesSamplerCallback' callback."
+            r6.log(r7, r8, r0)
+            r0 = r1
+        L71:
+            if (r0 == 0) goto L82
+            r2 = r0
+            io.sentry.TracesSamplingDecision r0 = new io.sentry.TracesSamplingDecision
+            boolean r12 = r11.sample(r2, r3)
+            java.lang.Boolean r1 = java.lang.Boolean.valueOf(r12)
+            r0.<init>(r1, r2, r3, r4, r5)
+            return r0
+        L82:
+            r6 = r2
+            io.sentry.TransactionContext r12 = r12.getTransactionContext()
+            io.sentry.TracesSamplingDecision r12 = r12.getParentSamplingDecision()
+            if (r12 == 0) goto L92
+            io.sentry.TracesSamplingDecision r12 = io.sentry.util.SampleRateUtils.backfilledSampleRand(r12)
+            return r12
+        L92:
+            io.sentry.SentryOptions r12 = r11.options
+            java.lang.Double r12 = r12.getTracesSampleRate()
+            io.sentry.SentryOptions r0 = r11.options
+            io.sentry.backpressure.IBackpressureMonitor r0 = r0.getBackpressureMonitor()
+            int r0 = r0.getDownsampleFactor()
+            double r7 = (double) r0
+            r9 = 4611686018427387904(0x4000000000000000, double:2.0)
+            double r7 = java.lang.Math.pow(r9, r7)
+            java.lang.Double r0 = java.lang.Double.valueOf(r7)
+            if (r12 != 0) goto Lb0
+            goto Lbd
+        Lb0:
+            double r1 = r12.doubleValue()
+            double r7 = r0.doubleValue()
+            double r1 = r1 / r7
+            java.lang.Double r1 = java.lang.Double.valueOf(r1)
+        Lbd:
+            r2 = r1
+            if (r2 == 0) goto Lce
+            io.sentry.TracesSamplingDecision r0 = new io.sentry.TracesSamplingDecision
+            boolean r12 = r11.sample(r2, r3)
+            java.lang.Boolean r1 = java.lang.Boolean.valueOf(r12)
+            r0.<init>(r1, r2, r3, r4, r5)
+            return r0
+        Lce:
+            io.sentry.TracesSamplingDecision r0 = new io.sentry.TracesSamplingDecision
+            java.lang.Boolean r1 = java.lang.Boolean.valueOf(r6)
+            java.lang.Boolean r4 = java.lang.Boolean.valueOf(r6)
+            r5 = 0
+            r2 = 0
+            r0.<init>(r1, r2, r3, r4, r5)
+            return r0
+        */
+        throw new UnsupportedOperationException("Method not decompiled: io.sentry.TracesSampler.sample(io.sentry.SamplingContext):io.sentry.TracesSamplingDecision");
+    }
+
+    public boolean sampleSessionProfile(double d) {
+        Double profileSessionSampleRate = this.options.getProfileSessionSampleRate();
+        return profileSessionSampleRate != null && sample(profileSessionSampleRate, Double.valueOf(d));
+    }
+
+    private boolean sample(Double d, Double d2) {
+        return d.doubleValue() >= d2.doubleValue();
+    }
+}

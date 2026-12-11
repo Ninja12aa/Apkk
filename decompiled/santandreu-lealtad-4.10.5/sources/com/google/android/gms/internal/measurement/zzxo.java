@@ -1,0 +1,37 @@
+package com.google.android.gms.internal.measurement;
+
+import java.util.logging.Level;
+
+/* compiled from: com.google.android.gms:play-services-measurement-impl@@23.2.0 */
+/* loaded from: classes3.dex */
+public abstract class zzxo extends zzxz implements zzyi {
+    protected zzxo(Level level, boolean z) {
+        super(level, false);
+    }
+
+    @Override // com.google.android.gms.internal.measurement.zzxz
+    protected final zzabn zza() {
+        return zzabl.zza();
+    }
+
+    @Override // com.google.android.gms.internal.measurement.zzxz
+    protected final boolean zzb(zzyd zzydVar) {
+        zzzj zzl = zzl();
+        int zza = zzl.zza();
+        int i = 0;
+        while (true) {
+            if (i >= zza) {
+                break;
+            }
+            if (zzl.zzb(i).zzd() != "eye3tag") {
+                i++;
+            } else if (zzl.zzd(zzxx.zza) == null) {
+                zzyl zzylVar = zzxx.zzi;
+                if (zzl.zzd(zzylVar) == null) {
+                    zzm(zzylVar, zzyv.SMALL);
+                }
+            }
+        }
+        return super.zzb(zzydVar);
+    }
+}

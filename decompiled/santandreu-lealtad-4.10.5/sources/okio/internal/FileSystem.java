@@ -1,0 +1,202 @@
+package okio.internal;
+
+import androidx.constraintlayout.core.motion.utils.TypedValues;
+import com.facebook.react.devsupport.StackTraceHelper;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.Iterator;
+import kotlin.ExceptionsKt;
+import kotlin.Metadata;
+import kotlin.collections.ArrayDeque;
+import kotlin.jvm.internal.Intrinsics;
+import kotlin.sequences.Sequence;
+import kotlin.sequences.SequencesKt;
+import okio.BufferedSink;
+import okio.FileMetadata;
+import okio.Okio;
+import okio.Path;
+import okio.Source;
+
+/* compiled from: FileSystem.kt */
+@Metadata(d1 = {"\u00008\n\u0000\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u000b\n\u0000\n\u0002\u0010\u0002\n\u0002\b\t\n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0002\b\u0004\u001a\u0014\u0010\u0000\u001a\u00020\u0001*\u00020\u00022\u0006\u0010\u0003\u001a\u00020\u0004H\u0000\u001a\u0014\u0010\u0005\u001a\u00020\u0006*\u00020\u00022\u0006\u0010\u0003\u001a\u00020\u0004H\u0000\u001a\u001c\u0010\u0007\u001a\u00020\b*\u00020\u00022\u0006\u0010\t\u001a\u00020\u00042\u0006\u0010\n\u001a\u00020\u0006H\u0000\u001a\u001c\u0010\u000b\u001a\u00020\b*\u00020\u00022\u0006\u0010\f\u001a\u00020\u00042\u0006\u0010\r\u001a\u00020\u0004H\u0000\u001a\u001c\u0010\u000e\u001a\u00020\b*\u00020\u00022\u0006\u0010\u000f\u001a\u00020\u00042\u0006\u0010\u0010\u001a\u00020\u0006H\u0000\u001a\"\u0010\u0011\u001a\b\u0012\u0004\u0012\u00020\u00040\u0012*\u00020\u00022\u0006\u0010\t\u001a\u00020\u00042\u0006\u0010\u0013\u001a\u00020\u0006H\u0000\u001aF\u0010\u0014\u001a\u00020\b*\b\u0012\u0004\u0012\u00020\u00040\u00152\u0006\u0010\u0016\u001a\u00020\u00022\f\u0010\u0017\u001a\b\u0012\u0004\u0012\u00020\u00040\u00182\u0006\u0010\u0003\u001a\u00020\u00042\u0006\u0010\u0013\u001a\u00020\u00062\u0006\u0010\u0019\u001a\u00020\u0006H\u0080@¢\u0006\u0002\u0010\u001a\u001a\u0016\u0010\u001b\u001a\u0004\u0018\u00010\u0004*\u00020\u00022\u0006\u0010\u0003\u001a\u00020\u0004H\u0000¨\u0006\u001c"}, d2 = {"commonMetadata", "Lokio/FileMetadata;", "Lokio/FileSystem;", "path", "Lokio/Path;", "commonExists", "", "commonCreateDirectories", "", "dir", "mustCreate", "commonCopy", "source", TypedValues.AttributesType.S_TARGET, "commonDeleteRecursively", "fileOrDirectory", "mustExist", "commonListRecursively", "Lkotlin/sequences/Sequence;", "followSymlinks", "collectRecursively", "Lkotlin/sequences/SequenceScope;", "fileSystem", StackTraceHelper.STACK_KEY, "Lkotlin/collections/ArrayDeque;", "postorder", "(Lkotlin/sequences/SequenceScope;Lokio/FileSystem;Lkotlin/collections/ArrayDeque;Lokio/Path;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;", "symlinkTarget", "okio"}, k = 2, mv = {2, 2, 0}, xi = 48)
+/* renamed from: okio.internal.-FileSystem, reason: invalid class name */
+/* loaded from: classes5.dex */
+public final class FileSystem {
+    public static final FileMetadata commonMetadata(okio.FileSystem fileSystem, Path path) throws IOException {
+        Intrinsics.checkNotNullParameter(fileSystem, "<this>");
+        Intrinsics.checkNotNullParameter(path, "path");
+        FileMetadata metadataOrNull = fileSystem.metadataOrNull(path);
+        if (metadataOrNull != null) {
+            return metadataOrNull;
+        }
+        throw new FileNotFoundException("no such file: " + path);
+    }
+
+    public static final boolean commonExists(okio.FileSystem fileSystem, Path path) throws IOException {
+        Intrinsics.checkNotNullParameter(fileSystem, "<this>");
+        Intrinsics.checkNotNullParameter(path, "path");
+        return fileSystem.metadataOrNull(path) != null;
+    }
+
+    public static final void commonCreateDirectories(okio.FileSystem fileSystem, Path dir, boolean z) throws IOException {
+        Intrinsics.checkNotNullParameter(fileSystem, "<this>");
+        Intrinsics.checkNotNullParameter(dir, "dir");
+        ArrayDeque arrayDeque = new ArrayDeque();
+        for (Path path = dir; path != null && !fileSystem.exists(path); path = path.parent()) {
+            arrayDeque.addFirst(path);
+        }
+        if (z && arrayDeque.isEmpty()) {
+            throw new IOException(dir + " already exists.");
+        }
+        Iterator it = arrayDeque.iterator();
+        while (it.hasNext()) {
+            okio.FileSystem.createDirectory$default(fileSystem, (Path) it.next(), false, 2, null);
+        }
+    }
+
+    public static final void commonDeleteRecursively(okio.FileSystem fileSystem, Path fileOrDirectory, boolean z) throws IOException {
+        Intrinsics.checkNotNullParameter(fileSystem, "<this>");
+        Intrinsics.checkNotNullParameter(fileOrDirectory, "fileOrDirectory");
+        Iterator it = SequencesKt.sequence(new FileSystem$commonDeleteRecursively$sequence$1(fileSystem, fileOrDirectory, null)).iterator();
+        while (it.hasNext()) {
+            fileSystem.delete((Path) it.next(), z && !it.hasNext());
+        }
+    }
+
+    public static final Sequence<Path> commonListRecursively(okio.FileSystem fileSystem, Path dir, boolean z) throws IOException {
+        Intrinsics.checkNotNullParameter(fileSystem, "<this>");
+        Intrinsics.checkNotNullParameter(dir, "dir");
+        return SequencesKt.sequence(new FileSystem$commonListRecursively$1(dir, fileSystem, z, null));
+    }
+
+    /* JADX WARN: Code restructure failed: missing block: B:42:0x01ce, code lost:
+    
+        if (r10.yield(r1, r4) == r5) goto L72;
+     */
+    /* JADX WARN: Code restructure failed: missing block: B:67:0x0113, code lost:
+    
+        if (r0 != false) goto L46;
+     */
+    /* JADX WARN: Code restructure failed: missing block: B:68:0x0115, code lost:
+    
+        if (r11 != 0) goto L69;
+     */
+    /* JADX WARN: Code restructure failed: missing block: B:69:0x0117, code lost:
+    
+        r6.addLast(r12);
+     */
+    /* JADX WARN: Code restructure failed: missing block: B:72:0x011e, code lost:
+    
+        r13 = r1;
+        r1 = r6;
+        r6 = r3.iterator();
+     */
+    /* JADX WARN: Code restructure failed: missing block: B:74:0x0192, code lost:
+    
+        r0 = th;
+     */
+    /* JADX WARN: Code restructure failed: missing block: B:75:0x0193, code lost:
+    
+        r12 = r6;
+     */
+    /* JADX WARN: Code restructure failed: missing block: B:79:0x00cc, code lost:
+    
+        if (r17.yield(r1, r4) == r5) goto L72;
+     */
+    /* JADX WARN: Removed duplicated region for block: B:25:0x012a A[Catch: all -> 0x018e, TRY_LEAVE, TryCatch #2 {all -> 0x018e, blocks: (B:23:0x0124, B:25:0x012a), top: B:22:0x0124 }] */
+    /* JADX WARN: Removed duplicated region for block: B:39:0x0180  */
+    /* JADX WARN: Removed duplicated region for block: B:41:0x019f  */
+    /* JADX WARN: Removed duplicated region for block: B:43:0x01d4  */
+    /* JADX WARN: Removed duplicated region for block: B:53:0x00e0  */
+    /* JADX WARN: Removed duplicated region for block: B:56:0x00ed  */
+    /* JADX WARN: Removed duplicated region for block: B:76:0x00af  */
+    /* JADX WARN: Removed duplicated region for block: B:8:0x002e  */
+    /* JADX WARN: Unsupported multi-entry loop pattern (BACK_EDGE: B:31:0x0176 -> B:21:0x008b). Please report as a decompilation issue!!! */
+    /*
+        Code decompiled incorrectly, please refer to instructions dump.
+        To view partially-correct add '--show-bad-code' argument
+    */
+    public static final java.lang.Object collectRecursively(kotlin.sequences.SequenceScope<? super okio.Path> r17, okio.FileSystem r18, kotlin.collections.ArrayDeque<okio.Path> r19, okio.Path r20, boolean r21, boolean r22, kotlin.coroutines.Continuation<? super kotlin.Unit> r23) {
+        /*
+            Method dump skipped, instructions count: 471
+            To view this dump add '--comments-level debug' option
+        */
+        throw new UnsupportedOperationException("Method not decompiled: okio.internal.FileSystem.collectRecursively(kotlin.sequences.SequenceScope, okio.FileSystem, kotlin.collections.ArrayDeque, okio.Path, boolean, boolean, kotlin.coroutines.Continuation):java.lang.Object");
+    }
+
+    public static final Path symlinkTarget(okio.FileSystem fileSystem, Path path) throws IOException {
+        Intrinsics.checkNotNullParameter(fileSystem, "<this>");
+        Intrinsics.checkNotNullParameter(path, "path");
+        Path symlinkTarget = fileSystem.metadata(path).getSymlinkTarget();
+        if (symlinkTarget == null) {
+            return null;
+        }
+        Path parent = path.parent();
+        Intrinsics.checkNotNull(parent);
+        return parent.resolve(symlinkTarget);
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    /* JADX WARN: Type inference failed for: r5v9, types: [java.lang.Long] */
+    public static final void commonCopy(okio.FileSystem fileSystem, Path source, Path target) throws IOException {
+        Throwable th;
+        Long l;
+        Intrinsics.checkNotNullParameter(fileSystem, "<this>");
+        Intrinsics.checkNotNullParameter(source, "source");
+        Intrinsics.checkNotNullParameter(target, "target");
+        Source source2 = fileSystem.source(source);
+        Throwable th2 = null;
+        try {
+            Source source3 = source2;
+            BufferedSink buffer = Okio.buffer(okio.FileSystem.sink$default(fileSystem, target, false, 2, null));
+            try {
+                l = Long.valueOf(buffer.writeAll(source3));
+                if (buffer != null) {
+                    try {
+                        buffer.close();
+                    } catch (Throwable th3) {
+                        th = th3;
+                    }
+                }
+                th = null;
+            } catch (Throwable th4) {
+                if (buffer != null) {
+                    try {
+                        buffer.close();
+                    } catch (Throwable th5) {
+                        ExceptionsKt.addSuppressed(th4, th5);
+                    }
+                }
+                th = th4;
+                l = null;
+            }
+        } catch (Throwable th6) {
+            th = th6;
+            if (source2 != null) {
+                try {
+                    source2.close();
+                } catch (Throwable th7) {
+                    ExceptionsKt.addSuppressed(th, th7);
+                }
+            }
+        }
+        if (th == null) {
+            ?? valueOf = Long.valueOf(l.longValue());
+            if (source2 != null) {
+                try {
+                    source2.close();
+                } catch (Throwable th8) {
+                    th2 = th8;
+                }
+            }
+            Throwable th9 = th2;
+            th2 = valueOf;
+            th = th9;
+            if (th != null) {
+                throw th;
+            }
+            return;
+        }
+        throw th;
+    }
+}
