@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="img/icon.png">
 <title>Apkk — Infraestructura de identidad de navegador</title>
 <meta name="claude:search" content="Landing page 3D oscura y profesional para Apkk, un gateway de huellas de navegador. Muestra una esfera con anillos orbitales y partículas que reaccionan al cursor, tarjetas de funciones con inclinación 3D y un bloque de código. Estilo tecnológico con degradados azul, violeta y turquesa.">
 <meta name="description" content="Apkk: huellas de navegador, proxies y automatización con precisión de nivel profesional.">
@@ -21,6 +22,7 @@
   nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
     padding:18px clamp(20px,5vw,64px);backdrop-filter:blur(14px);background:linear-gradient(180deg,rgba(5,6,10,.7),transparent)}
   .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em;font-size:18px}
+  .logo img{width:38px;height:38px;border-radius:10px;object-fit:cover;box-shadow:0 0 22px rgba(200,40,40,.55);border:1px solid rgba(255,255,255,.18)}
   .logo i{width:22px;height:22px;border-radius:6px;background:conic-gradient(from 200deg,var(--a),var(--b),var(--c),var(--a));box-shadow:0 0 20px rgba(108,140,255,.6)}
   nav ul{display:flex;gap:32px;list-style:none}
   nav a{color:var(--muted);text-decoration:none;font-size:14px;transition:.2s}
@@ -116,7 +118,7 @@
 <div class="veil"></div>
 
 <nav>
-  <div class="logo"><i></i>Apkk</div>
+  <div class="logo"><img src="img/icon.png" alt="Icono">Apkk</div>
   <ul><li><a href="#features">Funciones</a></li><li><a href="#comunidad">Comunidad</a></li><li><a href="#kiotopelis">Kioto Pelis</a></li><li><a href="#arch">Arquitectura</a></li><li><a href="#start">Empezar</a></li></ul>
   <a class="btn primary" href="#start">Comenzar</a>
 </nav>
@@ -203,7 +205,7 @@
 </div></section>
 </main>
 
-<footer><span>© 2026 Apkk. Todos los derechos reservados.</span><span>Hecho con precisión.</span></footer>
+<footer><span><img src="img/icon.png" alt="" style="width:20px;height:20px;border-radius:5px;vertical-align:-5px;margin-right:8px">© 2026 Apkk. Todos los derechos reservados.</span><span>Hecho con precisión.</span></footer>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module">
