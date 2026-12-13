@@ -258,14 +258,18 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = .9;
 const bikeHolder = new THREE.Group(); hero.add(bikeHolder);
-new GLTFLoader().load('models/moto.glb', gltf=>{
+const loader = new GLTFLoader();
+const MODEL_URLS = ['/_blob/e2c19c497bd0e0e3b0070ac36f36ac23', 'models/moto.glb'];
+(function loadBike(i){
+loader.load(MODEL_URLS[i], gltf=>{
   const m = gltf.scene, box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
   const k = 5.6/Math.max(size.x,size.y,size.z);
   m.scale.setScalar(k); m.position.sub(c.multiplyScalar(k));
   m.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; } });
   bikeHolder.add(m); bikeHolder.rotation.y = -0.6;
   core.visible = false; wire.visible = false; bikeHolder.userData.ready = true;
-}, undefined, err=>console.warn('No se pudo cargar la moto', err));
+}, undefined, err=>{ if(i+1<MODEL_URLS.length) loadBike(i+1); else console.warn('No se pudo cargar la moto', err); });
+})(0);
 
 // Particles
 const N = 1800, pos = new Float32Array(N*3), col = new Float32Array(N*3);
