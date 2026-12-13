@@ -90,7 +90,7 @@ class RecorderService : Service() {
 
         try {
             val mpm = getSystemService(MediaProjectionManager::class.java)
-            val proj = mpm.getMediaProjection(code, data)
+            val proj = mpm.getMediaProjection(code, data) ?: throw IllegalStateException("No se pudo iniciar la captura")
             projection = proj
             proj.registerCallback(object : MediaProjection.Callback() {
                 override fun onStop() { main.post { stopRecording() } }

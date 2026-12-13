@@ -84,7 +84,8 @@ class GalleryPage(private val c: Context) {
             addView(UI.text(c, i.name, 13f, UI.TEXT).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.MIDDLE })
             addView(UI.text(c, info, 12f, UI.MUTED).apply { setPadding(0, UI.dpi(c, 4), 0, 0) })
         }
-        fun action(res: Int, tint: Int, click: () -> Unit) = UI.icon(c, res, 22, tint).apply {
+        fun action(res: Int, tint: Int, desc: String, click: () -> Unit) = UI.icon(c, res, 22, tint).apply {
+            contentDescription = desc
             setPadding(UI.dpi(c, 8), UI.dpi(c, 8), UI.dpi(c, 8), UI.dpi(c, 8))
             layoutParams = LinearLayout.LayoutParams(UI.dpi(c, 40), UI.dpi(c, 40))
             setOnClickListener { click() }
@@ -95,8 +96,8 @@ class GalleryPage(private val c: Context) {
             setPadding(UI.dpi(c, 10), UI.dpi(c, 10), UI.dpi(c, 6), UI.dpi(c, 10))
             addView(thumb, LinearLayout.LayoutParams(UI.dpi(c, 64), UI.dpi(c, 90)))
             addView(texts, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = UI.dpi(c, 12) })
-            addView(action(R.drawable.ic_share, UI.CYAN) { share(i) })
-            addView(action(R.drawable.ic_delete, UI.MAGENTA) { confirmDelete(i) })
+            addView(action(R.drawable.ic_share, UI.CYAN, "Compartir") { share(i) })
+            addView(action(R.drawable.ic_delete, UI.MAGENTA, "Eliminar") { confirmDelete(i) })
             setOnClickListener {
                 c.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(i.uri, "video/mp4")
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))

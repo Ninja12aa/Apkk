@@ -29,13 +29,14 @@ class FloatingControls(
         setTextColor(Color.WHITE); textSize = 15f; text = "00:00"
         setPadding(px(14), px(8), px(14), px(8)); background = pill(Color.parseColor("#E6111418"))
     }
-    private fun button(res: Int, tint: Int, click: () -> Unit) = ImageView(ctx).apply {
+    private fun button(res: Int, tint: Int, desc: String, click: () -> Unit) = ImageView(ctx).apply {
+        contentDescription = desc
         setImageResource(res); setColorFilter(tint); setPadding(px(9), px(9), px(9), px(9))
         background = pill(Color.parseColor("#E6111418")); visibility = View.GONE
         setOnClickListener { click() }
     }
-    private val pauseBtn = button(R.drawable.ic_pause, 0xFF00E5FF.toInt()) { onTogglePause() }
-    private val stopBtn = button(R.drawable.ic_stop, 0xFFFF2D95.toInt()) { onStop() }
+    private val pauseBtn = button(R.drawable.ic_pause, 0xFF00E5FF.toInt(), "Pausar o reanudar") { onTogglePause() }
+    private val stopBtn = button(R.drawable.ic_stop, 0xFFFF2D95.toInt(), "Detener grabación") { onStop() }
 
     private val root = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL

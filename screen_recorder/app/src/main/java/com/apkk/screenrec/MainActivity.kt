@@ -228,6 +228,8 @@ class MainActivity : Activity() {
         } catch (_: Exception) {}
     }
 
+    // The RECEIVER_NOT_EXPORTED flag only exists on API 33+; on older versions the broadcast is package-restricted by the sender (setPackage).
+    @android.annotation.SuppressLint("UnspecifiedRegisterReceiverFlag")
     override fun onStart() {
         super.onStart()
         val f = android.content.IntentFilter(RecorderService.ACTION_STATE)

@@ -35,6 +35,7 @@ class HomePage(private val c: Context, private val onToggle: () -> Unit) {
         val orbBox = FrameLayout(c).apply {
             addView(orb, FrameLayout.LayoutParams(-1, -1))
             addView(orbIcon, FrameLayout.LayoutParams(UI.dpi(c, 72), UI.dpi(c, 72), Gravity.CENTER))
+            contentDescription = "Iniciar o detener grabación"
             setOnClickListener { onToggle() }
         }
         addView(orbBox, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = UI.dpi(c, 8) })
