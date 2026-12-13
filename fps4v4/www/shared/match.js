@@ -288,7 +288,7 @@ export class Match {
     }
   }
   botBuy(p) {
-    if (p.money >= 2700 && Math.random() < .8) this.buy(p, 'rifle'); else if (p.money >= 1500 && !p.primary && Math.random() < .5) this.buy(p, 'smg');
+    if (p.money >= 2700 && Math.random() < .8) this.buy(p, 'rifle'); else if (p.money >= 1500 && !p.primary && Math.random() < .6) { const opts = ['smg', 'vector', 'pdw'].filter(k => WEAPONS[k].cost <= p.money); this.buy(p, opts[Math.floor(Math.random() * opts.length)]); }
     else if (p.money >= 4700 + 650 && Math.random() < .08) this.buy(p, 'sniper');
     if (p.money >= ARMOR_COST && Math.random() < .7) this.buy(p, 'armor');
   }

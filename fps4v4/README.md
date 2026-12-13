@@ -48,7 +48,8 @@ una sala privada. Los huecos libres los ocupan bots (4 por equipo siempre).
 - Reconexión: al desconectar, un bot toma el control; con el `token` se recupera el personaje (60 s).
 
 ## Armas
-Pistola P9, Fusil AR-7, Subfusil K-9, Escopeta M-12 (9 perdigones), Francotirador V-50 (mira x3.5).
+Pistola P9, Fusil AR-7, Subfusiles K-9 / Vortex V-9 (cadencia altísima) / PDW-90 (50 balas, penetra armadura), Escopeta M-12 (9 perdigones), Francotirador V-50 (mira x3.5).
+Táctil: al tocar FUEGO se activa la mira (opción). Asistencia de puntería (Off/Baja/Media/Alta): fricción y atracción suave hacia enemigos visibles al disparar; solo mueve tu vista, el servidor valida cada disparo igual.
 Dispersión por movimiento/salto/retroceso/ADS, caída de daño por distancia, multiplicadores por zona (cabeza/torso/piernas), penetración de armadura distinta por arma.
 
 ## Pruebas realizadas

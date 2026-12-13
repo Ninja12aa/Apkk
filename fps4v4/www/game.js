@@ -8,10 +8,11 @@ import { Match } from './shared/match.js';
 const $ = id => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const cfg = JSON.parse(localStorage.getItem('fps4v4') || '{}');
-for (const k of ['name', 'server', 'room', 'diff', 'quality']) if (cfg[k]) $(k).value = cfg[k];
+for (const k of ['name', 'server', 'room', 'diff', 'quality', 'assist', 'fireads']) if (cfg[k]) $(k).value = cfg[k];
 if (cfg.sens) $('sens').value = cfg.sens;
 if (!$('server').value && location.protocol.startsWith('http') && location.hostname !== 'localhost' && !location.hostname.endsWith('.localhost') && location.port) $('server').value = location.host;
-const save = () => localStorage.setItem('fps4v4', JSON.stringify(Object.fromEntries(['name', 'server', 'room', 'diff', 'quality', 'sens'].map(k => [k, $(k).value]))));
+if (!cfg.assist) $('assist').value = isTouch ? 'mid' : 'off';
+const save = () => localStorage.setItem('fps4v4', JSON.stringify(Object.fromEntries(['name', 'server', 'room', 'diff', 'quality', 'sens', 'assist', 'fireads'].map(k => [k, $(k).value]))));
 
 // ---------- Render ----------
 const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true });
@@ -105,6 +106,8 @@ const GUNSND = [
   { dur: .14, freq: 260, noise: .9, tone: .2, vol: .55, lp: 6000 },   // subfusil
   { dur: .4, freq: 90, noise: 1.2, tone: .4, vol: 1, lp: 3000 },     // escopeta
   { dur: .6, freq: 70, noise: 1.2, tone: .5, vol: 1, lp: 2500, ref: 14 }, // francotirador
+  { dur: .09, freq: 340, noise: .9, tone: .15, vol: .45, lp: 7000 },  // Vortex
+  { dur: .13, freq: 230, noise: .9, tone: .3, vol: .6, lp: 5500 },   // PDW
 ];
 
 // ---------- Estado de red / partida ----------
@@ -261,7 +264,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ') swFlag = S.you && S.you.cur === 1 ? 2 : 1;
   if (e.code === 'KeyB') toggleBuy();
   if (e.code === 'Tab') { e.preventDefault(); showScore(true); }
-  if ($('buy').style.display === 'flex') { const n = +e.key; if (n >= 1 && n <= 5) buyItem(BUY[n - 1][0]); }
+  if ($('buy').style.display === 'flex') { const n = +e.key; if (n >= 1 && n <= BUY.length) buyItem(BUY[n - 1][0]); }
 });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Tab') showScore(false); });
 addEventListener('mousedown', e => { if (!document.pointerLockElement) return; if (e.button === 0) btn.fire = true; if (e.button === 2) btn.ads = true; });
@@ -270,7 +273,7 @@ addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('wheel', e => { if (S.started) swFlag = S.you && S.you.cur === 1 ? 2 : 1; });
 addEventListener('mousemove', e => {
   if (document.pointerLockElement !== renderer.domElement) return;
-  const k = $('sens').value / 80 * .0022 * (btn.ads && scoped() ? .35 : 1);
+  const k = $('sens').value / 80 * .0022 * (adsOn() && scoped() ? .35 : 1) * lookScale;
   view.yaw -= e.movementX * k; view.pitch = Math.max(-1.5, Math.min(1.5, view.pitch - e.movementY * k)); vmState.dyaw += e.movementX * .00005;
 });
 document.addEventListener('pointerlockchange', () => { if (!isTouch && S.started) { const locked = document.pointerLockElement === renderer.domElement; $('pause').style.display = locked || $('buy').style.display === 'flex' || $('score').style.display === 'flex' ? 'none' : 'flex'; } });
@@ -280,7 +283,7 @@ $('bQuick').onclick = () => connect('online'); $('bPractice').onclick = () => co
 $('quality').onchange = () => { applyQuality(); save(); };
 
 // Compra
-const BUY = [['rifle', 'Fusil AR-7'], ['smg', 'Subfusil K-9'], ['shotgun', 'Escopeta M-12'], ['sniper', 'Francotirador V-50'], ['armor', 'Armadura']];
+const BUY = [['rifle', 'Fusil AR-7'], ['smg', 'Subfusil K-9'], ['vector', 'Subfusil Vortex V-9'], ['pdw', 'Subfusil PDW-90'], ['shotgun', 'Escopeta M-12'], ['sniper', 'Francotirador V-50'], ['armor', 'Armadura']];
 function toggleBuy() {
   if ($('buy').style.display === 'flex') { $('buy').style.display = 'none'; if (!isTouch) renderer.domElement.requestPointerLock(); return; }
   if (S.ph !== 'buy') { showMsg('Solo en la fase de compra', 1200); return; }
@@ -308,7 +311,7 @@ if (isTouch) {
   let joyId = null, joyO = null, lookId = null, lookL = null; const tmove = { x: 0, y: 0 }; S.tmove = tmove;
   const zone = $('zone'), stick = $('stick'), knob = $('knob');
   zone.addEventListener('touchstart', e => { e.preventDefault(); audio(); for (const t of e.changedTouches) { if (t.clientX < innerWidth * .45 && joyId === null) { joyId = t.identifier; joyO = { x: t.clientX, y: t.clientY }; stick.style.cssText = `display:block;left:${t.clientX - 60}px;top:${t.clientY - 60}px`; knob.style.transform = ''; } else if (lookId === null) { lookId = t.identifier; lookL = { x: t.clientX, y: t.clientY }; } } }, { passive: false });
-  zone.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) { if (t.identifier === joyId) { let dx = (t.clientX - joyO.x) / 55, dy = (t.clientY - joyO.y) / 55; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } tmove.x = dx; tmove.y = dy; knob.style.transform = `translate(${dx * 45}px,${dy * 45}px)`; } else if (t.identifier === lookId) { const k = $('sens').value / 80 * .006 * (btn.ads && scoped() ? .4 : 1); view.yaw -= (t.clientX - lookL.x) * k; view.pitch = Math.max(-1.5, Math.min(1.5, view.pitch - (t.clientY - lookL.y) * k)); vmState.dyaw += (t.clientX - lookL.x) * .00005; lookL = { x: t.clientX, y: t.clientY }; } } }, { passive: false });
+  zone.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) { if (t.identifier === joyId) { let dx = (t.clientX - joyO.x) / 55, dy = (t.clientY - joyO.y) / 55; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } tmove.x = dx; tmove.y = dy; knob.style.transform = `translate(${dx * 45}px,${dy * 45}px)`; } else if (t.identifier === lookId) { const k = $('sens').value / 80 * .006 * (adsOn() && scoped() ? .4 : 1) * lookScale; view.yaw -= (t.clientX - lookL.x) * k; view.pitch = Math.max(-1.5, Math.min(1.5, view.pitch - (t.clientY - lookL.y) * k)); vmState.dyaw += (t.clientX - lookL.x) * .00005; lookL = { x: t.clientX, y: t.clientY }; } } }, { passive: false });
   const end = e => { for (const t of e.changedTouches) { if (t.identifier === joyId) { joyId = null; tmove.x = tmove.y = 0; stick.style.display = 'none'; } if (t.identifier === lookId) lookId = null; } };
   zone.addEventListener('touchend', end); zone.addEventListener('touchcancel', end);
   const hold = (id, k, toggle) => { const el = $(id); el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); audio(); if (toggle) { btn[k] = !btn[k]; el.classList.toggle('on', btn[k]); } else { btn[k] = true; el.classList.add('on'); } }, { passive: false }); if (!toggle) { const u = e => { e.preventDefault(); btn[k] = false; el.classList.remove('on'); }; el.addEventListener('touchend', u); el.addEventListener('touchcancel', u); } };
@@ -318,6 +321,31 @@ if (isTouch) {
 }
 
 // ---------- Bucle de entrada fijo (30 Hz) y predicción ----------
+// Al tocar FUEGO en pantalla táctil se activa la mira (ADS) automáticamente
+const adsOn = () => btn.ads || (isTouch && $('fireads').value === 'yes' && btn.fire);
+let lookScale = 1;
+// Asistencia de puntería (solo mueve la vista del jugador; el servidor sigue validando cada disparo)
+const ASSIST = { off: 0, low: .45, mid: 1, high: 1.8 };
+function aimAssist(dt, alive) {
+  lookScale = 1; const st = ASSIST[$('assist').value] || 0; if (!st || !alive || S.ph === 'buy') return;
+  const W = WEAPONS[curKey()], firing = btn.fire || adsOn();
+  const ex = camera.position.x, ey = camera.position.y, ez = camera.position.z;
+  const cone = (.045 + (adsOn() ? .02 : 0) + (W.scope ? .02 : 0)) * st, range = W.range;
+  let best = null, bd = 1e9;
+  for (const p of S.players.values()) {
+    if (p.id === S.myId || !p.alive || !p.vis || p.squad === S.mySquad || !p.char) continue;
+    const q = p.char.root.position, tx = q.x, ty = q.y + (p.crouch ? .85 : 1.3), tz = q.z;
+    const dx = tx - ex, dz = tz - ez, dy = ty - ey, hd = Math.hypot(dx, dz), dist = Math.hypot(hd, dy); if (dist > range) continue;
+    let dyaw = Math.atan2(-dx, -dz) - view.yaw; dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+    const dpit = Math.atan2(dy, hd) - view.pitch, ang = Math.hypot(dyaw, dpit);
+    const size = cone * Math.min(2.2, 14 / Math.max(6, dist) + .5); // más tolerancia cuanto más cerca
+    if (ang > size || ang > bd) continue; if (!lineClear(ex, ey, ez, tx, ty, tz)) continue;
+    best = { dyaw, dpit, ang, size }; bd = ang;
+  }
+  if (!best) return;
+  lookScale = 1 - .45 * Math.min(1, st) * (1 - best.ang / best.size * .5); // fricción: la vista se frena sobre el enemigo
+  if (firing) { const k = Math.min(1, 5 * st * dt); view.yaw += best.dyaw * k; view.pitch = Math.max(-1.5, Math.min(1.5, view.pitch + best.dpit * k)); } // imán suave hacia el pecho
+}
 const scoped = () => !!WEAPONS[curKey()].scope;
 function readMove() {
   let f = 0, s = 0;
@@ -331,7 +359,7 @@ function stepInput() {
   const typing = false;
   const inp = {
     seq: ++S.seq, f, s, yaw: view.yaw, pitch: view.pitch, jump: !!(keys.Space || btn.jump), crouch: !!(keys.ControlLeft || keys.KeyC || btn.crouch), sprint: !!(keys.ShiftLeft || btn.sprint),
-    fire: btn.fire && !typing && $('buy').style.display !== 'flex', ads: btn.ads, use: !!(keys.KeyE || btn.use), reload: reloadFlag, sw: swFlag, vt: srvNow() - 0.1,
+    fire: btn.fire && !typing && $('buy').style.display !== 'flex', ads: adsOn(), use: !!(keys.KeyE || btn.use), reload: reloadFlag, sw: swFlag, vt: srvNow() - 0.1,
   };
   reloadFlag = false; swFlag = 0;
   S.link.send({ t: 'in', ...inp });
@@ -385,6 +413,7 @@ function update(dt, t) {
   }
   // cámara: jugador, o espectador si estoy muerto
   const alive = mine && mine.alive;
+  aimAssist(dt, alive);
   let eye;
   if (alive) {
     const m = S.me; S.eyeH = (S.eyeH || P.eyeStand) + ((m.crouch ? P.eyeCrouch : P.eyeStand) - (S.eyeH || P.eyeStand)) * Math.min(1, 14 * dt);
@@ -400,12 +429,12 @@ function update(dt, t) {
   view.recoil *= Math.pow(.0005, dt);
   if (shake > 0) { camera.position.x += (Math.random() - .5) * shake * .3; camera.position.y += (Math.random() - .5) * shake * .3; shake = Math.max(0, shake - dt * 1.2); }
   // zoom / ADS
-  const W = WEAPONS[curKey()], zoomT = alive && btn.ads ? 75 / W.zoom : 75;
+  const W = WEAPONS[curKey()], zoomT = alive && adsOn() ? 75 / W.zoom : 75;
   if (Math.abs(camera.fov - zoomT) > .1) { camera.fov += (zoomT - camera.fov) * Math.min(1, 14 * dt); camera.updateProjectionMatrix(); }
-  const isScoped = alive && btn.ads && W.scope && camera.fov < 35; $('scope').style.display = isScoped ? 'block' : 'none'; $('cross').style.display = isScoped ? 'none' : 'block';
+  const isScoped = alive && adsOn() && W.scope && camera.fov < 35; $('scope').style.display = isScoped ? 'block' : 'none'; $('cross').style.display = isScoped ? 'none' : 'block';
   // modelo en primera persona
   const y = S.you || {};
-  const meV = { vel: { x: S.me.vx, z: S.me.vz }, onGround: S.me.onGround, reloadT: y.reload || 0, w: WEAPONS[curKey()], wi: WEAPON_LIST.indexOf(curKey()), alive, ads: btn.ads, scoped: isScoped };
+  const meV = { vel: { x: S.me.vx, z: S.me.vz }, onGround: S.me.onGround, reloadT: y.reload || 0, w: WEAPONS[curKey()], wi: WEAPON_LIST.indexOf(curKey()), alive, ads: adsOn(), scoped: isScoped };
   updateViewmodel(vmRig, meV, t / 1000, dt, vmState);
   fx.update(dt); dome.position.copy(camera.position); setListener();
   for (let i = tracers.length - 1; i >= 0; i--) { const tr = tracers[i]; tr.t -= dt; tr.line.material.opacity = Math.max(0, tr.t / .07); if (tr.t <= 0) { scene.remove(tr.line); tr.line.geometry.dispose(); tracers.splice(i, 1); } }
@@ -431,4 +460,4 @@ function hud(mine, alive) {
   if ($('buy').style.display === 'flex' && S.lastBuyMoney !== y.money) renderBuy();
 }
 requestAnimationFrame(frame);
-window.__fps = { S, view, btn, keys };
+window.__fps = { S, view, btn, keys, camera };

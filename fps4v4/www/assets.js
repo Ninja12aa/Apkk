@@ -128,9 +128,14 @@ const flashTex = (() => mk(64, (x, s) => {
 
 // Devuelve un grupo con el arma apuntando a -Z; userData.muzzle = punta del cañón
 export function buildGun(idx) {
-  const i = [1, 0, 4, 2, 3][idx]; // pistola,rifle,subfusil,escopeta,francotirador -> modelo
+  const i = [1, 0, 4, 2, 3, 5, 6][idx]; // pistola,rifle,subfusil,escopeta,francotirador -> modelo
   const g = new THREE.Group(); let mz = -.5, lh = [-.04, -.07, -.3];
-  if (i === 4) { // Subfusil
+  if (i === 5) { // Vortex: compacto, cargador largo y empuñadura vertical
+    part(g, B(.055, .085, .3), gm, 0, 0, 0); part(g, B(.03, .03, .14), dm, 0, .01, -.21); part(g, B(.045, .2, .05), dm, 0, -.15, .03, .05);
+    part(g, B(.04, .1, .04), dm, 0, -.08, -.14); part(g, B(.045, .05, .16), dm, 0, .03, .22); part(g, B(.03, .03, .06), dm, 0, .07, -.08); mz = -.29; lh = [-.02, -.1, -.14];
+  } else if (i === 6) { // PDW-90: bullpup con cargador superior
+    part(g, B(.07, .1, .4), dm, 0, 0, .02); part(g, B(.03, .03, .12), gm, 0, .0, -.24); part(g, B(.05, .035, .24), gm, 0, .075, -.02); part(g, B(.06, .12, .05), dm, 0, -.1, -.05, .1); mz = -.31; lh = [-.02, -.08, -.14];
+  } else if (i === 4) { // Subfusil
     part(g, B(.06, .09, .34), gm, 0, 0, 0); part(g, B(.03, .03, .16), dm, 0, .01, -.25); part(g, B(.05, .16, .06), dm, 0, -.12, .04, .1); part(g, B(.05, .08, .14), dm, 0, -.01, .22); mz = -.34; lh = [-.02, -.07, -.18];
   } else if (i === 0) { // Rifle
     part(g, B(.07, .1, .5), gm, 0, 0, 0); part(g, B(.035, .035, .28), dm, 0, .01, -.38); part(g, B(.06, .11, .22), wm, 0, -.02, .34);
@@ -216,7 +221,7 @@ export function buildCharacter(team, owner) {
 
   // Arma (las 4, se muestra la activa)
   const guns = [], flashes = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 7; i++) {
     const g = buildGun(i); g.position.set(.17, .38, -.33); g.visible = false; upper.add(g); guns.push(g);
     const f = makeFlash(); f.position.copy(g.userData.muzzle); g.add(f); flashes.push(f);
   }
@@ -243,10 +248,10 @@ export function animateChar(c, p, dt) {
     // Brazos hacia delante (arma); la izquierda sostiene el guardamano
     c.armR.rotation.set(Math.PI / 2 + .05 + reload * .5, .2, 0);
     c.armL.rotation.set(Math.PI / 2 + .1 - reload * .9, -.55 + reload * .3, 0);
-    for (let i = 0; i < 5; i++) c.guns[i].visible = i === p.wi;
+    for (let i = 0; i < 7; i++) c.guns[i].visible = i === p.wi;
     const g = c.guns[p.wi];
     g.position.z = -.33 + p.kick * .1; g.rotation.x = reload * -.7 + p.kick * .08;
-    for (let i = 0; i < 5; i++) c.flashes[i].visible = i === p.wi && (p.flashT || 0) > 0;
+    for (let i = 0; i < 7; i++) c.flashes[i].visible = i === p.wi && (p.flashT || 0) > 0;
     p.flashT = Math.max(0, (p.flashT || 0) - dt);
     c.flashes[p.wi].material.rotation = Math.random() * 6; c.flashes[p.wi].scale.setScalar(R(.25, .5));
     p.deadT = 0;
@@ -305,7 +310,7 @@ export function buildViewmodel(camera) {
   const vm = new THREE.Group(); camera.add(vm);
   const sleeve = new THREE.MeshStandardMaterial({ color: 0x25446e, roughness: .9 });
   const guns = [], lhands = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 7; i++) {
     const g = buildGun(i); g.visible = false; vm.add(g); guns.push(g);
     const f = makeFlash(); f.position.copy(g.userData.muzzle); f.scale.setScalar(.35); g.add(f); g.userData.flash = f;
   }

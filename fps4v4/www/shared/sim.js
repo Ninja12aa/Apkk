@@ -4,12 +4,14 @@ export const P = { r: 0.4, hStand: 1.8, hCrouch: 1.2, eyeStand: 1.65, eyeCrouch:
 export const GRAV = 26, JUMP = 8.2;
 
 // ---------- Armas ----------
-export const WEAPON_LIST = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'];
+export const WEAPON_LIST = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper', 'vector', 'pdw'];
 export const WEAPONS = {
   pistol:  { name: 'Pistola P9',     slot: 2, cost: 0,    dmg: 28,  head: 2.6, rate: .17, mag: 15, reserve: 60, reload: 1.5, spread: .004, moveSpread: .012, recoil: .004, auto: false, pellets: 1, speed: 1.0,  range: 60,  pen: .55, reward: 300, zoom: 1.3 },
   rifle:   { name: 'Fusil AR-7',     slot: 1, cost: 2700, dmg: 29,  head: 3.6, rate: .1,  mag: 30, reserve: 90, reload: 2.3, spread: .003, moveSpread: .03,  recoil: .006, auto: true,  pellets: 1, speed: .92,  range: 120, pen: .75, reward: 300, zoom: 1.6 },
   smg:     { name: 'Subfusil K-9',   slot: 1, cost: 1500, dmg: 20,  head: 3.0, rate: .075,mag: 30, reserve: 120,reload: 1.9, spread: .006, moveSpread: .018, recoil: .005, auto: true,  pellets: 1, speed: 1.0,  range: 60,  pen: .5,  reward: 600, zoom: 1.4 },
   shotgun: { name: 'Escopeta M-12',  slot: 1, cost: 1800, dmg: 11,  head: 1.6, rate: .9,  mag: 6,  reserve: 30, reload: 2.8, spread: .045, moveSpread: .02,  recoil: .03,  auto: false, pellets: 9, speed: .95,  range: 25,  pen: .45, reward: 900, zoom: 1.2 },
+  vector:  { name: 'Subfusil Vortex V-9', slot: 1, cost: 1700, dmg: 17, head: 2.8, rate: .055, mag: 33, reserve: 99, reload: 1.8, spread: .007, moveSpread: .015, recoil: .004, auto: true, pellets: 1, speed: 1.0, range: 55, pen: .45, reward: 600, zoom: 1.4 },
+  pdw:     { name: 'Subfusil PDW-90',   slot: 1, cost: 2350, dmg: 23, head: 3.2, rate: .07,  mag: 50, reserve: 100, reload: 2.6, spread: .005, moveSpread: .02,  recoil: .005, auto: true, pellets: 1, speed: .97, range: 80, pen: .7,  reward: 600, zoom: 1.5 },
   sniper:  { name: 'Francotirador V-50', slot: 1, cost: 4700, dmg: 105, head: 2, rate: 1.5, mag: 5, reserve: 20, reload: 3.2, spread: .001, moveSpread: .12,  recoil: .02,  auto: false, pellets: 1, speed: .85,  range: 300, pen: .85, reward: 100, zoom: 3.5, scope: true },
 };
 export const ARMOR_COST = 650;
