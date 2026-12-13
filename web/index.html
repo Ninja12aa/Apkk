@@ -21,7 +21,7 @@
   #photo .fg{position:absolute;top:0;bottom:0;left:50%;width:min(100vw,calc(100vh*.535));margin-left:calc(min(100vw,100vh*.535)/-2 + 12vw);
     background:url(img/bg-kenshin.jpg) center/cover;will-change:transform;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
-  #world{z-index:0;display:none}#bg{z-index:1;pointer-events:none}
+  #world{z-index:0;display:none}#bg{z-index:2;pointer-events:none}
   .veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,6,10,.82) 0,rgba(5,6,10,.45) 45%,rgba(5,6,10,.12) 100%),radial-gradient(ellipse at 70% 40%,transparent 0,rgba(5,6,10,.45) 100%)}
   .veil2{position:fixed;inset:0;z-index:1;pointer-events:none;background:#05060a;opacity:0}
   main,header,footer{position:relative;z-index:2}
@@ -246,6 +246,8 @@ scene.add(new THREE.AmbientLight(0x404868, 1.2));
 const l1 = new THREE.PointLight(0x6c8cff, 90, 30); l1.position.set(5, 4, 6); scene.add(l1);
 const l2 = new THREE.PointLight(0x9d6cff, 70, 30); l2.position.set(-6, -3, 4); scene.add(l2);
 const l3 = new THREE.PointLight(0x38e1c6, 50, 30); l3.position.set(0, 6, -4); scene.add(l3);
+const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(4, 6, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0x4cff9a, 1.6); rim.position.set(-6, 2, -5); scene.add(rim);
 
 // Hero object group
 const hero = new THREE.Group(); scene.add(hero);
@@ -276,7 +278,8 @@ const rings = [];
 // 3D model (Kawasaki Ninja H2R) replaces the placeholder core
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = .9;
+scene.environmentIntensity = .45;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 const bikeHolder = new THREE.Group(); hero.add(bikeHolder);
 const loader = new GLTFLoader();
 const MODEL_URLS = ['/_blob/e2c19c497bd0e0e3b0070ac36f36ac23', 'models/moto.glb'];
@@ -285,7 +288,13 @@ loader.load(MODEL_URLS[i], gltf=>{
   const m = gltf.scene, box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
   const k = 5.6/Math.max(size.x,size.y,size.z);
   m.scale.setScalar(k); m.position.sub(c.multiplyScalar(k));
-  m.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; } });
+  m.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false;
+    [].concat(o.material).forEach(mt=>{ if(!mt) return;
+      mt.envMapIntensity = .55;                       // menos reflejo/brillo lavado
+      if(mt.roughness!==undefined) mt.roughness = Math.min(1, mt.roughness*1.15 + .05);
+      if('clearcoat' in mt) mt.clearcoat = Math.min(mt.clearcoat, .35);
+      if(mt.color){ const hsl={}; mt.color.getHSL(hsl); mt.color.setHSL(hsl.h, Math.min(1, hsl.s*1.5), Math.min(.9, hsl.l*1.1)); } // colores más vivos
+      mt.needsUpdate = true; }); } });
   bikeHolder.add(m); bikeHolder.rotation.y = -0.6;
   core.visible = false; wire.visible = false; bikeHolder.userData.ready = true;
 }, undefined, err=>{ if(i+1<MODEL_URLS.length) loadBike(i+1); else console.warn('No se pudo cargar la moto', err); });
