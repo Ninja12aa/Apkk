@@ -62,8 +62,10 @@
   a.channel{display:block;text-decoration:none;color:inherit;padding:34px;border-radius:22px;background:var(--panel);border:1px solid var(--line);
     backdrop-filter:blur(16px);transition:border-color .3s,background .3s,transform .2s;will-change:transform}
   a.channel .ico{width:56px;height:56px;border-radius:16px;font-size:28px;margin-bottom:24px}
-  a.channel.wa .ico{background:rgba(37,211,102,.15);border-color:rgba(37,211,102,.4)}
-  a.channel.tg .ico{background:rgba(42,171,238,.15);border-color:rgba(42,171,238,.4)}
+  a.channel .ico{background:none;border:0;width:64px;height:64px;border-radius:50%}
+  a.channel .ico img{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 20px rgba(0,0,0,.45))}
+  a.channel.wa .ico img{filter:drop-shadow(0 6px 22px rgba(37,211,102,.45))}
+  a.channel.tg .ico img{filter:drop-shadow(0 6px 22px rgba(42,171,238,.45))}
   a.channel.wa:hover{border-color:rgba(37,211,102,.7)}
   a.channel.tg:hover{border-color:rgba(42,171,238,.7)}
   a.channel h3{font-size:22px;letter-spacing:-.01em;margin-bottom:8px}
@@ -133,9 +135,9 @@
   <p class="sub reveal">Únete a la comunidad y mantente al día.</p>
   <div class="chan">
     <a class="channel wa reveal" href="https://chat.whatsapp.com/DEfCPFRHj3f2zKL86t0wFG?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">
-      <div class="ico">💬</div><h3>Grupo de WhatsApp</h3><p>Conversa con la comunidad en tiempo real.</p><span>Unirme al grupo →</span></a>
+      <div class="ico"><img src="img/whatsapp.png" alt="WhatsApp"></div><h3>Grupo de WhatsApp</h3><p>Conversa con la comunidad en tiempo real.</p><span>Unirme al grupo →</span></a>
     <a class="channel tg reveal" href="https://t.me/BinsPublicosGratis" target="_blank" rel="noopener">
-      <div class="ico">✈️</div><h3>Grupo de Telegram</h3><p>Novedades y contenido público en Telegram.</p><span>Abrir en Telegram →</span></a>
+      <div class="ico"><img src="img/telegram.png" alt="Telegram"></div><h3>Grupo de Telegram</h3><p>Novedades y contenido público en Telegram.</p><span>Abrir en Telegram →</span></a>
   </div>
 </div></section>
 
