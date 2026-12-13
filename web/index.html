@@ -68,6 +68,14 @@
   a.channel.tg .ico img{filter:drop-shadow(0 6px 22px rgba(42,171,238,.45))}
   a.channel.wa:hover{border-color:rgba(37,211,102,.7)}
   a.channel.tg:hover{border-color:rgba(42,171,238,.7)}
+  a.channel{position:relative;overflow:hidden;isolation:isolate}
+  a.channel::before{content:"";position:absolute;inset:-24px;z-index:-2;background:url(img/kioto-bg.jpg) center/cover;
+    filter:blur(6px) brightness(1);transform:scale(1.08);animation:bgblur 7s ease-in-out infinite alternate}
+  a.channel::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,6,10,.1),rgba(5,6,10,.62))}
+  a.channel:hover::before{animation-duration:3.5s}
+  a.channel p{color:#c9cee0}
+  @keyframes bgblur{0%{filter:blur(2px) brightness(1.05);transform:scale(1.05) translate(-6px,-4px)}
+    100%{filter:blur(9px) brightness(.9);transform:scale(1.16) translate(6px,4px)}}
   a.channel h3{font-size:22px;letter-spacing:-.01em;margin-bottom:8px}
   a.channel p{color:var(--muted);font-size:15px;margin-bottom:26px}
   a.channel span{font-weight:600;font-size:15px;color:var(--text)}
