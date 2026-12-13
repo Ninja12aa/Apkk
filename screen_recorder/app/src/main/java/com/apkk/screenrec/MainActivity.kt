@@ -37,9 +37,10 @@ class MainActivity : Activity() {
         override fun onReceive(c: Context, i: Intent) {
             val state = i.getStringExtra("state")
             val msg = i.getStringExtra("msg") ?: ""
-            recording = state == RecorderService.STATE_RECORDING
+            recording = state == RecorderService.STATE_RECORDING || state == RecorderService.STATE_PAUSED
             status.text = when (state) {
                 RecorderService.STATE_RECORDING -> "● Recording\n$msg"
+                RecorderService.STATE_PAUSED -> "⏸ Paused"
                 RecorderService.STATE_SAVED -> "✔ $msg"
                 else -> "✖ $msg"
             }
@@ -100,7 +101,7 @@ class MainActivity : Activity() {
         status = TextView(this).apply {
             setTextColor(Color.WHITE); textSize = 14f; gravity = Gravity.START
             setPadding(0, px(16), 0, 0)
-            text = "Ready. Files are saved to Movies/ScreenRecorder."
+            text = "Ready. Files are saved to Movies/ScreenRecorder.\nOn Android 14+ choose \"Entire screen\" in the system prompt so any app can be recorded."
         }
         root.addView(status)
         root.addView(TextView(this).apply {
@@ -141,6 +142,12 @@ class MainActivity : Activity() {
         )
         RecConfig.save(this, c)
 
+        if (!android.provider.Settings.canDrawOverlays(this)) {
+            status.text = "Allow 'Display over other apps' so the floating controls can appear, then press Start again."
+            startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:$packageName")))
+            return
+        }
+
         val need = ArrayList<String>()
         if (c.audio != 0 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
             need += Manifest.permission.RECORD_AUDIO
@@ -176,6 +183,7 @@ class MainActivity : Activity() {
                 .putExtra(RecorderService.EXTRA_CODE, res).putExtra(RecorderService.EXTRA_DATA, data)
         )
         status.text = "Starting…"
+        moveTaskToBack(true) // go to the app you want to record; use the floating bubble to control
     }
 
     override fun onStart() {

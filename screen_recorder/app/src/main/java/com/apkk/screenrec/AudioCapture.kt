@@ -17,6 +17,7 @@ class AudioCapture private constructor(
     private val codec: MediaCodec,
 ) {
     @Volatile private var running = false
+    @Volatile var paused = false
     private var thread: Thread? = null
 
     fun start(mux: Mux, startUs: Long) {
@@ -55,7 +56,7 @@ class AudioCapture private constructor(
             while (true) {
                 if (running) {
                     val n = record.read(chunk, 0, chunk.size)
-                    if (n > 0) {
+                    if (n > 0 && !paused) {
                         if (baseUs < 0) baseUs = System.nanoTime() / 1000 - startUs - n / 4 * 1_000_000L / RATE
                         val idx = codec.dequeueInputBuffer(20_000)
                         if (idx >= 0) {

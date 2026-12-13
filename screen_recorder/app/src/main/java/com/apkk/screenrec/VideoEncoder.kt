@@ -23,6 +23,29 @@ class VideoEncoder private constructor(
     @Volatile var lastPtsUs = 0L; private set
     @Volatile private var firstPtsUs = -1L
     private var thread: Thread? = null
+    @Volatile private var paused = false
+    @Volatile private var pauseStartUs = Long.MAX_VALUE
+    @Volatile private var resumeUs = 0L
+    @Volatile private var pausedTotalUs = 0L
+
+    private fun nowUs() = System.nanoTime() / 1000
+
+    fun pause() {
+        pauseStartUs = nowUs(); paused = true
+        setSuspend(true)
+    }
+
+    fun resume() {
+        resumeUs = nowUs()
+        pausedTotalUs += resumeUs - pauseStartUs
+        paused = false
+        setSuspend(false)
+        try { codec.setParameters(android.os.Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) }) } catch (_: Exception) {}
+    }
+
+    private fun setSuspend(on: Boolean) {
+        try { codec.setParameters(android.os.Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_SUSPEND, if (on) 1 else 0) }) } catch (_: Exception) {}
+    }
 
     val label: String
         get() = "${width}x$height @${fps}fps ${if (mime == MediaFormat.MIMETYPE_VIDEO_HEVC) "HEVC" else "H.264"} ${bitrate / 1_000_000} Mbps"
@@ -43,10 +66,13 @@ class VideoEncoder private constructor(
                     i >= 0 -> {
                         val buf = codec.getOutputBuffer(i)
                         val isConfig = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
-                        if (buf != null && info.size > 0 && !isConfig && track >= 0) {
-                            if (firstPtsUs < 0) firstPtsUs = info.presentationTimeUs
-                            // Zero-based, strictly non-decreasing timestamps.
-                            val pts = max(info.presentationTimeUs - firstPtsUs, lastPtsUs)
+                        val raw = info.presentationTimeUs
+                        // Frames captured while paused are dropped (encoder suspend is only a hint on some devices).
+                        val inPause = raw >= pauseStartUs && (paused || raw < resumeUs)
+                        if (buf != null && info.size > 0 && !isConfig && track >= 0 && !inPause) {
+                            if (firstPtsUs < 0) firstPtsUs = raw
+                            // Zero-based, strictly non-decreasing timestamps, with paused time removed.
+                            val pts = max(raw - firstPtsUs - pausedTotalUs, lastPtsUs)
                             info.presentationTimeUs = pts
                             lastPtsUs = pts
                             mux.write(track, buf, info)

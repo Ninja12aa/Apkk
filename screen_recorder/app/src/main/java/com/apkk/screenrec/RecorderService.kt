@@ -37,6 +37,34 @@ class RecorderService : Service() {
     private var uri: Uri? = null
     private var recording = false
     private var stopping = false
+    private var paused = false
+    private var controls: FloatingControls? = null
+    private var startMs = 0L
+    private var pausedMs = 0L
+    private var pauseStartMs = 0L
+    private val ticker = object : Runnable {
+        override fun run() {
+            if (!recording) return
+            controls?.update(elapsedMs() / 1000, paused)
+            main.postDelayed(this, 250)
+        }
+    }
+
+    private fun elapsedMs(): Long {
+        val now = android.os.SystemClock.elapsedRealtime()
+        return now - startMs - pausedMs - (if (paused) now - pauseStartMs else 0)
+    }
+
+    private fun togglePause() {
+        if (!recording || stopping) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        paused = !paused
+        if (paused) { pauseStartMs = now; video?.pause(); audio?.paused = true }
+        else { pausedMs += now - pauseStartMs; video?.resume(); audio?.paused = false }
+        controls?.update(elapsedMs() / 1000, paused)
+        notify(notification(if (paused) "Paused" else "Recording ${video?.label}"))
+        broadcast(if (paused) STATE_PAUSED else STATE_RECORDING, video?.label ?: "")
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -44,6 +72,7 @@ class RecorderService : Service() {
         when (intent?.action) {
             ACTION_START -> if (!recording) startRecording(intent) else Unit
             ACTION_STOP -> stopRecording()
+            ACTION_PAUSE -> togglePause()
         }
         return START_NOT_STICKY
     }
@@ -100,6 +129,11 @@ class RecorderService : Service() {
             audio?.start(m, startUs)
 
             recording = true
+            startMs = android.os.SystemClock.elapsedRealtime(); pausedMs = 0; paused = false
+            if (android.provider.Settings.canDrawOverlays(this)) {
+                controls = FloatingControls(this, { togglePause() }, { stopRecording() }).also { it.show() }
+            }
+            main.post(ticker)
             notify(notification("Recording ${enc.label}"))
             broadcast(STATE_RECORDING, enc.label)
         } catch (e: Exception) {
@@ -112,6 +146,7 @@ class RecorderService : Service() {
         if (!recording || stopping) return
         stopping = true
         recording = false
+        controls?.hide(); controls = null
         notify(notification("Saving…"))
         thread(name = "finalize") {
             val enc = video
@@ -158,6 +193,7 @@ class RecorderService : Service() {
     }
 
     override fun onDestroy() {
+        controls?.hide(); controls = null
         if (recording) { recording = false; cleanup(deleteFile = false) }
         super.onDestroy()
     }
@@ -175,6 +211,10 @@ class RecorderService : Service() {
             this, 0, Intent(this, RecorderService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        val pause = PendingIntent.getService(
+            this, 2, Intent(this, RecorderService::class.java).setAction(ACTION_PAUSE),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
         val open = PendingIntent.getActivity(
             this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
@@ -184,7 +224,8 @@ class RecorderService : Service() {
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)
-            .setUsesChronometer(true)
+            .setUsesChronometer(!paused)
+            .addAction(Notification.Action.Builder(null, if (paused) "Resume" else "Pause", pause).build())
             .addAction(Notification.Action.Builder(null, "Stop", stop).build())
             .build()
     }
@@ -192,6 +233,8 @@ class RecorderService : Service() {
     companion object {
         const val ACTION_START = "com.apkk.screenrec.START"
         const val ACTION_STOP = "com.apkk.screenrec.STOP"
+        const val ACTION_PAUSE = "com.apkk.screenrec.PAUSE"
+        const val STATE_PAUSED = "paused"
         const val ACTION_STATE = "com.apkk.screenrec.STATE"
         const val EXTRA_CODE = "code"
         const val EXTRA_DATA = "data"
