@@ -1,0 +1,3949 @@
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[6].rules[1].use[0]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[6].rules[1].use[1]!./src/theme/variables.scss?ngGlobalStyle ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+:root {
+  --ion-background-color: #fff0f0;
+  --ion-background-color-rgb: 255,255,255;
+  --ion-text-color: #212529;
+  --ion-text-color-rgb: 33,37,41;
+  --ion-color-step-50: #dbe2f3;
+  --ion-color-step-100: #d1d8e9;
+  --ion-color-step-150: #c8cede;
+  --ion-color-step-200: #bec4d3;
+  --ion-color-step-250: #b4bac9;
+  --ion-color-step-300: #aab0be;
+  --ion-color-step-350: #a0a6b3;
+  --ion-color-step-400: #979ca9;
+  --ion-color-step-450: #8d929e;
+  --ion-color-step-500: #838994;
+  --ion-color-step-550: #797f89;
+  --ion-color-step-600: #6f757e;
+  --ion-color-step-650: #666b74;
+  --ion-color-step-700: #5c6169;
+  --ion-color-step-750: #52575e;
+  --ion-color-step-800: #484d54;
+  --ion-color-step-850: #3e4349;
+  --ion-color-step-900: #35393e;
+  --ion-color-step-950: #2b2f34;
+  --main-bg-color: #fff0f0;
+  --ion-card-background: #ffffff;
+  --ion-tab-bar-background: #fff;
+  --border-rounded: 15px;
+  --theme-padding: 15px;
+  --card-color: rgba(255, 255, 255, 0.85);
+  --card-text: #000000;
+  --theme-bordercolor: #fff0f0;
+  --ion-toolbar-background: #fff0f0;
+  --theme-color: #282828;
+  --theme-text: #ffffff;
+  --ion-color-contrast: #f50e2d;
+  --ion-color-primary: #282828;
+  --ion-color-primary-rgb: 40, 40, 40;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #979797;
+  --ion-color-primary-tint: #979797;
+  --ion-color-secondary: #f50e2d;
+  --ion-color-secondary-rgb: 245, 14, 45;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #1f1f1f;
+  --ion-color-secondary-tint: #292929;
+  --ion-color-tertiary: #000;
+  --ion-color-tertiary-rgb: 0,0,0;
+  --ion-color-tertiary-contrast: #000000;
+  --ion-color-tertiary-contrast-rgb: 0,0,0;
+  --ion-color-tertiary-shade: #303030;
+  --ion-color-tertiary-tint: #3b3b3b;
+  --ion-color-success: #15803d;
+  --ion-color-success-rgb: 21, 128, 61;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #13713a;
+  --ion-color-success-tint: #2c8d50;
+  --ion-color-warning: #ffc409;
+  --ion-color-warning-rgb: 255, 196, 9;
+  --ion-color-warning-contrast: #000000;
+  --ion-color-warning-contrast-rgb: 0, 0, 0;
+  --ion-color-warning-shade: #e0ac08;
+  --ion-color-warning-tint: #ffca22;
+  --ion-color-danger: #c62828;
+  --ion-color-danger-rgb: 198, 40, 40;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #ae2323;
+  --ion-color-danger-tint: #cc3e3e;
+  --ion-color-dark: #222428;
+  --ion-color-dark-rgb: 34, 36, 40;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #1e2023;
+  --ion-color-dark-tint: #383a3e;
+  --ion-color-medium: #92949c;
+  --ion-color-medium-rgb: 146, 148, 156;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #808289;
+  --ion-color-medium-tint: #9d9fa6;
+  --ion-color-light: #f4f5f8;
+  --ion-color-light-rgb: 244, 245, 248;
+  --ion-color-light-contrast: #181818;
+  --ion-color-light-contrast-rgb: 0, 0, 0;
+  --ion-color-light-shade: #d7d8da;
+  --ion-color-light-tint: #f5f6f9;
+}
+
+body {
+  --ion-color-primary: #282828;
+  --ion-color-primary-rgb: 40, 40, 40;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #8f0000;
+  --ion-color-primary-tint: #770000;
+  --ion-item-background: transparent;
+  --footer-text-active: #9f0909;
+  --ion-color-secondary: #000;
+  --ion-color-secondary-rgb: 0,0,0;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #000000;
+  --ion-color-secondary-tint: #1a1a1a;
+  --ion-color-success: #15803d;
+  --ion-color-success-rgb: 21, 128, 61;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #13713a;
+  --ion-color-success-tint: #2c8d50;
+  --ion-color-warning: #ffd534;
+  --ion-color-warning-rgb: 255,213,52;
+  --ion-color-warning-contrast: #000000;
+  --ion-color-warning-contrast-rgb: 0,0,0;
+  --ion-color-warning-shade: #e0bb2e;
+  --ion-color-warning-tint: #ffd948;
+  --ion-color-danger: #c62828;
+  --ion-color-danger-rgb: 198, 40, 40;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #ae2323;
+  --ion-color-danger-tint: #cc3e3e;
+  --ion-color-dark: #f4f5f8;
+  --ion-color-dark-rgb: 244,245,248;
+  --ion-color-dark-contrast: #000000;
+  --ion-color-dark-contrast-rgb: 0,0,0;
+  --ion-color-dark-shade: #d7d8da;
+  --ion-color-dark-tint: #f5f6f9;
+  --ion-color-medium: #989aa2;
+  --ion-color-medium-rgb: 152,154,162;
+  --ion-color-medium-contrast: #000000;
+  --ion-color-medium-contrast-rgb: 0,0,0;
+  --ion-color-medium-shade: #86888f;
+  --ion-color-medium-tint: #a2a4ab;
+  --ion-color-light: #ffffff;
+  --ion-color-light-rgb: 255,255,255;
+  --ion-color-light-contrast: #1e2023;
+  --ion-color-light-contrast-rgb: 255,255,255;
+  --ion-color-light-shade: #1e2023;
+  --ion-color-light-tint: #383a3e;
+}
+
+.ios body {
+  --ion-background-color: #fff0f0;
+  --ion-background-color-rgb: 229,236,254;
+  --ion-toolbar-background: #fff0f0;
+  --ion-toolbar-border-color:#fff0f0;
+  --ion-text-color: #121212;
+  --ion-text-color-rgb: 18,18,18;
+  --ion-item-background: transparent;
+}
+
+.ios ion-modal {
+  --ion-background-color: #ffeded;
+  --border-radius: 12px;
+}
+
+.ios .pd6 {
+  padding: 6px !important;
+}
+
+.ios .badge {
+  top: 0px;
+  right: 1px;
+  position: fixed;
+  border-radius: 33%;
+  font-size: 0.6rem;
+  padding: 3px;
+  margin: 0px;
+}
+
+.md body {
+  --ion-background-color: #fff0f0;
+  --ion-background-color-rgb: 248,233,233;
+  --background: #fff0f0;
+  --color: #212529;
+  background: #fff0f0;
+  --ion-text-color: #121212;
+  --ion-text-color-rgb: 18,18,18;
+  --ion-item-background: transparent;
+}
+.md body .md .cardbordersiprel {
+  margin-bottom: 20px !important;
+}
+.md body .md ion-alert {
+  --background: #ffffff;
+}
+/*!**********************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[2]!./node_modules/@ionic/angular/css/core.css ***!
+  \**********************************************************************************************************************************************************************************************************************************/
+html.ios{--ion-default-font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Roboto", sans-serif}html.md{--ion-default-font: "Roboto", "Helvetica Neue", sans-serif}html{--ion-default-dynamic-font: -apple-system-body;--ion-font-family: var(--ion-default-font)}body{background:var(--ion-background-color)}body.backdrop-no-scroll{overflow:hidden}html.ios ion-modal.modal-card ion-header ion-toolbar:first-of-type,html.ios ion-modal.modal-sheet ion-header ion-toolbar:first-of-type,html.ios ion-modal ion-footer ion-toolbar:first-of-type{padding-top:6px}html.ios ion-modal.modal-card ion-header ion-toolbar:last-of-type,html.ios ion-modal.modal-sheet ion-header ion-toolbar:last-of-type{padding-bottom:6px}html.ios ion-modal ion-toolbar{padding-right:calc(var(--ion-safe-area-right) + 8px);padding-left:calc(var(--ion-safe-area-left) + 8px)}@media screen and (min-width: 768px){html.ios ion-modal.modal-card:first-of-type{--backdrop-opacity: 0.18}}ion-modal.modal-default.show-modal~ion-modal.modal-default{--backdrop-opacity: 0;--box-shadow: none}html.ios ion-modal.modal-card .ion-page{border-top-left-radius:var(--border-radius)}.ion-color-primary{--ion-color-base: var(--ion-color-primary, #3880ff) !important;--ion-color-base-rgb: var(--ion-color-primary-rgb, 56, 128, 255) !important;--ion-color-contrast: var(--ion-color-primary-contrast, #fff) !important;--ion-color-contrast-rgb: var(--ion-color-primary-contrast-rgb, 255, 255, 255) !important;--ion-color-shade: var(--ion-color-primary-shade, #3171e0) !important;--ion-color-tint: var(--ion-color-primary-tint, #4c8dff) !important}.ion-color-secondary{--ion-color-base: var(--ion-color-secondary, #3dc2ff) !important;--ion-color-base-rgb: var(--ion-color-secondary-rgb, 61, 194, 255) !important;--ion-color-contrast: var(--ion-color-secondary-contrast, #fff) !important;--ion-color-contrast-rgb: var(--ion-color-secondary-contrast-rgb, 255, 255, 255) !important;--ion-color-shade: var(--ion-color-secondary-shade, #36abe0) !important;--ion-color-tint: var(--ion-color-secondary-tint, #50c8ff) !important}.ion-color-tertiary{--ion-color-base: var(--ion-color-tertiary, #5260ff) !important;--ion-color-base-rgb: var(--ion-color-tertiary-rgb, 82, 96, 255) !important;--ion-color-contrast: var(--ion-color-tertiary-contrast, #fff) !important;--ion-color-contrast-rgb: var(--ion-color-tertiary-contrast-rgb, 255, 255, 255) !important;--ion-color-shade: var(--ion-color-tertiary-shade, #4854e0) !important;--ion-color-tint: var(--ion-color-tertiary-tint, #6370ff) !important}.ion-color-success{--ion-color-base: var(--ion-color-success, #2dd36f) !important;--ion-color-base-rgb: var(--ion-color-success-rgb, 45, 211, 111) !important;--ion-color-contrast: var(--ion-color-success-contrast, #fff) !important;--ion-color-contrast-rgb: var(--ion-color-success-contrast-rgb, 255, 255, 255) !important;--ion-color-shade: var(--ion-color-success-shade, #28ba62) !important;--ion-color-tint: var(--ion-color-success-tint, #42d77d) !important}.ion-color-warning{--ion-color-base: var(--ion-color-warning, #ffc409) !important;--ion-color-base-rgb: var(--ion-color-warning-rgb, 255, 196, 9) !important;--ion-color-contrast: var(--ion-color-warning-contrast, #000) !important;--ion-color-contrast-rgb: var(--ion-color-warning-contrast-rgb, 0, 0, 0) !important;--ion-color-shade: var(--ion-color-warning-shade, #e0ac08) !important;--ion-color-tint: var(--ion-color-warning-tint, #ffca22) !important}.ion-color-danger{--ion-color-base: var(--ion-color-danger, #eb445a) !important;--ion-color-base-rgb: var(--ion-color-danger-rgb, 235, 68, 90) !important;--ion-color-contrast: var(--ion-color-danger-contrast, #fff) !important;--ion-color-contrast-rgb: var(--ion-color-danger-contrast-rgb, 255, 255, 255) !important;--ion-color-shade: var(--ion-color-danger-shade, #cf3c4f) !important;--ion-color-tint: var(--ion-color-danger-tint, #ed576b) !important}.ion-color-light{--ion-color-base: var(--ion-color-light, #f4f5f8) !important;--ion-color-base-rgb: var(--ion-color-light-rgb, 244, 245, 248) !important;--ion-color-contrast: var(--ion-color-light-contrast, #000) !important;--ion-color-contrast-rgb: var(--ion-color-light-contrast-rgb, 0, 0, 0) !important;--ion-color-shade: var(--ion-color-light-shade, #d7d8da) !important;--ion-color-tint: var(--ion-color-light-tint, #f5f6f9) !important}.ion-color-medium{--ion-color-base: var(--ion-color-medium, #92949c) !important;--ion-color-base-rgb: var(--ion-color-medium-rgb, 146, 148, 156) !important;--ion-color-contrast: var(--ion-color-medium-contrast, #fff) !important;--ion-color-contrast-rgb: var(--ion-color-medium-contrast-rgb, 255, 255, 255) !important;--ion-color-shade: var(--ion-color-medium-shade, #808289) !important;--ion-color-tint: var(--ion-color-medium-tint, #9d9fa6) !important}.ion-color-dark{--ion-color-base: var(--ion-color-dark, #222428) !important;--ion-color-base-rgb: var(--ion-color-dark-rgb, 34, 36, 40) !important;--ion-color-contrast: var(--ion-color-dark-contrast, #fff) !important;--ion-color-contrast-rgb: var(--ion-color-dark-contrast-rgb, 255, 255, 255) !important;--ion-color-shade: var(--ion-color-dark-shade, #1e2023) !important;--ion-color-tint: var(--ion-color-dark-tint, #383a3e) !important}.ion-page{left:0;right:0;top:0;bottom:0;display:flex;position:absolute;flex-direction:column;justify-content:space-between;contain:layout size style;z-index:0}ion-modal>.ion-page{position:relative;contain:layout style;height:100%}.split-pane-visible>.ion-page.split-pane-main{position:relative}ion-route,ion-route-redirect,ion-router,ion-select-option,ion-nav-controller,ion-menu-controller,ion-action-sheet-controller,ion-alert-controller,ion-loading-controller,ion-modal-controller,ion-picker-controller,ion-popover-controller,ion-toast-controller,.ion-page-hidden{display:none !important}.ion-page-invisible{opacity:0}.can-go-back>ion-header ion-back-button{display:block}html.plt-ios.plt-hybrid,html.plt-ios.plt-pwa{--ion-statusbar-padding: 20px}@supports(padding-top: 20px){html{--ion-safe-area-top: var(--ion-statusbar-padding)}}@supports(padding-top: env(safe-area-inset-top)){html{--ion-safe-area-top: env(safe-area-inset-top);--ion-safe-area-bottom: env(safe-area-inset-bottom);--ion-safe-area-left: env(safe-area-inset-left);--ion-safe-area-right: env(safe-area-inset-right)}}ion-card.ion-color .ion-inherit-color,ion-card-header.ion-color .ion-inherit-color{color:inherit}.menu-content{transform:translate3d(0,  0,  0)}.menu-content-open{cursor:pointer;touch-action:manipulation;pointer-events:none;overflow-y:hidden}.menu-content-open ion-content{--overflow: hidden}.menu-content-open .ion-content-scroll-host{overflow:hidden}.ios .menu-content-reveal{box-shadow:-8px 0 42px rgba(0,0,0,.08)}[dir=rtl].ios .menu-content-reveal{box-shadow:8px 0 42px rgba(0,0,0,.08)}.md .menu-content-reveal{box-shadow:4px 0px 16px rgba(0,0,0,.18)}.md .menu-content-push{box-shadow:4px 0px 16px rgba(0,0,0,.18)}ion-accordion-group.accordion-group-expand-inset>ion-accordion:first-of-type{border-top-left-radius:8px;border-top-right-radius:8px}ion-accordion-group.accordion-group-expand-inset>ion-accordion:last-of-type{border-bottom-left-radius:8px;border-bottom-right-radius:8px}ion-accordion-group>ion-accordion:last-of-type ion-item[slot=header]{--border-width: 0px}ion-accordion.accordion-animated>[slot=header] .ion-accordion-toggle-icon{transition:300ms transform cubic-bezier(0.25, 0.8, 0.5, 1)}@media(prefers-reduced-motion: reduce){ion-accordion .ion-accordion-toggle-icon{transition:none !important}}ion-accordion.accordion-expanding>[slot=header] .ion-accordion-toggle-icon,ion-accordion.accordion-expanded>[slot=header] .ion-accordion-toggle-icon{transform:rotate(180deg)}ion-accordion-group.accordion-group-expand-inset.md>ion-accordion.accordion-previous ion-item[slot=header]{--border-width: 0px;--inner-border-width: 0px}ion-accordion-group.accordion-group-expand-inset.md>ion-accordion.accordion-expanding:first-of-type,ion-accordion-group.accordion-group-expand-inset.md>ion-accordion.accordion-expanded:first-of-type{margin-top:0}ion-input input::-webkit-date-and-time-value{text-align:start}.ion-datetime-button-overlay{--width: fit-content;--height: fit-content}.ion-datetime-button-overlay ion-datetime.datetime-grid{width:320px;min-height:320px}.popover-viewport:has(>ion-content){overflow:hidden}@supports not selector(:has(> ion-content)){.popover-viewport{overflow:hidden}}/*# sourceMappingURL=core.css.map */
+
+/*!***************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[2]!./node_modules/@ionic/angular/css/normalize.css ***!
+  \***************************************************************************************************************************************************************************************************************************************/
+audio,canvas,progress,video{vertical-align:baseline}audio:not([controls]){display:none;height:0}b,strong{font-weight:bold}img{max-width:100%}hr{height:1px;border-width:0;box-sizing:content-box}pre{overflow:auto}code,kbd,pre,samp{font-family:monospace,monospace;font-size:1em}label,input,select,textarea{font-family:inherit;line-height:normal}textarea{overflow:auto;height:auto;font:inherit;color:inherit}textarea::placeholder{padding-left:2px}form,input,optgroup,select{margin:0;font:inherit;color:inherit}html input[type=button],input[type=reset],input[type=submit]{cursor:pointer;-webkit-appearance:button}a,a div,a span,a ion-icon,a ion-label,button,button div,button span,button ion-icon,button ion-label,.ion-tappable,[tappable],[tappable] div,[tappable] span,[tappable] ion-icon,[tappable] ion-label,input,textarea{touch-action:manipulation}a ion-label,button ion-label{pointer-events:none}button{padding:0;border:0;border-radius:0;font-family:inherit;font-style:inherit;font-variant:inherit;line-height:1;text-transform:none;cursor:pointer;-webkit-appearance:button}[tappable]{cursor:pointer}a[disabled],button[disabled],html input[disabled]{cursor:default}button::-moz-focus-inner,input::-moz-focus-inner{padding:0;border:0}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{height:auto}input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none}table{border-collapse:collapse;border-spacing:0}td,th{padding:0}/*# sourceMappingURL=normalize.css.map */
+
+/*!***************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[2]!./node_modules/@ionic/angular/css/structure.css ***!
+  \***************************************************************************************************************************************************************************************************************************************/
+*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}html{width:100%;height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}html:not(.hydrated) body{display:none}html.ion-ce body{display:block}html.plt-pwa{height:100vh}body{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;margin-left:0;margin-right:0;margin-top:0;margin-bottom:0;padding-left:0;padding-right:0;padding-top:0;padding-bottom:0;position:fixed;width:100%;max-width:100%;height:100%;max-height:100%;transform:translateZ(0);text-rendering:optimizeLegibility;overflow:hidden;touch-action:manipulation;-webkit-user-drag:none;-ms-content-zooming:none;word-wrap:break-word;overscroll-behavior-y:none;-webkit-text-size-adjust:none;text-size-adjust:none}/*# sourceMappingURL=structure.css.map */
+
+/*!****************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[2]!./node_modules/@ionic/angular/css/typography.css ***!
+  \****************************************************************************************************************************************************************************************************************************************/
+html{font-family:var(--ion-font-family)}@supports(-webkit-touch-callout: none){html{font:var(--ion-dynamic-font, 16px var(--ion-font-family))}}a{background-color:transparent;color:var(--ion-color-primary, #3880ff)}h1,h2,h3,h4,h5,h6{margin-top:16px;margin-bottom:10px;font-weight:500;line-height:1.2}h1{margin-top:20px;font-size:1.625rem}h2{margin-top:18px;font-size:1.5rem}h3{font-size:1.375rem}h4{font-size:1.25rem}h5{font-size:1.125rem}h6{font-size:1rem}small{font-size:75%}sub,sup{position:relative;font-size:75%;line-height:0;vertical-align:baseline}sup{top:-0.5em}sub{bottom:-0.25em}/*# sourceMappingURL=typography.css.map */
+
+/*!*************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[2]!./node_modules/@ionic/angular/css/display.css ***!
+  \*************************************************************************************************************************************************************************************************************************************/
+.ion-hide{display:none !important}.ion-hide-up{display:none !important}.ion-hide-down{display:none !important}@media(min-width: 576px){.ion-hide-sm-up{display:none !important}}@media(max-width: 575.98px){.ion-hide-sm-down{display:none !important}}@media(min-width: 768px){.ion-hide-md-up{display:none !important}}@media(max-width: 767.98px){.ion-hide-md-down{display:none !important}}@media(min-width: 992px){.ion-hide-lg-up{display:none !important}}@media(max-width: 991.98px){.ion-hide-lg-down{display:none !important}}@media(min-width: 1200px){.ion-hide-xl-up{display:none !important}}@media(max-width: 1199.98px){.ion-hide-xl-down{display:none !important}}/*# sourceMappingURL=display.css.map */
+
+/*!*************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[2]!./node_modules/@ionic/angular/css/padding.css ***!
+  \*************************************************************************************************************************************************************************************************************************************/
+.ion-no-padding{--padding-start: 0;--padding-end: 0;--padding-top: 0;--padding-bottom: 0;padding-left:0;padding-right:0;padding-top:0;padding-bottom:0}.ion-padding{--padding-start: var(--ion-padding, 16px);--padding-end: var(--ion-padding, 16px);--padding-top: var(--ion-padding, 16px);--padding-bottom: var(--ion-padding, 16px);padding-inline-start:var(--ion-padding, 16px);padding-inline-end:var(--ion-padding, 16px);padding-top:var(--ion-padding, 16px);padding-bottom:var(--ion-padding, 16px)}.ion-padding-top{--padding-top: var(--ion-padding, 16px);padding-top:var(--ion-padding, 16px)}.ion-padding-start{--padding-start: var(--ion-padding, 16px);padding-inline-start:var(--ion-padding, 16px)}.ion-padding-end{--padding-end: var(--ion-padding, 16px);padding-inline-end:var(--ion-padding, 16px)}.ion-padding-bottom{--padding-bottom: var(--ion-padding, 16px);padding-bottom:var(--ion-padding, 16px)}.ion-padding-vertical{--padding-top: var(--ion-padding, 16px);--padding-bottom: var(--ion-padding, 16px);padding-top:var(--ion-padding, 16px);padding-bottom:var(--ion-padding, 16px)}.ion-padding-horizontal{--padding-start: var(--ion-padding, 16px);--padding-end: var(--ion-padding, 16px);padding-inline-start:var(--ion-padding, 16px);padding-inline-end:var(--ion-padding, 16px)}.ion-no-margin{--margin-start: 0;--margin-end: 0;--margin-top: 0;--margin-bottom: 0;margin-left:0;margin-right:0;margin-top:0;margin-bottom:0}.ion-margin{--margin-start: var(--ion-margin, 16px);--margin-end: var(--ion-margin, 16px);--margin-top: var(--ion-margin, 16px);--margin-bottom: var(--ion-margin, 16px);margin-inline-start:var(--ion-margin, 16px);margin-inline-end:var(--ion-margin, 16px);margin-top:var(--ion-margin, 16px);margin-bottom:var(--ion-margin, 16px)}.ion-margin-top{--margin-top: var(--ion-margin, 16px);margin-top:var(--ion-margin, 16px)}.ion-margin-start{--margin-start: var(--ion-margin, 16px);margin-inline-start:var(--ion-margin, 16px)}.ion-margin-end{--margin-end: var(--ion-margin, 16px);margin-inline-end:var(--ion-margin, 16px)}.ion-margin-bottom{--margin-bottom: var(--ion-margin, 16px);margin-bottom:var(--ion-margin, 16px)}.ion-margin-vertical{--margin-top: var(--ion-margin, 16px);--margin-bottom: var(--ion-margin, 16px);margin-top:var(--ion-margin, 16px);margin-bottom:var(--ion-margin, 16px)}.ion-margin-horizontal{--margin-start: var(--ion-margin, 16px);--margin-end: var(--ion-margin, 16px);margin-inline-start:var(--ion-margin, 16px);margin-inline-end:var(--ion-margin, 16px)}/*# sourceMappingURL=padding.css.map */
+
+/*!********************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[2]!./node_modules/@ionic/angular/css/float-elements.css ***!
+  \********************************************************************************************************************************************************************************************************************************************/
+.ion-float-left{float:left !important}.ion-float-right{float:right !important}.ion-float-start{float:left !important}:host-context([dir=rtl]) .ion-float-start{float:right !important}[dir=rtl] .ion-float-start{float:right !important}@supports selector(:dir(rtl)){.ion-float-start:dir(rtl){float:right !important}}.ion-float-end{float:right !important}:host-context([dir=rtl]) .ion-float-end{float:left !important}[dir=rtl] .ion-float-end{float:left !important}@supports selector(:dir(rtl)){.ion-float-end:dir(rtl){float:left !important}}@media(min-width: 576px){.ion-float-sm-left{float:left !important}.ion-float-sm-right{float:right !important}.ion-float-sm-start{float:left !important}:host-context([dir=rtl]) .ion-float-sm-start{float:right !important}[dir=rtl] .ion-float-sm-start{float:right !important}@supports selector(:dir(rtl)){.ion-float-sm-start:dir(rtl){float:right !important}}.ion-float-sm-end{float:right !important}:host-context([dir=rtl]) .ion-float-sm-end{float:left !important}[dir=rtl] .ion-float-sm-end{float:left !important}@supports selector(:dir(rtl)){.ion-float-sm-end:dir(rtl){float:left !important}}}@media(min-width: 768px){.ion-float-md-left{float:left !important}.ion-float-md-right{float:right !important}.ion-float-md-start{float:left !important}:host-context([dir=rtl]) .ion-float-md-start{float:right !important}[dir=rtl] .ion-float-md-start{float:right !important}@supports selector(:dir(rtl)){.ion-float-md-start:dir(rtl){float:right !important}}.ion-float-md-end{float:right !important}:host-context([dir=rtl]) .ion-float-md-end{float:left !important}[dir=rtl] .ion-float-md-end{float:left !important}@supports selector(:dir(rtl)){.ion-float-md-end:dir(rtl){float:left !important}}}@media(min-width: 992px){.ion-float-lg-left{float:left !important}.ion-float-lg-right{float:right !important}.ion-float-lg-start{float:left !important}:host-context([dir=rtl]) .ion-float-lg-start{float:right !important}[dir=rtl] .ion-float-lg-start{float:right !important}@supports selector(:dir(rtl)){.ion-float-lg-start:dir(rtl){float:right !important}}.ion-float-lg-end{float:right !important}:host-context([dir=rtl]) .ion-float-lg-end{float:left !important}[dir=rtl] .ion-float-lg-end{float:left !important}@supports selector(:dir(rtl)){.ion-float-lg-end:dir(rtl){float:left !important}}}@media(min-width: 1200px){.ion-float-xl-left{float:left !important}.ion-float-xl-right{float:right !important}.ion-float-xl-start{float:left !important}:host-context([dir=rtl]) .ion-float-xl-start{float:right !important}[dir=rtl] .ion-float-xl-start{float:right !important}@supports selector(:dir(rtl)){.ion-float-xl-start:dir(rtl){float:right !important}}.ion-float-xl-end{float:right !important}:host-context([dir=rtl]) .ion-float-xl-end{float:left !important}[dir=rtl] .ion-float-xl-end{float:left !important}@supports selector(:dir(rtl)){.ion-float-xl-end:dir(rtl){float:left !important}}}/*# sourceMappingURL=float-elements.css.map */
+
+/*!********************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[2]!./node_modules/@ionic/angular/css/text-alignment.css ***!
+  \********************************************************************************************************************************************************************************************************************************************/
+.ion-text-center{text-align:center !important}.ion-text-justify{text-align:justify !important}.ion-text-start{text-align:start !important}.ion-text-end{text-align:end !important}.ion-text-left{text-align:left !important}.ion-text-right{text-align:right !important}.ion-text-nowrap{white-space:nowrap !important}.ion-text-wrap{white-space:normal !important}@media(min-width: 576px){.ion-text-sm-center{text-align:center !important}.ion-text-sm-justify{text-align:justify !important}.ion-text-sm-start{text-align:start !important}.ion-text-sm-end{text-align:end !important}.ion-text-sm-left{text-align:left !important}.ion-text-sm-right{text-align:right !important}.ion-text-sm-nowrap{white-space:nowrap !important}.ion-text-sm-wrap{white-space:normal !important}}@media(min-width: 768px){.ion-text-md-center{text-align:center !important}.ion-text-md-justify{text-align:justify !important}.ion-text-md-start{text-align:start !important}.ion-text-md-end{text-align:end !important}.ion-text-md-left{text-align:left !important}.ion-text-md-right{text-align:right !important}.ion-text-md-nowrap{white-space:nowrap !important}.ion-text-md-wrap{white-space:normal !important}}@media(min-width: 992px){.ion-text-lg-center{text-align:center !important}.ion-text-lg-justify{text-align:justify !important}.ion-text-lg-start{text-align:start !important}.ion-text-lg-end{text-align:end !important}.ion-text-lg-left{text-align:left !important}.ion-text-lg-right{text-align:right !important}.ion-text-lg-nowrap{white-space:nowrap !important}.ion-text-lg-wrap{white-space:normal !important}}@media(min-width: 1200px){.ion-text-xl-center{text-align:center !important}.ion-text-xl-justify{text-align:justify !important}.ion-text-xl-start{text-align:start !important}.ion-text-xl-end{text-align:end !important}.ion-text-xl-left{text-align:left !important}.ion-text-xl-right{text-align:right !important}.ion-text-xl-nowrap{white-space:nowrap !important}.ion-text-xl-wrap{white-space:normal !important}}/*# sourceMappingURL=text-alignment.css.map */
+
+/*!*************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[2]!./node_modules/@ionic/angular/css/text-transformation.css ***!
+  \*************************************************************************************************************************************************************************************************************************************************/
+.ion-text-uppercase{text-transform:uppercase !important}.ion-text-lowercase{text-transform:lowercase !important}.ion-text-capitalize{text-transform:capitalize !important}@media(min-width: 576px){.ion-text-sm-uppercase{text-transform:uppercase !important}.ion-text-sm-lowercase{text-transform:lowercase !important}.ion-text-sm-capitalize{text-transform:capitalize !important}}@media(min-width: 768px){.ion-text-md-uppercase{text-transform:uppercase !important}.ion-text-md-lowercase{text-transform:lowercase !important}.ion-text-md-capitalize{text-transform:capitalize !important}}@media(min-width: 992px){.ion-text-lg-uppercase{text-transform:uppercase !important}.ion-text-lg-lowercase{text-transform:lowercase !important}.ion-text-lg-capitalize{text-transform:capitalize !important}}@media(min-width: 1200px){.ion-text-xl-uppercase{text-transform:uppercase !important}.ion-text-xl-lowercase{text-transform:lowercase !important}.ion-text-xl-capitalize{text-transform:capitalize !important}}/*# sourceMappingURL=text-transformation.css.map */
+
+/*!****************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[2]!./node_modules/@ionic/angular/css/flex-utils.css ***!
+  \****************************************************************************************************************************************************************************************************************************************/
+.ion-align-self-start{align-self:flex-start !important}.ion-align-self-end{align-self:flex-end !important}.ion-align-self-center{align-self:center !important}.ion-align-self-stretch{align-self:stretch !important}.ion-align-self-baseline{align-self:baseline !important}.ion-align-self-auto{align-self:auto !important}.ion-wrap{flex-wrap:wrap !important}.ion-nowrap{flex-wrap:nowrap !important}.ion-wrap-reverse{flex-wrap:wrap-reverse !important}.ion-justify-content-start{justify-content:flex-start !important}.ion-justify-content-center{justify-content:center !important}.ion-justify-content-end{justify-content:flex-end !important}.ion-justify-content-around{justify-content:space-around !important}.ion-justify-content-between{justify-content:space-between !important}.ion-justify-content-evenly{justify-content:space-evenly !important}.ion-align-items-start{align-items:flex-start !important}.ion-align-items-center{align-items:center !important}.ion-align-items-end{align-items:flex-end !important}.ion-align-items-stretch{align-items:stretch !important}.ion-align-items-baseline{align-items:baseline !important}/*# sourceMappingURL=flex-utils.css.map */
+
+/*!***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[6].rules[0].oneOf[0].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[6].rules[1].use[0]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[6].rules[1].use[1]!./src/global.scss?ngGlobalStyle ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+@charset "UTF-8";
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+/* Core CSS required for Ionic components to work properly */
+/* Basic CSS for apps built with Ionic */
+/* Optional CSS utils that can be commented out */
+/**
+ * Swiper 11.2.10
+ * Most modern mobile touch slider and framework with hardware accelerated transitions
+ * https://swiperjs.com
+ *
+ * Copyright 2014-2025 Vladimir Kharlampidi
+ *
+ * Released under the MIT License
+ *
+ * Released on: June 28, 2025
+ */
+@font-face {
+  font-family: "swiper-icons";
+  src: url("data:application/font-woff;charset=utf-8;base64, d09GRgABAAAAAAZgABAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABGRlRNAAAGRAAAABoAAAAci6qHkUdERUYAAAWgAAAAIwAAACQAYABXR1BPUwAABhQAAAAuAAAANuAY7+xHU1VCAAAFxAAAAFAAAABm2fPczU9TLzIAAAHcAAAASgAAAGBP9V5RY21hcAAAAkQAAACIAAABYt6F0cBjdnQgAAACzAAAAAQAAAAEABEBRGdhc3AAAAWYAAAACAAAAAj//wADZ2x5ZgAAAywAAADMAAAD2MHtryVoZWFkAAABbAAAADAAAAA2E2+eoWhoZWEAAAGcAAAAHwAAACQC9gDzaG10eAAAAigAAAAZAAAArgJkABFsb2NhAAAC0AAAAFoAAABaFQAUGG1heHAAAAG8AAAAHwAAACAAcABAbmFtZQAAA/gAAAE5AAACXvFdBwlwb3N0AAAFNAAAAGIAAACE5s74hXjaY2BkYGAAYpf5Hu/j+W2+MnAzMYDAzaX6QjD6/4//Bxj5GA8AuRwMYGkAPywL13jaY2BkYGA88P8Agx4j+/8fQDYfA1AEBWgDAIB2BOoAeNpjYGRgYNBh4GdgYgABEMnIABJzYNADCQAACWgAsQB42mNgYfzCOIGBlYGB0YcxjYGBwR1Kf2WQZGhhYGBiYGVmgAFGBiQQkOaawtDAoMBQxXjg/wEGPcYDDA4wNUA2CCgwsAAAO4EL6gAAeNpj2M0gyAACqxgGNWBkZ2D4/wMA+xkDdgAAAHjaY2BgYGaAYBkGRgYQiAHyGMF8FgYHIM3DwMHABGQrMOgyWDLEM1T9/w8UBfEMgLzE////P/5//f/V/xv+r4eaAAeMbAxwIUYmIMHEgKYAYjUcsDAwsLKxc3BycfPw8jEQA/gZBASFhEVExcQlJKWkZWTl5BUUlZRVVNXUNTQZBgMAAMR+E+gAEQFEAAAAKgAqACoANAA+AEgAUgBcAGYAcAB6AIQAjgCYAKIArAC2AMAAygDUAN4A6ADyAPwBBgEQARoBJAEuATgBQgFMAVYBYAFqAXQBfgGIAZIBnAGmAbIBzgHsAAB42u2NMQ6CUAyGW568x9AneYYgm4MJbhKFaExIOAVX8ApewSt4Bic4AfeAid3VOBixDxfPYEza5O+Xfi04YADggiUIULCuEJK8VhO4bSvpdnktHI5QCYtdi2sl8ZnXaHlqUrNKzdKcT8cjlq+rwZSvIVczNiezsfnP/uznmfPFBNODM2K7MTQ45YEAZqGP81AmGGcF3iPqOop0r1SPTaTbVkfUe4HXj97wYE+yNwWYxwWu4v1ugWHgo3S1XdZEVqWM7ET0cfnLGxWfkgR42o2PvWrDMBSFj/IHLaF0zKjRgdiVMwScNRAoWUoH78Y2icB/yIY09An6AH2Bdu/UB+yxopYshQiEvnvu0dURgDt8QeC8PDw7Fpji3fEA4z/PEJ6YOB5hKh4dj3EvXhxPqH/SKUY3rJ7srZ4FZnh1PMAtPhwP6fl2PMJMPDgeQ4rY8YT6Gzao0eAEA409DuggmTnFnOcSCiEiLMgxCiTI6Cq5DZUd3Qmp10vO0LaLTd2cjN4fOumlc7lUYbSQcZFkutRG7g6JKZKy0RmdLY680CDnEJ+UMkpFFe1RN7nxdVpXrC4aTtnaurOnYercZg2YVmLN/d/gczfEimrE/fs/bOuq29Zmn8tloORaXgZgGa78yO9/cnXm2BpaGvq25Dv9S4E9+5SIc9PqupJKhYFSSl47+Qcr1mYNAAAAeNptw0cKwkAAAMDZJA8Q7OUJvkLsPfZ6zFVERPy8qHh2YER+3i/BP83vIBLLySsoKimrqKqpa2hp6+jq6RsYGhmbmJqZSy0sraxtbO3sHRydnEMU4uR6yx7JJXveP7WrDycAAAAAAAH//wACeNpjYGRgYOABYhkgZgJCZgZNBkYGLQZtIJsFLMYAAAw3ALgAeNolizEKgDAQBCchRbC2sFER0YD6qVQiBCv/H9ezGI6Z5XBAw8CBK/m5iQQVauVbXLnOrMZv2oLdKFa8Pjuru2hJzGabmOSLzNMzvutpB3N42mNgZGBg4GKQYzBhYMxJLMlj4GBgAYow/P/PAJJhLM6sSoWKfWCAAwDAjgbRAAB42mNgYGBkAIIbCZo5IPrmUn0hGA0AO8EFTQAA") format("woff");
+  font-weight: 400;
+  font-style: normal;
+}
+:root {
+  --swiper-theme-color: #007aff;
+  /*
+  --swiper-preloader-color: var(--swiper-theme-color);
+  --swiper-wrapper-transition-timing-function: initial;
+  */
+}
+
+:host {
+  position: relative;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  z-index: 1;
+}
+
+.swiper {
+  margin-left: auto;
+  margin-right: auto;
+  position: relative;
+  overflow: hidden;
+  list-style: none;
+  padding: 0;
+  /* Fix of Webkit flickering */
+  z-index: 1;
+  display: block;
+}
+
+.swiper-vertical > .swiper-wrapper {
+  flex-direction: column;
+}
+
+.swiper-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  display: flex;
+  transition-property: transform;
+  transition-timing-function: var(--swiper-wrapper-transition-timing-function, initial);
+  box-sizing: content-box;
+}
+
+.swiper-android .swiper-slide,
+.swiper-ios .swiper-slide,
+.swiper-wrapper {
+  transform: translate3d(0px, 0, 0);
+}
+
+.swiper-horizontal {
+  touch-action: pan-y;
+}
+
+.swiper-vertical {
+  touch-action: pan-x;
+}
+
+.swiper-slide {
+  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition-property: transform;
+  display: block;
+}
+
+.swiper-slide-invisible-blank {
+  visibility: hidden;
+}
+
+/* Auto Height */
+.swiper-autoheight,
+.swiper-autoheight .swiper-slide {
+  height: auto;
+}
+
+.swiper-autoheight .swiper-wrapper {
+  align-items: flex-start;
+  transition-property: transform, height;
+}
+
+.swiper-backface-hidden .swiper-slide {
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+          backface-visibility: hidden;
+}
+
+/* 3D Effects */
+.swiper-3d.swiper-css-mode .swiper-wrapper {
+  perspective: 1200px;
+}
+
+.swiper-3d .swiper-wrapper {
+  transform-style: preserve-3d;
+}
+
+.swiper-3d {
+  perspective: 1200px;
+}
+.swiper-3d .swiper-slide,
+.swiper-3d .swiper-cube-shadow {
+  transform-style: preserve-3d;
+}
+
+/* CSS Mode */
+.swiper-css-mode > .swiper-wrapper {
+  overflow: auto;
+  scrollbar-width: none; /* For Firefox */
+  -ms-overflow-style: none; /* For Internet Explorer and Edge */
+}
+.swiper-css-mode > .swiper-wrapper::-webkit-scrollbar {
+  display: none;
+}
+.swiper-css-mode > .swiper-wrapper > .swiper-slide {
+  scroll-snap-align: start start;
+}
+.swiper-css-mode.swiper-horizontal > .swiper-wrapper {
+  scroll-snap-type: x mandatory;
+}
+.swiper-css-mode.swiper-vertical > .swiper-wrapper {
+  scroll-snap-type: y mandatory;
+}
+.swiper-css-mode.swiper-free-mode > .swiper-wrapper {
+  scroll-snap-type: none;
+}
+.swiper-css-mode.swiper-free-mode > .swiper-wrapper > .swiper-slide {
+  scroll-snap-align: none;
+}
+.swiper-css-mode.swiper-centered > .swiper-wrapper::before {
+  content: "";
+  flex-shrink: 0;
+  order: 9999;
+}
+.swiper-css-mode.swiper-centered > .swiper-wrapper > .swiper-slide {
+  scroll-snap-align: center center;
+  scroll-snap-stop: always;
+}
+.swiper-css-mode.swiper-centered.swiper-horizontal > .swiper-wrapper > .swiper-slide:first-child {
+  margin-inline-start: var(--swiper-centered-offset-before);
+}
+.swiper-css-mode.swiper-centered.swiper-horizontal > .swiper-wrapper::before {
+  height: 100%;
+  min-height: 1px;
+  width: var(--swiper-centered-offset-after);
+}
+.swiper-css-mode.swiper-centered.swiper-vertical > .swiper-wrapper > .swiper-slide:first-child {
+  margin-block-start: var(--swiper-centered-offset-before);
+}
+.swiper-css-mode.swiper-centered.swiper-vertical > .swiper-wrapper::before {
+  width: 100%;
+  min-width: 1px;
+  height: var(--swiper-centered-offset-after);
+}
+
+/* Slide styles start */
+/* 3D Shadows */
+.swiper-3d .swiper-slide-shadow,
+.swiper-3d .swiper-slide-shadow-left,
+.swiper-3d .swiper-slide-shadow-right,
+.swiper-3d .swiper-slide-shadow-top,
+.swiper-3d .swiper-slide-shadow-bottom,
+.swiper-3d .swiper-slide-shadow,
+.swiper-3d .swiper-slide-shadow-left,
+.swiper-3d .swiper-slide-shadow-right,
+.swiper-3d .swiper-slide-shadow-top,
+.swiper-3d .swiper-slide-shadow-bottom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+.swiper-3d .swiper-slide-shadow {
+  background: rgba(0, 0, 0, 0.15);
+}
+.swiper-3d .swiper-slide-shadow-left {
+  background-image: linear-gradient(to left, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+}
+.swiper-3d .swiper-slide-shadow-right {
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+}
+.swiper-3d .swiper-slide-shadow-top {
+  background-image: linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+}
+.swiper-3d .swiper-slide-shadow-bottom {
+  background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+}
+
+.swiper-lazy-preloader {
+  width: 42px;
+  height: 42px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-left: -21px;
+  margin-top: -21px;
+  z-index: 10;
+  transform-origin: 50%;
+  box-sizing: border-box;
+  border: 4px solid var(--swiper-preloader-color, var(--swiper-theme-color));
+  border-radius: 50%;
+  border-top-color: transparent;
+}
+
+.swiper:not(.swiper-watch-progress) .swiper-lazy-preloader,
+.swiper-watch-progress .swiper-slide-visible .swiper-lazy-preloader {
+  animation: swiper-preloader-spin 1s infinite linear;
+}
+
+.swiper-lazy-preloader-white {
+  --swiper-preloader-color: #fff;
+}
+
+.swiper-lazy-preloader-black {
+  --swiper-preloader-color: #000;
+}
+
+@keyframes swiper-preloader-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+/* Slide styles end */
+.swiper {
+  --bullet-background: $text-color-step-800;
+  --bullet-background-active: ion-color(primary, base);
+  --progress-bar-background: rgba($text-color-rgb, .25);
+  --progress-bar-background-active: ion-color(primary, shade);
+  --scroll-bar-background: rgba($text-color-rgb, .1);
+  --scroll-bar-background-active: rgba($text-color-rgb, .5);
+  display: block;
+  -webkit-user-select: none;
+          user-select: none;
+}
+
+.swiper .swiper-pagination-bullet {
+  background: var(--bullet-background);
+}
+
+.swiper .swiper-pagination-bullet-active {
+  background: var(--bullet-background-active);
+}
+
+.swiper .swiper-pagination-progressbar {
+  background: var(--progress-bar-background);
+}
+
+.swiper .swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+  background: var(--progress-bar-background-active);
+}
+
+.swiper .swiper-scrollbar {
+  background: var(--scroll-bar-background);
+}
+
+.swiper .swiper-scrollbar-drag {
+  background: var(--scroll-bar-background-active);
+}
+
+.swiper .slide-zoom {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.swiper .swiper-slide {
+  display: flex;
+  position: relative;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 18px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.swiper .swiper-slide img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+} 
+/* Tokens y utilidades compartidas (auditoria UX 2026-06) */
+/* =====================================================================
+   ux-shared.scss — Tokens y utilidades COMPARTIDAS por las 3 marcas
+   (siprel / taecel / pagolatino). Importado desde cada *_global.scss.
+   Auditoria UX 2026-06. Usar estos tokens/clases en vez de estilos inline.
+   ===================================================================== */
+:root {
+  /* Espaciado (escala 4/8) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  /* Radios */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  /* Sombras (tintadas con el primary de cada marca) */
+  --shadow-1: 0 1px 2px rgba(var(--ion-color-primary-rgb), 0.06), 0 1px 3px rgba(var(--ion-color-primary-rgb), 0.10);
+  --shadow-2: 0 4px 6px rgba(var(--ion-color-primary-rgb), 0.07), 0 2px 4px rgba(var(--ion-color-primary-rgb), 0.06);
+  --shadow-3: 0 10px 15px rgba(var(--ion-color-primary-rgb), 0.08), 0 4px 6px rgba(var(--ion-color-primary-rgb), 0.05);
+  /* Escala tipografica (rem sobre base 16) */
+  --fs-xs: 0.75rem; /* 12 */
+  --fs-sm: 0.875rem; /* 14 */
+  --fs-md: 1rem; /* 16 (cuerpo) */
+  --fs-lg: 1.125rem; /* 18 */
+  --fs-xl: 1.5rem; /* 24 */
+  --fs-2xl: 2rem; /* 32 */
+  /* Bordes / divisores */
+  --divider-color: #dadff6;
+  /* Duraciones de animacion */
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+}
+
+/* ---- Utilidades reutilizables (reemplazan estilos inline repetidos) ---- */
+/* Ancho */
+.u-w-full {
+  width: 100% !important;
+}
+
+.u-w-200 {
+  width: 200px;
+  max-width: 100%;
+}
+
+/* Flex helpers */
+.u-flex {
+  display: flex;
+}
+
+/* Divisor de fila (antes: style="border-bottom: solid 1px #dedede") */
+.u-divider {
+  border-bottom: 1px solid var(--divider-color);
+}
+
+/* Barra de progreso generica */
+.u-progress-track {
+  width: 100%;
+  height: 10px;
+  background-color: #e3e7f5;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  margin-bottom: var(--space-1);
+}
+
+.u-progress-track > .u-progress-fill {
+  display: block;
+  height: 100%;
+  background-color: var(--ion-color-primary);
+  border-radius: inherit;
+  transition: width var(--motion-base) ease-out;
+}
+
+/* Barra placeholder de carga (skeleton) */
+.u-skeleton-bar {
+  width: 100%;
+  height: 10px;
+  background-color: #e3e7f5;
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-1);
+}
+
+/* Tipografia por token */
+.u-fs-xs {
+  font-size: var(--fs-xs);
+}
+
+.u-fs-sm {
+  font-size: var(--fs-sm);
+}
+
+.u-fs-md {
+  font-size: var(--fs-md);
+}
+
+.u-fs-lg {
+  font-size: var(--fs-lg);
+}
+
+.u-fs-xl {
+  font-size: var(--fs-xl);
+}
+
+.u-fs-2xl {
+  font-size: var(--fs-2xl);
+}
+
+/* Espaciado utilitario */
+.u-mb-xl {
+  margin-bottom: var(--space-7);
+}
+
+.u-mb-2xl {
+  margin-bottom: 4rem;
+} /* deja aire para el bottom-nav */
+.u-px-1 {
+  padding-left: 1em;
+  padding-right: 1em;
+}
+
+.u-m-0 {
+  margin: 0 !important;
+}
+
+.u-p-0 {
+  padding: 0 !important;
+}
+
+.u-bold {
+  font-weight: 700;
+}
+
+.u-pre-line {
+  white-space: pre-line;
+}
+
+.u-h-auto {
+  height: auto !important;
+}
+
+.u-bg-transparent {
+  background-color: transparent !important;
+}
+
+.u-w-fill {
+  width: -webkit-fill-available;
+  width: -moz-available;
+  width: stretch;
+}
+
+/* --- 2a tanda de migracion (patrones repetidos) --- */
+.u-mb-3 {
+  margin-bottom: 3px;
+}
+
+.u-pt-10 {
+  padding-top: 10px;
+}
+
+.u-w-30 {
+  width: 30%;
+}
+
+.u-w-70 {
+  width: 70%;
+}
+
+.u-h-full {
+  height: 100%;
+}
+
+.u-align-center {
+  align-content: center;
+}
+
+.u-text-red {
+  color: red;
+}
+
+.u-bold-ellipsis {
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+.u-title-2em {
+  font-size: 2em;
+  font-weight: 700;
+}
+
+.u-text-base-dark {
+  font-size: 1rem;
+  color: #000;
+}
+
+.u-label-bold-gray {
+  font-size: 16px !important;
+  font-weight: 700;
+  color: #5a6273;
+}
+
+.u-img-cap {
+  max-height: 250px;
+  max-width: 100%;
+}
+
+.u-chip-25 {
+  border-radius: 25px !important;
+  font-size: 15px;
+  max-width: 100%;
+}
+
+.u-card-94 {
+  border-radius: 10px !important;
+  width: 94% !important;
+}
+
+/* iframe del captcha (turnstile): fijo pero ahora responsive */
+.u-turnstile {
+  border: 0;
+  width: 300px;
+  max-width: 100%;
+  height: 65px;
+}
+
+/* --- 3a tanda de migracion --- */
+.u-label-bold-center {
+  font-size: 100% !important;
+  font-weight: 700;
+  align-content: center;
+}
+
+.u-label-bold-center-lg {
+  font-size: 150% !important;
+  font-weight: 700;
+  align-content: center;
+}
+
+.u-fs-1-2 {
+  font-size: 1.2rem !important;
+}
+
+.u-fs-1-1em {
+  font-size: 1.1em !important;
+}
+
+.u-fs-17 {
+  font-size: 17px !important;
+}
+
+.u-fs-25 {
+  font-size: 25px;
+}
+
+.u-fs-30 {
+  font-size: 30px;
+}
+
+.u-fs-3rem {
+  font-size: 3rem;
+}
+
+.u-fs-small-center {
+  font-size: small;
+  text-align: center;
+}
+
+.u-p-5pct {
+  padding: 5%;
+}
+
+.u-p-chip {
+  padding: 3px 5px;
+}
+
+.u-py-half {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.u-w-300 {
+  min-width: 300px;
+  width: 300px;
+  max-width: 100%;
+}
+
+.u-w-full-h-auto {
+  width: 100%;
+  height: auto;
+}
+
+.u-w-full-inset {
+  width: 100% !important;
+  right: 5% !important;
+  left: 5% !important;
+}
+
+.u-h-30 {
+  height: 30%;
+}
+
+.u-grid-center {
+  display: grid;
+  justify-items: center;
+  justify-content: center;
+  align-content: center;
+}
+
+/* Tarjeta sobre el fondo del tema */
+.u-card {
+  background: var(--card-color, #fff);
+  border-radius: var(--border-rounded, var(--radius-md));
+  box-shadow: var(--shadow-2);
+  padding: var(--theme-padding, var(--space-4));
+}
+
+/* Offset bajo el header fijo translucido (antes inline margin-top:75px).
+   75px en pantallas sin notch; crece con el safe-area en dispositivos con notch. */
+.u-content-offset-top {
+  margin-top: calc(60px + env(safe-area-inset-top, 15px));
+}
+
+/* Mensaje de error inline bajo un campo de formulario */
+.u-field-error {
+  display: block;
+  font-size: var(--fs-sm);
+  padding: 2px var(--space-4) var(--space-2);
+  text-align: left;
+}
+
+/* Separador de seccion en el menu lateral */
+.u-menu-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  margin: var(--space-2) var(--space-4);
+}
+
+/* Accesibilidad: respetar reduce-motion del sistema */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+
+/***********
+
+Estilos generales
+
+***********/
+body {
+  margin: 0;
+  line-height: 1.5;
+  font-weight: 400;
+  font-size: 16px !important;
+}
+
+h1,
+.h1,
+h2,
+.h2,
+h3,
+.h3,
+h4,
+.h4,
+h5,
+.h5,
+h6,
+.h6 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+h1,
+.h1 {
+  font-size: calc(1.375rem + 1.5vw);
+}
+
+@media (min-width: 1200px) {
+  h1,
+  .h1 {
+    font-size: 2.5rem;
+  }
+}
+h2,
+.h2 {
+  font-size: calc(1.325rem + 0.9vw);
+}
+
+@media (min-width: 1200px) {
+  h2,
+  .h2 {
+    font-size: 2rem;
+  }
+}
+h3,
+.h3 {
+  font-size: calc(1.3rem + 0.6vw);
+}
+
+@media (min-width: 1200px) {
+  h3,
+  .h3 {
+    font-size: 1.75rem;
+  }
+}
+h4,
+.h4 {
+  font-size: calc(1.275rem + 0.3vw);
+}
+
+@media (min-width: 1200px) {
+  h4,
+  .h4 {
+    font-size: 1.5rem;
+  }
+}
+h5,
+.h5 {
+  font-size: 1.25rem;
+}
+
+h6,
+.h6 {
+  font-size: 1rem;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+a[disabled],
+button[disabled],
+html input[disabled] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.text-muted {
+  opacity: 0.6;
+  color: inherit !important;
+}
+
+.fw-normal {
+  font-weight: 600 !important;
+}
+
+h1,
+.h1,
+.h1,
+h2,
+.h2,
+.h2,
+h3,
+.h3,
+.h3,
+h4,
+.h4,
+.h4,
+h5,
+.h5,
+.h5,
+h6,
+.h6,
+.h6 {
+  font-family: "Nunito", sans-serif;
+  margin-bottom: 0;
+}
+
+h1:last-child,
+.h1:last-child,
+.h1:last-child,
+h2:last-child,
+.h2:last-child,
+.h2:last-child,
+h3:last-child,
+.h3:last-child,
+.h3:last-child,
+h4:last-child,
+.h4:last-child,
+.h4:last-child,
+h5:last-child,
+.h5:last-child,
+.h5:last-child,
+h6:last-child,
+.h6:last-child,
+.h6:last-child {
+  margin-bottom: 0;
+}
+
+h1,
+.h1,
+.h1 {
+  font-size: 32px;
+  line-height: 1.25;
+}
+
+small,
+.small {
+  font-size: 0.875em;
+}
+
+ion-item {
+  padding: 5px;
+}
+
+.error-campo {
+  font-size: 0.8em;
+  color: #e81b16;
+}
+
+.taecel-color1 {
+  --color: #fff;
+  --background: #da100b;
+}
+
+.taecel-color2 {
+  --color: #fff;
+  --background: var(--theme-color);
+}
+
+.passwordIcon {
+  font-size: 1.5rem !important;
+  position: absolute !important;
+  top: 53px !important;
+  margin: 0 auto !important;
+  z-index: 3;
+  right: 9%;
+}
+
+.ios .passwordIcon {
+  font-size: 1.5rem !important;
+  position: absolute !important;
+  top: 4rem !important;
+  margin: 0 auto !important;
+  z-index: 3;
+  right: 9%;
+}
+
+ion-searchbar {
+  --background: #ffffff !important;
+  --border-radius: 5px !important;
+}
+
+ion-badge {
+  --color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+.itemform {
+  border-radius: 10px !important;
+  padding-left: 30px !important;
+  padding-right: 30px;
+  font-size: 0.9em;
+  border: 1px solid #f1f1f1;
+  background: rgb(219, 219, 219);
+  height: 10%;
+  width: 50%;
+}
+
+ion-header ion-toolbar:first-of-type {
+  padding: 10px 5px;
+}
+
+.header-ios ion-toolbar:last-of-type {
+  --border-width: 0;
+}
+
+.position-fixed {
+  position: fixed;
+}
+
+ion-fab-button {
+  --background-activated: #fff;
+}
+
+.footer-ios ion-toolbar:first-of-type {
+  --border-width: 0;
+}
+
+a:not([href]):not([class]),
+a:not([href]):not([class]):hover {
+  text-decoration: none;
+}
+
+a,
+.text-color-theme {
+  color: var(--theme-color);
+}
+
+a {
+  text-decoration: none;
+}
+
+ion-menu-button,
+ion-back-button {
+  width: 44px;
+  height: 44px;
+  font-size: 17px;
+  --icon-font-size: 17px;
+}
+
+.notification {
+  width: 44px;
+  height: 44px;
+}
+
+.badge {
+  top: 5px;
+  right: 5px;
+  position: fixed;
+  border-radius: 50%;
+  font-size: 0.7rem;
+}
+
+.badgeCupon {
+  top: 5px;
+  position: absolute;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  display: flex;
+}
+
+.sc-ion-buttons-ios-s ion-icon[slot=icon-only],
+.sc-ion-buttons-md-s .button-has-icon-only.button-clear {
+  --font-size: 17px;
+  font-size: 17px;
+}
+
+.sc-ion-buttons-md-s ion-icon[slot=icon-only] {
+  font-size: 1.2em;
+}
+
+.logo-small img {
+  width: 90px;
+  margin: 0;
+  border: 0;
+  vertical-align: middle;
+}
+
+.hidden {
+  display: none;
+}
+
+figure {
+  margin: 0 0 1rem;
+}
+
+img,
+svg {
+  vertical-align: middle;
+}
+
+.nomp {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.shadow {
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.shadow-sm {
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+}
+
+.avatar {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  margin: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.avatar > img {
+  width: inherit;
+  height: inherit;
+  vertical-align: top;
+}
+
+.avatar-44 {
+  line-height: 44px;
+  height: 44px;
+  width: 44px;
+  border-radius: 20%;
+}
+
+.avatar.avatar-50 {
+  line-height: 50px;
+  height: 50px !important;
+  width: 50px !important;
+  background: #ffffff;
+}
+
+.avatar.avatar-60 {
+  line-height: 60px;
+  height: 60px;
+  width: 60px;
+  border-radius: 50%;
+}
+
+.avatar.avatar-inicio {
+  background: #ffffff;
+  line-height: 60px;
+  height: 60px;
+  width: 60px;
+  border-radius: 50%;
+}
+
+.avatar.avatar-inicio img {
+  height: auto;
+  vertical-align: middle;
+}
+
+.avatar-100 {
+  line-height: 100px;
+  height: 100px;
+  width: 100px;
+}
+
+.avatar-150 {
+  line-height: 150px;
+  height: 150px;
+  width: 150px;
+}
+
+.rounded-10 {
+  border-radius: calc(var(--border-rounded) - 5px);
+}
+
+.rounded-50 {
+  border-radius: 50%;
+}
+
+.header-md::after {
+  background: none !important;
+}
+
+.py-4 {
+  --padding-top: 2.5rem !important;
+  --padding-bottom: 2.5rem !important;
+}
+
+.home-devices {
+  --padding-top: 75px;
+}
+
+.me-2 {
+  margin-right: 0.5em;
+}
+
+.me-3 {
+  margin-right: 1em;
+}
+
+.me-4 {
+  margin-right: 2em;
+}
+
+.mx-2 {
+  margin-left: 0.5rem;
+}
+
+.my-1 {
+  margin-left: 1rem;
+}
+
+.my-2 {
+  margin-left: 2rem !important;
+}
+
+.my-3 {
+  margin-left: 3rem;
+}
+
+.mb0 {
+  margin-bottom: 0 !important;
+}
+
+.mb-1 {
+  margin-bottom: 1rem;
+}
+
+.mb-2 {
+  margin-bottom: 2rem;
+}
+
+.mx-15 {
+  margin: 0 15px;
+}
+
+.pd-5 {
+  padding: 5px;
+}
+
+.pd-10 {
+  padding: 10px;
+}
+
+.pb-6 {
+  padding-bottom: 6rem;
+}
+
+.io-align-end {
+  align-items: end;
+  align-self: baseline;
+  text-align: end;
+}
+
+.io-align-center {
+  align-self: center;
+  text-align: center;
+  align-content: center;
+}
+
+.io-align-title {
+  align-self: center;
+  align-content: center;
+  text-align: start;
+}
+
+.mp-0 {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.mt-35 {
+  margin-top: 3.5rem;
+}
+
+.float-right {
+  float: right;
+}
+
+.w100 {
+  width: 100% !important;
+}
+
+.nobg {
+  --background: none !important;
+  --border-color: transparent !important;
+  background: none !important;
+}
+
+.nobgtwo {
+  border-radius: 20px;
+  box-shadow: inset gray;
+  align-content: center;
+  justify-content: end;
+  align-items: center;
+  justify-items: center;
+}
+
+.inote {
+  margin-left: 0px;
+  display: grid;
+  align-content: center;
+  align-items: center;
+  padding: 0;
+  padding-top: 10%;
+  padding-right: 1%;
+}
+
+ion-accordion-group ion-icon {
+  margin: 0;
+}
+
+.item-native {
+  padding: 0 !important;
+}
+
+.carriers {
+  --inner-border-width: 0px;
+}
+
+.logo-bag {
+  width: auto;
+  height: 48px !important;
+  margin: 0 auto !important;
+}
+
+.bankname {
+  color: #5a6273;
+  font-size: 13px;
+}
+
+.cuentas {
+  padding: 10px;
+}
+
+.cuentas p {
+  margin-bottom: 0px !important;
+}
+
+.chipposi {
+  position: relative;
+  top: 7px;
+  right: 7px;
+}
+
+.text-white {
+  --color: #ffffff;
+  color: #fff;
+}
+
+.text-black {
+  color: #1b1c1d;
+  --color: #1b1c1d;
+}
+
+.items ion-icon {
+  margin-right: 15px;
+}
+
+.items p {
+  margin: 0;
+}
+
+.inner0 {
+  width: 25px;
+  height: 25px;
+  border-radius: 100%;
+  position: absolute;
+  top: 60%;
+  right: 15%;
+}
+
+.inner1 {
+  width: 30px;
+  height: 30px;
+  border-radius: 100%;
+  position: absolute;
+  top: 60%;
+  right: 10%;
+  font-size: medium;
+  margin-right: 0.55em;
+}
+
+.submenu {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-radius: 15px;
+  margin: 10px;
+}
+
+.subitem {
+  font-size: 15px;
+  height: 45px;
+}
+
+.mleft {
+  margin-left: 15px;
+}
+
+.bg-opac {
+  --background: rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+  border-radius: 15px;
+}
+
+.btn-default {
+  background-color: var(--theme-color);
+  border-radius: 10px;
+  color: var(--theme-text);
+  padding-top: 1.5rem !important;
+  padding-bottom: 1.5rem !important;
+  width: 100%;
+  line-height: 15px;
+  font-size: 16px;
+  text-transform: uppercase;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+  font-weight: 400;
+}
+
+.button-native {
+  height: 44px;
+  line-height: 42px;
+  width: 44px;
+  padding: 0 !important;
+  border-radius: 11px;
+  --background: #f9fafb !important;
+}
+
+ion-item .error {
+  color: #c62828;
+  background-color: none !important;
+  --background: none !important;
+  font-size: small;
+}
+
+.error {
+  color: #c62828;
+  background-color: none !important;
+  --background: none !important;
+  font-size: small;
+}
+
+.card {
+  background-color: var(--card-color);
+  color: var(--card-text);
+  border-radius: var(--border-rounded);
+  border-color: var(--theme-bordercolor);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07), inset 0 2px 0px #ffffff;
+  -webkit-box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07), inset 0 2px 0px #ffffff;
+  -moz-box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07), inset 0 2px 0px #ffffff;
+}
+
+.card .card-body {
+  padding: 0.5rem;
+}
+
+.btop {
+  border-top: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.pt-1rm {
+  padding-top: 1.5rem;
+}
+
+.pt-2 {
+  padding-top: 0.5rem !important;
+}
+
+.pt-3 {
+  padding-top: 3rem !important;
+  --padding-top: 3rem !important;
+}
+
+.pt-4 {
+  padding-top: 4rem !important;
+  --padding-top: 4rem !important;
+}
+
+.mt-home {
+  margin-top: 90px !important;
+}
+
+.pt-home {
+  --padding-top: 5.3rem;
+  padding-top: 5.3rem;
+}
+
+.footer-md::before {
+  background: none !important;
+}
+
+.page-items-card .item-md.item-block .item-inner {
+  padding-right: 8px;
+  border-bottom: none !important;
+}
+.page-items-card ion-card {
+  border-radius: 10px !important;
+  /*
+  ion-item:before{
+    background-image: url("../assets/icon/notification/notification.png");
+    background-size: 100% 100%;
+    content: "";
+    display: block;
+    opacity: 0.05;
+    position: absolute;
+    right: 0px;
+    width: 63px;
+    height: 63px;
+  }*/
+}
+.page-items-card ion-card ion-item ion-icon img {
+  width: 42px !important;
+}
+.page-items-card ion-card ion-item .item-inner {
+  margin-left: 0px !important;
+}
+.page-items-card ion-card ion-item h2 {
+  font-weight: bold !important;
+}
+.page-items-card ion-card .logo-bag {
+  width: auto;
+  height: 48px !important;
+  margin: 0 auto !important;
+}
+.page-items-card .content-right span {
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+
+.logo-bank {
+  width: auto !important;
+  max-height: 38px !important;
+  text-align: center;
+  display: inline !important;
+}
+
+.infocardborder {
+  position: absolute;
+  box-shadow: 5px 5px 11px -5px rgba(0, 0, 0, 0.63);
+}
+
+.page-detail-report ion-item {
+  --background: none !important;
+  background: none !important;
+}
+
+.page-detail-report ion-label {
+  padding: 0;
+  margin: 0;
+}
+
+.list-card ion-card {
+  border-radius: 10px !important;
+}
+.list-card ion-card ion-item ion-icon img {
+  width: 42px !important;
+}
+.list-card ion-card ion-item .item-inner {
+  margin-left: 0px !important;
+}
+.list-card ion-card ion-item h2 {
+  font-weight: 500 !important;
+}
+
+.list-card2 ion-card {
+  border-radius: 10px !important;
+  height: 40%;
+  width: 65%;
+  margin: 5% 19%;
+  padding: 10px;
+  border-radius: 4px;
+}
+.list-card2 ion-card ion-item ion-icon img {
+  width: 42px !important;
+  margin-left: 26px !important;
+}
+.list-card2 ion-card ion-item .item-inner {
+  margin-left: 0px !important;
+}
+.list-card2 ion-card ion-item h2 {
+  font-weight: 500 !important;
+  font-size: 1em;
+  color: #212529;
+}
+@media (max-width: 320px) {
+  .list-card2 ion-card ion-item h2 {
+    font-size: 1em;
+  }
+}
+
+.list-card3 {
+  --padding-top: 5.3rem;
+  padding-top: 5.3rem;
+}
+.list-card3 ion-card {
+  border-radius: 10px !important;
+  height: auto;
+  width: 60%;
+  border-radius: 8px;
+  margin: auto;
+  margin-bottom: 15px;
+}
+.list-card3 ion-card ion-item p {
+  margin-top: 0;
+  margin-bottom: 0;
+  font-weight: 300 !important;
+  font-size: small;
+  color: #212529;
+}
+
+input:-internal-autofill-selected {
+  background-color: #bffdb9;
+}
+
+[cards] .grid-col-100 ion-col {
+  flex: 0 0 100%;
+  max-width: 100%;
+  padding: 0px 0;
+}
+[cards] .grid-col-50 ion-col {
+  flex: 0 0 50%;
+  max-width: 50%;
+  padding: 5px 0;
+}
+[cards] .row {
+  padding: 0 1px;
+}
+[cards] .col {
+  padding: 5px 0;
+}
+[cards] .card {
+  margin: 0 5px;
+  width: calc(100% - 10px);
+  padding: 14px;
+  border-radius: 15px;
+  border: 1px solid rgba(0, 0, 0, 0.125);
+}
+[cards] .card h1 {
+  font-weight: 400;
+  font-size: 1.5rem;
+}
+[cards] .card p {
+  font-weight: 300 !important;
+  font-size: 1em !important;
+  margin-bottom: 0 !important;
+}
+[cards] .card .card-description {
+  text-align: left !important;
+}
+[cards] .logo-carrier {
+  max-width: 45px;
+  max-height: 45px;
+  width: 45px;
+}
+[cards] .logo-carrier-list {
+  max-width: 100%;
+  max-height: 80%;
+  width: auto;
+}
+[cards] .logo-card {
+  margin: auto !important;
+  height: auto !important;
+  width: auto !important;
+}
+
+.border-12 {
+  border-radius: 12px;
+}
+
+.ventas, .main-bg-color {
+  background: var(--main-bg-color);
+}
+
+.card-1 {
+  padding: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.125);
+  border-radius: 15px;
+  text-align: center;
+  width: 90%;
+  height: 100px;
+  margin: auto;
+}
+
+.accepted {
+  background: linear-gradient(180deg, #268d21 30%, #ffffff 15%);
+  position: absolute;
+}
+
+.process {
+  background: linear-gradient(180deg, #ff6600 30%, #ffffff 15%);
+  position: absolute;
+}
+
+.rejected {
+  background: linear-gradient(180deg, rgb(202, 27, 27) 30%, #ffffff 15%);
+  position: absolute;
+}
+
+.modal_content {
+  position: absolute;
+  top: 3%;
+  width: 100%;
+  height: 50%;
+  z-index: 100;
+}
+.modal_content .btn-close {
+  background-color: transparent !important;
+  color: #000;
+  font-weight: bold;
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  width: 4rem;
+  height: 4rem;
+}
+.modal_content .btn-close ion-icon {
+  font-size: 2.3rem !important;
+}
+.modal_content .btn-close:active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.3);
+}
+.modal_content .btn-print {
+  background-color: #fff !important;
+  color: #000;
+  font-weight: bold;
+}
+.modal_content .btn-print ion-icon {
+  font-size: 1.5rem !important;
+}
+.modal_content .btn-print:active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.3);
+}
+.modal_content .btn-share {
+  background-color: #fff !important;
+  color: #000;
+  font-weight: bold;
+}
+.modal_content .btn-share ion-icon {
+  font-size: 1.5rem !important;
+}
+.modal_content .btn-share:active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.3);
+}
+.modal_content .btn-share2 {
+  background-color: #fff !important;
+  color: #000;
+  font-weight: bold;
+}
+.modal_content .btn-share2 ion-icon {
+  font-size: 1.5rem !important;
+}
+.modal_content .btn-share2:active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.3);
+}
+.modal_content .positionBadge {
+  position: absolute;
+  top: 11px;
+  left: 0px;
+  width: 8rem;
+}
+.modal_content .positionMessage {
+  margin-left: auto;
+  margin-right: auto;
+  display: block;
+}
+
+.infobox {
+  position: relative;
+  min-height: 90px !important;
+  width: 90% !important;
+  border-radius: 20px 20px 20px 20px;
+  margin-bottom: 30px;
+}
+
+.icon-wrap {
+  position: relative;
+  display: block;
+  height: 90px;
+  width: 90px;
+  text-align: center;
+  font-size: 45px;
+  line-height: 90px;
+}
+.icon-wrap img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  width: 42px;
+  height: 42px;
+}
+
+.infobox-center {
+  margin-top: 15px;
+  margin-left: auto;
+  margin-right: auto;
+  background-color: #ffffff;
+  color: #000;
+  padding: 15px;
+}
+
+.infobox-center .icon-wrap {
+  left: 50%;
+  transform: translateX(-50%);
+  top: -30px;
+  position: absolute;
+  color: rgba(206, 206, 206, 0.7);
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.infobox-center .title {
+  margin-bottom: 0px;
+  font-size: 20px;
+}
+
+.icon-sm {
+  width: 60px;
+  height: 60px;
+  line-height: 60px;
+  font-size: 32px;
+}
+
+.round-corner {
+  border-radius: 15px;
+  -moz-border-radius: 15px;
+  -webkit-border-radius: 15px;
+}
+
+.round2 {
+  border-radius: 50% !important;
+  -moz-border-radius: 50%;
+  -webkit-border-radius: 50%;
+}
+
+.bg-teal {
+  color: #fff !important;
+  background-color: #008080 !important;
+}
+
+.bg-white {
+  color: #000000 !important;
+  background-color: rgb(238, 237, 237) !important;
+}
+
+.bgwhite {
+  background: #ffffff;
+}
+
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 9;
+  border-radius: 12px 12px 0 0;
+  background-color: #ffffff;
+  box-shadow: 0px -5px 10px rgba(0, 0, 0, 0.07);
+  -moz-box-shadow: 0px -5px 10px rgba(0, 0, 0, 0.07);
+  -webkt-box-shadow: 0px -5px 10px rgba(0, 0, 0, 0.07);
+}
+
+.footer .nav {
+  align-items: center;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.footer .nav .nav-item {
+  height: 60px;
+}
+
+.footer .nav .nav-item .nav-link {
+  text-align: center;
+  background: transparent;
+  align-self: center;
+  -webkit-align-self: center;
+  -moz-align-self: center;
+  height: 100%;
+  line-height: 44px;
+  color: #707070; /* antes #999 (2.85:1) */
+  padding: 15px 5px;
+}
+
+.footer .nav .nav-item .nav-link span {
+  line-height: 20px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.footer .nav .nav-item .nav-link span .nav-icon {
+  font-size: 17px;
+  height: 20px;
+  line-height: 20px;
+  width: 20px;
+  display: inline-block;
+  margin: 0 auto;
+}
+
+.footer .nav .nav-item .nav-link span .nav-text {
+  font-size: 12px;
+  line-height: 15px;
+  display: block;
+}
+
+.footer .nav .nav-item .nav-link.active {
+  color: var(--footer-text-active);
+}
+
+.footer .nav .nav-item.centerbutton {
+  padding: 10px;
+  transition: none;
+}
+
+.footer .nav .nav-item.centerbutton .nav-link {
+  position: relative;
+  padding: 8px;
+  height: 76px;
+  width: 76px;
+  margin: 0 auto;
+  border-radius: 0 0 40px 40px;
+  margin-top: -30px;
+  transition: none;
+}
+
+.footer .nav .nav-item.centerbutton .nav-link > span {
+  height: 60px;
+  line-height: 56px;
+  width: 60px;
+  border-radius: 30px;
+  margin: 0px auto 0 auto;
+  color: var(--theme-text);
+  box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.1);
+  -moz-box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.1);
+  -webkt-box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.1);
+}
+
+.footer .nav .nav-item.centerbutton .nav-link > span img {
+  opacity: 1;
+  width: 16px;
+  height: 25px;
+  vertical-align: middle;
+}
+
+.footer .nav .nav-item.centerbutton .nav-link > span ion-icon.close {
+  opacity: 0;
+  height: 24px;
+  width: 24px;
+  font-size: 0;
+  line-height: 24px;
+  display: inline-block;
+  transform: rotate(-180deg);
+  -webkit-transform: rotate(-180deg);
+  -moz-transform: rotate(-180deg);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 26px;
+  margin: 0 auto;
+}
+
+.footer .nav .nav-item.centerbutton .nav-link.active .nav-menu-popover {
+  display: flex;
+}
+
+.footer .nav .nav-item.centerbutton .nav-link.active > span img {
+  opacity: 0;
+}
+
+.footer .nav .nav-item.centerbutton .nav-link.active > span ion-icon.close {
+  opacity: 1;
+  transform: rotate(0deg);
+  -webkit-transform: rotate(0deg);
+  -moz-transform: rotate(0deg);
+  font-size: 22px;
+  color: white;
+}
+
+.menu-open .footer {
+  margin-bottom: -80px;
+}
+
+.footer-info {
+  padding: var(--padding) 0px;
+  line-height: 30px;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  padding-left: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link {
+    transition: none;
+  }
+}
+.nav-link:hover,
+.nav-link:focus {
+  color: #304fb5;
+}
+
+.nav-link.disabled {
+  color: #6c757d;
+  pointer-events: none;
+  cursor: default;
+}
+
+.nav-tabs {
+  border-bottom: 1px solid #dee2e6;
+}
+
+.nav-tabs .nav-link {
+  margin-bottom: -1px;
+  background: none;
+  border: 1px solid transparent;
+  border-top-left-radius: 0.25rem;
+  border-top-right-radius: 0.25rem;
+}
+
+.nav-tabs .nav-link:hover,
+.nav-tabs .nav-link:focus {
+  border-color: #e9ecef #e9ecef #dee2e6;
+  isolation: isolate;
+}
+
+.nav-tabs .nav-link.disabled {
+  color: #6c757d;
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-item.show .nav-link {
+  color: #495057;
+  background-color: #fff;
+  border-color: #dee2e6 #dee2e6 #fff;
+}
+
+.nav-tabs .dropdown-menu {
+  margin-top: -1px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.nav-pills .nav-link {
+  background: none;
+  border: 0;
+  border-radius: 0.25rem;
+}
+
+.nav-fill > .nav-link,
+.nav-fill .nav-item {
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+.nav-justified > .nav-link,
+.nav-justified .nav-item {
+  flex-basis: 0;
+  flex-grow: 1;
+  text-align: center;
+}
+
+.nav-fill .nav-item .nav-link,
+.nav-justified .nav-item .nav-link {
+  width: 100%;
+}
+
+.tab-content > .tab-pane {
+  display: none;
+}
+
+.tab-content > .active {
+  display: block;
+}
+
+.navbar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.navbar > .container,
+.navbar > .container-fluid,
+.navbar > .container-sm,
+.navbar > .container-md,
+.navbar > .container-lg,
+.navbar > .container-xl,
+.navbar > .container-xxl {
+  display: flex;
+  flex-wrap: inherit;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navbar-brand {
+  padding-top: 0.3125rem;
+  padding-bottom: 0.3125rem;
+  margin-right: 1rem;
+  font-size: 1.25rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar-nav {
+  display: flex;
+  flex-direction: column;
+  padding-left: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
+
+.navbar-nav .nav-link {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.navbar-nav .dropdown-menu {
+  position: static;
+}
+
+.navbar-text {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.navbar-collapse {
+  flex-basis: 100%;
+  flex-grow: 1;
+  align-items: center;
+}
+
+.navbar-toggler {
+  padding: 0.25rem 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  transition: box-shadow 0.15s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-toggler {
+    transition: none;
+  }
+}
+.navbar-toggler:hover {
+  text-decoration: none;
+}
+
+.navbar-toggler:focus {
+  text-decoration: none;
+  outline: 0;
+  box-shadow: 0 0 0 0.25rem;
+}
+
+.navbar-toggler-icon {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: middle;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100%;
+}
+
+.navbar-nav-scroll {
+  max-height: var(--bs-scroll-height, 75vh);
+  overflow-y: auto;
+}
+
+@media (min-width: 576px) {
+  .navbar-expand-sm {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .navbar-expand-sm .navbar-nav {
+    flex-direction: row;
+  }
+  .navbar-expand-sm .navbar-nav .dropdown-menu {
+    position: absolute;
+  }
+  .navbar-expand-sm .navbar-nav .nav-link {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+  .navbar-expand-sm .navbar-nav-scroll {
+    overflow: visible;
+  }
+  .navbar-expand-sm .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+  }
+  .navbar-expand-sm .navbar-toggler {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .navbar-expand-md {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .navbar-expand-md .navbar-nav {
+    flex-direction: row;
+  }
+  .navbar-expand-md .navbar-nav .dropdown-menu {
+    position: absolute;
+  }
+  .navbar-expand-md .navbar-nav .nav-link {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+  .navbar-expand-md .navbar-nav-scroll {
+    overflow: visible;
+  }
+  .navbar-expand-md .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+  }
+  .navbar-expand-md .navbar-toggler {
+    display: none;
+  }
+}
+@media (min-width: 992px) {
+  .navbar-expand-lg {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .navbar-expand-lg .navbar-nav {
+    flex-direction: row;
+  }
+  .navbar-expand-lg .navbar-nav .dropdown-menu {
+    position: absolute;
+  }
+  .navbar-expand-lg .navbar-nav .nav-link {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+  .navbar-expand-lg .navbar-nav-scroll {
+    overflow: visible;
+  }
+  .navbar-expand-lg .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+  }
+  .navbar-expand-lg .navbar-toggler {
+    display: none;
+  }
+}
+@media (min-width: 1200px) {
+  .navbar-expand-xl {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .navbar-expand-xl .navbar-nav {
+    flex-direction: row;
+  }
+  .navbar-expand-xl .navbar-nav .dropdown-menu {
+    position: absolute;
+  }
+  .navbar-expand-xl .navbar-nav .nav-link {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+  .navbar-expand-xl .navbar-nav-scroll {
+    overflow: visible;
+  }
+  .navbar-expand-xl .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+  }
+  .navbar-expand-xl .navbar-toggler {
+    display: none;
+  }
+}
+@media (min-width: 1400px) {
+  .navbar-expand-xxl {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .navbar-expand-xxl .navbar-nav {
+    flex-direction: row;
+  }
+  .navbar-expand-xxl .navbar-nav .dropdown-menu {
+    position: absolute;
+  }
+  .navbar-expand-xxl .navbar-nav .nav-link {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+  .navbar-expand-xxl .navbar-nav-scroll {
+    overflow: visible;
+  }
+  .navbar-expand-xxl .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+  }
+  .navbar-expand-xxl .navbar-toggler {
+    display: none;
+  }
+}
+.navbar-expand {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+
+.navbar-expand .navbar-nav {
+  flex-direction: row;
+}
+
+.navbar-expand .navbar-nav .dropdown-menu {
+  position: absolute;
+}
+
+.navbar-expand .navbar-nav .nav-link {
+  padding-right: 0.5rem;
+  padding-left: 0.5rem;
+}
+
+.navbar-expand .navbar-nav-scroll {
+  overflow: visible;
+}
+
+.navbar-expand .navbar-collapse {
+  display: flex !important;
+  flex-basis: auto;
+}
+
+.navbar-expand .navbar-toggler {
+  display: none;
+}
+
+.navbar-light .navbar-brand {
+  color: rgba(0, 0, 0, 0.9);
+}
+
+.navbar-light .navbar-brand:hover,
+.navbar-light .navbar-brand:focus {
+  color: rgba(0, 0, 0, 0.9);
+}
+
+.navbar-light .navbar-nav .nav-link {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.navbar-light .navbar-nav .nav-link:hover,
+.navbar-light .navbar-nav .nav-link:focus {
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.navbar-light .navbar-nav .nav-link.disabled {
+  color: rgba(0, 0, 0, 0.3);
+}
+
+.navbar-light .navbar-nav .show > .nav-link,
+.navbar-light .navbar-nav .nav-link.active {
+  color: rgba(0, 0, 0, 0.9);
+}
+
+.navbar-light .navbar-toggler {
+  color: rgba(0, 0, 0, 0.55);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.navbar-light .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%280, 0, 0, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.navbar-light .navbar-text {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.navbar-light .navbar-text a,
+.navbar-light .navbar-text a:hover,
+.navbar-light .navbar-text a:focus {
+  color: rgba(0, 0, 0, 0.9);
+}
+
+.navbar-dark .navbar-brand {
+  color: #fff;
+}
+
+.navbar-dark .navbar-brand:hover,
+.navbar-dark .navbar-brand:focus {
+  color: #fff;
+}
+
+.navbar-dark .navbar-nav .nav-link {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link:focus {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.navbar-dark .navbar-nav .nav-link.disabled {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.navbar-dark .navbar-nav .show > .nav-link,
+.navbar-dark .navbar-nav .nav-link.active {
+  color: #fff;
+}
+
+.navbar-dark .navbar-toggler {
+  color: rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.navbar-dark .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.navbar-dark .navbar-text {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.navbar-dark .navbar-text a,
+.navbar-dark .navbar-text a:hover,
+.navbar-dark .navbar-text a:focus {
+  color: #fff;
+}
+
+.btn-icon-text {
+  padding: 0;
+}
+
+.social a {
+  font-size: 18px;
+  display: inline-block;
+  background: #fff;
+  color: var(--theme-color);
+  line-height: 1;
+  padding: 8px 0;
+  margin-right: 10px;
+  border-radius: 50%;
+  text-align: center;
+  width: 36px;
+  height: 36px;
+  transition: 0.3s;
+  box-shadow: rgba(0, 0, 0, 0.4) 0px 30px 90px;
+}
+
+.justify-content-between {
+  justify-content: space-between !important;
+}
+
+.icon-opcion {
+  font-size: 2.7rem;
+  color: var(--ion-color-primary);
+}
+
+.icon-opcion-col {
+  height: 50%;
+  min-height: 200px;
+  justify-content: center !important;
+  align-content: center !important;
+  display: grid !important;
+  justify-items: center !important;
+}
+
+.logo-bagsmall {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 25px !important;
+  height: 25px !important;
+}
+
+.logo-bagsmall {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px !important;
+  height: 30px !important;
+}
+
+.logo-bagslide {
+  width: auto;
+  height: 85px !important;
+  margin: 0 auto !important;
+}
+
+.item-expand {
+  position: relative;
+  width: 100%;
+  max-height: 60px;
+  transition: max-height 0.1s ease-out;
+  overflow: hidden;
+}
+
+.item-expand.inactive:after {
+  content: "";
+  position: absolute;
+  bottom: 0px;
+  left: 0;
+  height: 10px;
+  width: 100%;
+  display: block;
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, #f1dfdf 100%);
+}
+
+.item-expand.active {
+  max-height: 260px;
+  transition: max-height 0.3s ease-out;
+}
+
+.item-expand-footer i {
+  margin-right: 3px;
+}
+
+.page-cuponesD .posterminos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.page-cuponesD .cupontextbutton {
+  font-size: 11px;
+  position: absolute;
+  top: -5px;
+  right: 10px;
+}
+.page-cuponesD .innerhtmls {
+  object-fit: cover;
+  overflow: auto;
+  height: auto;
+  background-color: #f1f1f1;
+  width: auto;
+  /* Safari/Chrome, other WebKit */
+  /* Firefox, other Gecko */
+  box-sizing: border-box;
+  /* Opera/IE 8+ */
+  padding: 8px;
+}
+.page-cuponesD .vertical-align-content-cupon > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.page-cuponesD .vertical-align-content-cupon > img {
+  padding-top: 30%;
+  height: 30vh;
+  width: auto;
+  margin: auto;
+  display: block;
+}
+.page-cuponesD .vertical-align-content-cupon > p {
+  color: #000000;
+  font-weight: 400;
+  text-align: center;
+}
+
+.page-formReportModal .imgsize {
+  height: 100%;
+  width: 100%;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+.page-formReportModal .labelsize {
+  font-size: 16px !important;
+}
+.page-formReportModal .vertical-align-content-imgmiss > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.page-formReportModal .vertical-align-content-imgmiss > img {
+  padding-top: 30%;
+  height: 30vh;
+  width: auto;
+  margin: auto;
+  display: block;
+}
+.page-formReportModal .vertical-align-content-imgmiss > p {
+  color: #000000;
+  font-weight: 400;
+  text-align: center;
+}
+
+.d-sm-block {
+  display: none !important;
+}
+
+.color-progreso-rojo {
+  background-color: #222428 !important;
+  border-radius: 5px !important;
+  margin-left: 5px;
+}
+
+.color-progreso-amarillo {
+  background-color: #ddd339 !important;
+  color: #212121 !important;
+  border-radius: 5px !important;
+  margin-left: 5px;
+}
+
+.color-progreso-verde {
+  background-color: #0eb134 !important;
+  color: #222428;
+  border-radius: 5px !important;
+  margin-left: 5px;
+}
+
+@media (max-width: 320px) {
+  .mp-xs {
+    padding: 0px !important;
+    margin: 0px !important;
+  }
+}
+@media (min-width: 768px) {
+  .margin-sm {
+    margin: 0 4rem !important;
+  }
+  .margin-sm-2 {
+    margin: 1rem 7rem !important;
+  }
+  .margin-sm-nip {
+    margin: 0 10rem !important;
+  }
+  .margin-sm-compras {
+    margin: 15px 10rem !important;
+  }
+  .nip-page .nip-password img {
+    width: 44% !important;
+  }
+  .d-sm-block {
+    display: block !important;
+  }
+  .pt-sm-2 {
+    padding-top: 2rem;
+  }
+  .m-sm-button {
+    margin: 0 30% !important;
+  }
+  .page-cuponesD .vertical-align-content-cupon > img {
+    padding-top: 10%;
+  }
+  .list-card3 ion-card {
+    width: 40%;
+  }
+}
+@media (min-width: 1024px) {
+  .margin-sm {
+    margin: 0 15rem !important;
+  }
+  .margin-sm-2 {
+    margin: 1rem 15rem !important;
+  }
+  .list-card2 ion-card {
+    width: 36% !important;
+  }
+  .list-card3 ion-card {
+    width: 30% !important;
+  }
+  .margin-sm-nip {
+    margin: 0 17rem !important;
+  }
+  .nip-page .nip-password img {
+    width: 70% !important;
+  }
+  .margin-sm-2.infobox {
+    margin: 1rem 15rem !important;
+    width: auto !important;
+  }
+}
+@media screen and (min-width: 1025px) and (orientation: landscape) {
+  .margin-sm-nip {
+    margin: 0 25rem !important;
+  }
+  .list-card2 ion-card {
+    width: 28% !important;
+  }
+  .list-card3 ion-card {
+    width: 21% !important;
+  }
+  .margin-sm {
+    margin: 0 20rem !important;
+  }
+  .margin-sm-2.infobox {
+    margin: 1rem 23rem !important;
+    width: auto !important;
+  }
+  .margin-sm-2 {
+    margin: 1rem 25rem !important;
+  }
+}
+@media screen and (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+  .home-image {
+    height: auto !important;
+  }
+}
+@media only screen and (min-device-width: 768px) and (max-device-width: 800px) and (orientation: landscape) and (-webkit-min-device-pixel-ratio: 1) {
+  .home-image {
+    height: 80% !important;
+  }
+}
+@media only screen and (min-device-width: 834px) and (max-device-width: 1112px) and (-webkit-min-device-pixel-ratio: 2) {
+  .home-image {
+    height: 60% !important;
+  }
+}
+@media only screen and (min-device-width: 320px) and (max-device-height: 737px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+  .home-image {
+    height: 55% !important;
+  }
+}
+@media (min-width: 1400px) {
+  .nip-page .nip-password img {
+    width: 25% !important;
+  }
+  .nip {
+    max-width: 1200px !important;
+    align-self: center;
+  }
+}
+.breadcrumbsiprel {
+  position: relative;
+  top: -14px;
+  list-style: none;
+  border-radius: 0 0 8px 8px;
+  font-weight: normal;
+  overflow: hidden;
+}
+.breadcrumbsiprel li {
+  position: relative;
+  left: -35px;
+  display: inline-block;
+}
+.breadcrumbsiprel a {
+  color: #bebdbc;
+  text-decoration: none;
+  font-size: 10px;
+}
+.breadcrumbsiprel .activelast {
+  text-decoration: none;
+  font-size: 12px;
+}
+.breadcrumbsiprel .ion-chevron-right {
+  padding: 0 3px;
+  font-size: 9px;
+}
+
+.loader-cube-wrap {
+  align-self: flex-end;
+  animation-duration: 2s;
+  animation-iteration-count: infinite;
+  height: 200px;
+  margin: 0 auto 0 auto;
+  transform-origin: bottom;
+  position: relative;
+  width: 200px;
+}
+
+.loader-cube-wrap img {
+  max-width: 100%;
+}
+
+.loader-cube-animate {
+  animation-name: cubeanimate;
+  animation-timing-function: cubic-bezier(0.28, 0.84, 0.42, 1);
+}
+
+.notificacion1 {
+  animation: pulse-notification 1s infinite, pulse 1s infinite;
+}
+
+.notificacionCupon {
+  animation: pulse-notification 1s infinite, pulse 1s infinite;
+}
+
+.notificacion0 {
+  animation: none;
+}
+
+@keyframes cubeanimate {
+  0% {
+    transform: scale(1, 1) translateY(0);
+  }
+  10% {
+    transform: scale(1.1, 0.9) translateY(0);
+  }
+  30% {
+    transform: scale(0.9, 1.1) translateY(-30px);
+  }
+  50% {
+    transform: scale(1.05, 0.95) translateY(0);
+  }
+  57% {
+    transform: scale(1, 1) translateY(-7px);
+  }
+  64% {
+    transform: scale(1, 1) translateY(0);
+  }
+  100% {
+    transform: scale(1, 1) translateY(0);
+  }
+}
+@keyframes bell {
+  0% {
+    transform: rotate(0);
+  }
+  10% {
+    transform: rotate(30deg);
+  }
+  20% {
+    transform: rotate(0);
+  }
+  80% {
+    transform: rotate(0);
+  }
+  90% {
+    transform: rotate(-30deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes pulse-notification {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--ion-color-secondary-rgb), 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 30px rgba(var(--ion-color-secondary-rgb), 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(12, 90, 219, 0);
+  }
+}
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.pulse {
+  animation-name: pulse;
+}
+
+/*.ios ion-menu.menu-enabled, .ios ion-menu.menu-enabled, .ios ion-modal.show-page, .ios ion-app {
+  margin-top: constant(safe-area-inset-top); // for ios 11.1
+  margin-top: env(safe-area-inset-top); // for ios 11.2 and onwards
+  margin-bottom: env(safe-area-inset-bottom);
+  height: calc(100% - constant(safe-area-inset-top));
+  height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}*/
+.ios ion-header {
+  margin-top: constant(safe-area-inset-top);
+  margin-top: env(safe-area-inset-top);
+  /* Android 15 a veces da 0 por un rato y los botones de arriba quedan bajo la barra de estado, sin poder
+     tocarse: --app-zona-arriba es la mayor zona segura vista (services/ui/zona-segura.service.ts). */
+  margin-top: max(env(safe-area-inset-top), var(--app-zona-arriba, 0px));
+}
+
+.ios .footer {
+  padding-bottom: var(--ion-safe-area-bottom, 0);
+  padding-bottom: constant(--ion-safe-area-bottom, 0);
+}
+
+.ios app-banks ion-card {
+  margin: 16px;
+}
+
+.card-icon {
+  display: flex;
+  flex: 0 0 45%;
+  max-width: 45%;
+  padding: 5px 0;
+  align-self: center;
+}
+
+.card-title {
+  display: flex;
+  flex: 0 0 50%;
+  max-width: 50%;
+  padding: 5px 0;
+  align-self: center;
+}
+
+@media only screen and (min-width: 768px) {
+  .home-image {
+    height: calc(100% - 300px);
+  }
+  .page-slides .btnSiguientesiprel, .page-slides .btnSaltarsiprel {
+    color: #000 !important;
+  }
+  .list-card2 ion-card {
+    border-radius: 10px !important;
+    height: 100%;
+    width: 43%;
+    margin: 25px auto;
+    padding: 10px;
+    border-radius: 4px;
+  }
+  .card-icon {
+    display: flex;
+    flex: 0 0 35%;
+    max-width: 45%;
+    padding: 5px 0;
+    align-self: center;
+  }
+  .slide {
+    width: 400px !important;
+    height: 200px !important;
+  }
+  .page-formReportModal .imgsize {
+    width: 40% !important;
+  }
+}
+/*****************
+
+Estilos taecel
+
+**/
+body {
+  color: #0a0b0c;
+  background-attachment: fixed;
+}
+
+.ion-page {
+  background: rgba(255, 255, 255, 0);
+}
+
+ion-item {
+  padding: 5px;
+  --color: #292121;
+}
+
+ion-popover {
+  --background: rgb(255, 255, 255);
+  --backdrop-opacity: 0.6;
+}
+
+ion-popover ion-content {
+  --background: rgb(255, 255, 255);
+}
+
+ion-popover ion-content ion-list {
+  background: #ffffff !important;
+}
+
+.passwordIcon2 {
+  font-size: 1.5rem !important;
+  position: absolute !important;
+  top: 32px !important;
+  margin: 0 auto !important;
+  z-index: 3;
+  right: 5%;
+  color: #111111;
+}
+
+.position-label-inside {
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+}
+
+ion-item.item-has-focus {
+  color: inherit;
+}
+
+ion-input, ion-textarea {
+  z-index: 0;
+}
+
+ion-item.input {
+  --background: #fff !important;
+  --border-radius: 10px;
+  --color: black !important;
+  --border-color: transparent !important;
+  line-height: 14px !important;
+  height: auto;
+}
+
+.item-label-floating .sc-ion-input-ios-h {
+  padding: 0;
+}
+
+.item-has-focus.label-floating.sc-ion-label-ios-h, .item-has-focus .label-floating.sc-ion-label-ios-h, .item-has-placeholder.sc-ion-label-ios-h:not(.item-input).label-floating, .item-has-placeholder:not(.item-input) .label-floating.sc-ion-label-ios-h, .item-has-value.label-floating.sc-ion-label-ios-h, .item-has-value .label-floating.sc-ion-label-ios-h {
+  padding-top: 7px;
+}
+
+ion-item.item.native {
+  padding-left: 12px;
+}
+
+ion-input.inputs,
+ion-textarea.inputs {
+  --background: #fff !important;
+  --border-radius: 10px;
+  border-radius: 10px;
+  --color: black !important;
+  --padding-start: 15px !important;
+  --padding-top: 1rem !important;
+  --padding-bottom: 0.75rem !important;
+  margin-top: 0.6rem;
+  --border-color: #dadff6 !important;
+  line-height: 31px !important;
+  height: auto;
+  border: 1px solid #ced4da;
+}
+
+ion-select.inputs {
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  padding: 0.5rem !important;
+  height: auto;
+  border-color: #dadff6 !important;
+  border: 1px solid #ced4da !important;
+}
+
+toolbar-background {
+  --background: #ecf0fa !important;
+  --border-color: #ecf0fa !important;
+  padding-top: 15px;
+  --padding-bottom: 15px;
+  --padding-start: 15px;
+  --padding-end: 15px;
+}
+
+ion-select.expand-select {
+  width: 100% !important;
+  font-size: 100%;
+  align-content: center;
+}
+
+footer-ios ion-toolbar {
+  --background: #ecf0fa !important;
+}
+
+.cardbordersiprel {
+  border-style: groove;
+  border-width: 3px;
+  border-left-color: #f50e45;
+  border-right-color: transparent;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  box-shadow: 5px 5px 11px -5px rgba(0, 0, 0, 0.63);
+  margin-bottom: 10px;
+}
+
+.iconclassInfo {
+  color: #e2b900;
+}
+
+.theme-bg {
+  background-color: rgb(240, 26, 49);
+  background: linear-gradient(150deg, rgb(224, 12, 46) 26%, rgb(240, 26, 49) 61%, rgb(245, 37, 46) 100%);
+  color: #ffffff !important;
+}
+
+#main-menu {
+  --background: linear-gradient(150deg,rgba(224,12,46,1) 26%,rgba(240,26,49,1) 61%,rgba(245,37,46,1) 100%);
+  background-position: bottom center;
+  color: #ffffff;
+}
+
+.md .menu-taecel ion-icon {
+  color: rgb(255, 255, 255);
+}
+
+.text-taecel {
+  color: #000000 !important;
+  font-size: 25px;
+}
+
+:host(.ion-color:not(.item-fill-solid):not(.item-fill-outline)) .item-native {
+  color: #000000 !important;
+}
+
+.text-user-taecel {
+  color: #000000 !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+}
+
+ion-buttons {
+  background-color: #fff;
+  color: #9f0909;
+  border-radius: 12px;
+}
+
+.btn2-taecel {
+  color: #fff;
+  background-color: #e72b2b !important;
+  border-radius: 10px;
+}
+
+.btn-taecel {
+  background-color: #9f0909 !important;
+  color: #fff;
+}
+
+.nip-page {
+  background-color: var(--ion-background-color);
+}
+.nip-page .nip ion-icon {
+  --ion-color-base: #e81b16 !important;
+  color: #e81b16 !important;
+  font-size: 38px;
+}
+.nip-page .nip ion-item {
+  font-weight: 500;
+  border: 0;
+  border-width: 2px;
+  border-radius: 10px;
+  --ion-item-background: inerith !important;
+  --ion-color-contrast: #e81b16 !important;
+  --ion-item-border-color: transparent !important;
+  --inner-border-width: 0px !important;
+  font-size: 38px;
+  text-align: center;
+  align-items: center;
+  align-self: center;
+  align-content: center;
+  justify-content: center;
+  justify-items: center;
+  display: grid;
+}
+.nip-page .nip .text-nip-taecel ion-item {
+  --color: #e81b16 !important;
+  --ion-color-base: none !important;
+  box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+  background: white;
+}
+.nip-page .nip-password ion-item {
+  font-weight: 600;
+  font-size: 280%;
+  --background-color: transparent;
+}
+.nip-page .nip-password img {
+  height: auto !important;
+  width: 100% !important;
+}
+
+.nip2-page .nip ion-item {
+  font-weight: 500;
+  font-size: 280%;
+  border: outset;
+  border-width: 2px;
+  border-radius: 10px 10px 10px 10px;
+}
+.nip2-page .nip .text-nip-taecel ion-item {
+  color: #e81b16;
+}
+.nip2-page .nip-password ion-item {
+  font-weight: 600;
+  font-size: 280%;
+  --background: transparent;
+}
+.nip2-page .nip-password img {
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.nip3-page .nip ion-item {
+  font-weight: 500;
+  font-size: 280%;
+  border: outset;
+  border-width: 2px;
+  border-radius: 10px 10px 10px 10px;
+}
+.nip3-page .nip .text-nip-taecel ion-item {
+  color: #e81b16;
+}
+.nip3-page .nip-password ion-item {
+  font-weight: 600;
+  font-size: 280%;
+  --background: transparent;
+}
+.nip3-page .nip-password img {
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.cuenta a {
+  color: rgba(173, 32, 32, 0.986) !important;
+}
+
+.border-bottom {
+  border-bottom: 1px solid #dadff6;
+}
+
+.footer .nav .nav-item.centerbutton .nav-link .nav-menu-popover {
+  height: auto;
+  padding: 15px;
+  border-radius: 15px;
+  background-color: #f0f0f0;
+  color: #1b1c1d;
+  position: absolute;
+  bottom: 99%;
+  width: 320px;
+  left: -160px;
+  margin-left: 38px;
+  display: none;
+}
+
+.footer .nav .nav-item.centerbutton .nav-link.active {
+  background: #f0f0f0;
+}
+
+.footer .nav .nav-item.centerbutton .nav-link.active::after {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  background-image: radial-gradient(ellipse at 0% 100%, transparent 0%, transparent 70%, #f0f0f0 72%);
+}
+
+.footer .nav .nav-item.centerbutton .nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  background-image: radial-gradient(ellipse at 100% 100%, transparent 0%, transparent 70%, #f0f0f0 72%);
+}
+
+.nav-link {
+  display: block;
+  padding: 0.5rem 1rem;
+  color: #3c63e2;
+  text-decoration: none;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+  color: #fff;
+  background-color: #3c63e2;
+}
+
+.btn-icon-text ion-icon {
+  line-height: 58px;
+  display: inline-block;
+  vertical-align: middle;
+  font-size: 32px;
+  border-radius: 15px;
+  background-color: #f0d4d4;
+  color: #d10000;
+  margin-bottom: 2px;
+  padding: 10px;
+}
+
+.btn-icon-text span {
+  display: block !important;
+  text-transform: none;
+  font-size: 12px;
+  line-height: 18px;
+  color: rgba(1, 1, 1, 0.65);
+}
+
+.theme-radial-gradient {
+  background-color: #222428;
+  background: linear-gradient(151deg, #222428 32%, #535353 100%);
+  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#57bdff", endColorstr="#4f77fb", GradientType=1);
+  box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.1);
+}
+
+.calendar {
+  background: white;
+  border-radius: 12px;
+}
+
+.calendar p.title {
+  border-bottom: 2px solid #f8e9e9;
+}
+
+.labelsize {
+  font-size: 16px !important;
+}
+.labelsize ion-icon {
+  color: #ad0000;
+}
+
+.item-expand-footertaecel {
+  color: #c6211d;
+  margin-top: 3px;
+}
+
+app-slides swiper-container {
+  --swiper-pagination-color:#fff;
+}
+app-slides swiper-slide img {
+  max-height: 80%;
+}
+app-slides .bg-slider {
+  background-image: url('bgslider.webp');
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: top;
+  width: 100%;
+  height: 100%;
+}
+@media screen and (max-width: 768px) {
+  app-slides .bg-slider {
+    background-image: url('bgsliderm.webp');
+  }
+}
+
+app-inicio swiper-container {
+  padding-bottom: 20px;
+}
+app-inicio swiper-slide img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  border-radius: 12px;
+}
+
+swiper-slide {
+  display: flex;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+}
+
+.bg-taecel {
+  --background: #ce001c;
+}
+
+ion-modal {
+  --ion-background-color: #ffeded;
+}
+
+swiper-slide img {
+  border-radius: 12px;
+}
+
+.swiper-horizontal > .swiper-pagination-bullets, .swiper-pagination-bullets.swiper-pagination-horizontal {
+  bottom: 0 !important;
+}
+
+swiper-container {
+  --swiper-pagination-color:#000;
+}
+
+.fs-16 {
+  font-size: 16px;
+}
+
+/* Mis Usuarios */
+.user-options {
+  position: absolute;
+  top: 10px;
+  right: 0px;
+  z-index: 2;
+}
+
+ion-list.list-items ion-item {
+  font-size: 15px;
+}
+
+.red-badge {
+  font-size: 9px;
+  position: absolute;
+  bottom: 1rem;
+  left: 0.1rem;
+  white-space: nowrap;
+  width: 20%;
+}
+
+.red-help {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+}
+
+.red-usuario {
+  overflow: hidden;
+  width: 70%;
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.red-input {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  color: #000;
+}
+
+.fs-13 {
+  font-size: 13px !important;
+}
+
+.fs-11 {
+  font-size: 11px;
+}
+
+.d-flex-red {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+}
+
+.d-flex-red ion-icon {
+  font-size: 1.9rem;
+}
+
+.d-flex {
+  display: flex;
+}
+
+.red-card {
+  margin: 5px 15px;
+}
+
+.red-note {
+  font-size: 13px;
+  padding: 5px;
+}
+
+.fiscales-badge {
+  font-size: 10px;
+  position: absolute;
+  bottom: 0.4rem;
+  left: 0.1rem;
+  white-space: nowrap;
+  width: 20%;
+}
+
+ion-button.bluetooth { /* azul #0082FC daba 3.75:1 */
+  --background: transparent;
+  --background-hover: #0062C4;
+  --background-activated: #0062C4;
+  --background-focused: #0062C4;
+  --color: #0062C4;
+  --border-radius: 10px;
+  --border-color: #0062C4;
+  --border-style: solid;
+  --border-width: 1px;
+  /* --box-shadow: 0 2px 6px 0 rgb(0, 0, 0, 0.25); */
+  --ripple-color: #0062C4;
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+}
+
+@media screen and (min-width: 768px) and (orientation: landscape) {
+  .red-badge, .fiscales-badge {
+    width: 15%;
+  }
+}
+body.scanner-active {
+  visibility: hidden;
+  --background: transparent;
+  --ion-background-color: transparent;
+}
+
+.whatsapp {
+  background: #15803d; /* antes #2dd36f (1.97:1 con texto blanco) */
+  color: #ffffff;
+}
+
+.alert-info {
+  color: #055160;
+  background-color: #ffffff;
+  border: 2px solid #b6effb;
+  padding: 15px;
+  border-radius: 12px;
+  font-size: small;
+}
+
+.carrier-logo {
+  width: 40px; /* Ajusta el tamaño según sea necesario */
+  margin-right: 4px; /* Espacio entre el logo y el nombre */
+}
+
+.custom-datetime {
+  width: 100%;
+}
+
+.motivo {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+}
+
+.modal-calendar {
+  --width: 300px;
+}
+
+/* Correcciones de accesibilidad (auditoría visual 2026-11). Va al final: gana a lo anterior. */
+/* =====================================================================
+   accesibilidad.scss — Correcciones de la auditoría visual 2026-11,
+   COMPARTIDAS por las 3 marcas. Se importa al FINAL de cada *_global.scss
+   para ganarle a las reglas de la marca sin usar !important.
+   Criterios: táctil ≥44 pt (iOS) / 48 dp (Android), contraste ≥4.5:1,
+   nada interactivo debajo de las barras del sistema.
+   ===================================================================== */
+/* --- Barras del sistema --------------------------------------------------
+   Android 15/16 (targetSdk 36) dibuja de borde a borde y el iPhone tiene el
+   indicador de inicio: lo último del contenido ("Salir" del ticket, la tecla 0
+   del NIP, "Agregar"…) y los botones flotantes quedaban debajo. El encabezado
+   ya respeta la barra de estado (.ios ion-header en *_global.scss). */
+ion-content::part(scroll) {
+  padding-bottom: calc(var(--padding-bottom, 0px) + var(--offset-bottom, 0px) + var(--ion-safe-area-bottom, 0px));
+}
+
+/* Pantallas con pestañas (app-tabs): la barra es fija y lo último quedaba debajo
+   de ella y del círculo central (sobresale hasta 80 px). max(): las que ya
+   reservan el pie (bag-list, consult-reports) no suman dos veces; Ayuda ya deja
+   6rem al final. Sin :has() (iOS < 15.4, WebView < 105) se ve como antes. */
+.ion-page:has(> app-tabs):not(app-help) > ion-content::part(scroll) {
+  padding-bottom: calc(max(var(--padding-bottom, 0px) + var(--offset-bottom, 0px), 96px) + var(--ion-safe-area-bottom, 0px));
+}
+
+/* Pies sin ion-toolbar (teclado del NIP): Ionic solo deja el espacio del
+   sistema cuando el pie lleva toolbar. */
+ion-footer.nip-page {
+  padding-bottom: var(--ion-safe-area-bottom, 0px);
+}
+
+ion-fab.fab-vertical-bottom {
+  bottom: calc(10px + var(--ion-safe-area-bottom, 0px));
+}
+
+/* --- Áreas táctiles -------------------------------------------------------
+   Donde el diseño no admite crecer, se amplía solo la zona que recibe el
+   toque con un pseudo-elemento transparente (no cambia lo que se ve). */
+/* Ancla del área invisible. :where() = especificidad 0: si el elemento ya
+   tiene posición propia (p. ej. el "?" de Mi red es absolute), se respeta. */
+:where(.u-area-tactil, .passwordIcon, .passwordIcon2, ion-button.button-small) {
+  position: relative;
+}
+
+.u-area-tactil,
+.passwordIcon,
+.passwordIcon2 {
+  contain: none; /* ion-icon trae contain: strict, que recorta el ::after y su toque */
+  overflow: visible;
+  z-index: 2; /* que el área ampliada quede encima del ion-item vecino */
+}
+
+.u-area-tactil::after,
+.passwordIcon::after,
+.passwordIcon2::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 48px);
+  height: max(100%, 48px);
+  transform: translate(-50%, -50%);
+}
+
+/* Ojo de la contraseña: el ion-item recorta lo que sale de su borde; 8 px más
+   abajo para que el área de 48 quepa completa. */
+ion-item:has(.passwordIcon),
+ion-item:has(.passwordIcon2) {
+  --inner-padding-bottom: 8px;
+}
+
+/* Enlaces que funcionan como botón ("¿Olvidaste tu contraseña?", "Copiar"…). */
+.u-enlace-accion {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 4px;
+  cursor: pointer;
+}
+
+/* "Copiar" dentro de un renglón de texto (Cuentas bancarias): se ve como antes,
+   sin cambiar el alto del renglón (con 48 la lista se separaba). El toque crece a
+   los lados y solo la mitad del espacio entre renglones, para no pisar el "Copiar"
+   de al lado. */
+.u-enlace-accion.u-enlace-en-linea {
+  display: inline;
+  position: relative;
+  min-height: 0;
+  padding-inline: 0;
+}
+
+.u-enlace-en-linea::after {
+  content: "";
+  position: absolute;
+  inset: -3px -12px;
+}
+
+/* Botones del encabezado ($, campana, cerrar, limpiar, regresar, menú).
+   Clase .in-toolbar: ion-buttons fija min-height 32 con .sc-ion-buttons-ios-s. */
+ion-toolbar ion-buttons ion-button.in-toolbar,
+ion-toolbar ion-back-button.in-toolbar,
+ion-toolbar ion-menu-button.in-toolbar {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+/* Botones normales: al menos 48 de alto ("%" de Mi red medía 24, los
+   "Continuar" redondos 47). */
+ion-button:not(.button-small):not(.in-toolbar):not(.in-buttons) {
+  min-height: 48px;
+}
+
+/* Botones pequeños (size="small"): suben a 36 y el toque cubre 48 con un
+   área invisible. */
+ion-button.button-small:not(.in-buttons) {
+  min-height: 36px;
+}
+
+ion-button.button-small::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 48px);
+  height: max(100%, 48px);
+  transform: translate(-50%, -50%);
+}
+
+/* Grupos de botones de ícono fuera del encabezado (p. ej. + y × de Horarios):
+   tamaño real de 48, sin área invisible, para que dos botones juntos no se
+   encimen (tocar cerca de "+" no debe borrar un horario). */
+ion-buttons ion-button.in-buttons:not(.in-toolbar) {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+ion-buttons ion-button.button-small::after {
+  content: none;
+}
+
+/* Botones dentro de un renglón ("Información", "%" de la comisión…): Ionic
+   los hace chicos y el renglón recorta cualquier área invisible. Lo mismo el
+   "?" de Mi red, que va en la esquina de una tarjeta. Más especificidad que
+   la regla de los chicos para ganarle. */
+ion-item ion-button.button:not(.in-toolbar),
+ion-button.red-help.button:not(.in-toolbar) {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+ion-segment-button {
+  min-height: 48px;
+}
+
+/* Botones de alerta: el modo iOS los deja en 44 también en Android. */
+ion-alert .alert-button-group .alert-button {
+  min-height: 48px;
+}
+
+/* Rojo de "Eliminar", "Cambiar de cuenta"…: el de peligro da 3.9:1 sobre el
+   fondo de la alerta (#d1d8e9). Con .alert-button-group también al presionar. */
+ion-alert .alert-button-group .alert-button.alert-button-role-destructive {
+  color: #a31515;
+}
+
+/* Opciones de un botón flotante (Mi red, Consulta de ventas): 40 en modo iOS. */
+ion-fab-list ion-fab-button {
+  width: 48px;
+  height: 48px;
+}
+
+/* Chips que son botones (Centro de ayuda, Contactar a Ventas). */
+ion-chip.u-chip-boton {
+  min-height: 48px;
+}
+
+/* Íconos de contacto de la bienvenida. */
+.social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+}
+
+ion-textarea .native-textarea {
+  min-height: 48px;
+}
+
+/* Solo el checkbox moderno (con texto propio): en el antiguo (.legacy-checkbox)
+   el cuadrito mide el 100 % del alto del control y con 48 se estiraba en óvalo
+   (Verifique los Datos). Ahí el toque lo recibe el renglón, que ya mide más de 48. */
+ion-item ion-checkbox:not(.legacy-checkbox),
+ion-toggle:not(.legacy-toggle) {
+  min-height: 48px;
+}
+
+/* --- Contraste ------------------------------------------------------------ */
+/* ion-note sin color usa #a0a6b3 por defecto (2.4:1). */
+ion-note:not(.ion-color) {
+  --color: #5a6273;
+}
+
+/* Subtítulos de tarjeta ("Saldos Disponibles"): gris de Ionic a 3.9:1. */
+ion-card-subtitle:not(.ion-color) {
+  --color: #4b5262;
+}
+
+/* Segunda línea de los ion-label (p. ej. datos de Mi perfil): Ionic iOS usa
+   negro al 40 % (2.6:1). Solo los <p> sin clase ni estilo propio. */
+.sc-ion-label-ios-s p:not([class]):not([style]) {
+  color: #5a6273;
+}
+
+/* Pestañas de Cupones: 10 px y gris claro de Ionic. */
+ion-tab-button {
+  --color: #4b5262;
+  font-size: 12px;
+}
+
+/* Texto blanco sobre un color de marca que da entre 3:1 y 4.5:1: en negritas
+   y a ≥18.7 px cuenta como texto grande (mínimo 3:1) sin cambiar la marca. */
+.u-texto-grande,
+[class*=btn2-] h5,
+[class*=btn2-] h6 {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+/* --- Botones y avisos ----------------------------------------------------- */
+/* mensajeAlert cambia <br> por salto de línea; sin esto se juntaban. */
+ion-alert .alert-message {
+  white-space: pre-line;
+}
+
+.btn-default {
+  text-transform: none;
+}
+
+/* Presionado: el fondo pasaba a blanco y el ícono blanco desaparecía. Los de
+   una lista (fondo claro, ícono oscuro) se quedan como estaban. */
+ion-fab-button:not(.fab-button-in-list) {
+  --background-activated: var(--ion-color-primary-shade);
+}
+
+/* "×" del aviso de notificación: al tocarla quedaba blanca sobre blanco. */
+.modal_content .btn-close:active {
+  color: #000;
+  opacity: 0.6;
+}
+
+/* Pestaña activa: sin este valor tomaba el color del texto, igual que las
+   demás. :where() deja que la marca lo cambie en su body (taecel). */
+:where(body) {
+  --footer-text-active: var(--ion-color-primary);
+}
+
+app-tabs .nav-link.tab-selected .nav-text {
+  font-weight: 700;
+}
+
+/* --- Títulos del encabezado ------------------------------------------------
+   El modo iOS reserva 90 px por lado y a 360 px se cortaban 30 títulos
+   ("Configuración Fact…"). 56 px = botón de 48 + aire. */
+ion-toolbar ion-title.title-default {
+  padding-inline: 56px;
+}
+
+/* Encabezados con dos botones del mismo lado (Compras: calendario y buscar). */
+ion-toolbar ion-title.title-default.u-titulo-2-botones {
+  padding-inline: 104px;
+}
+
+/* --- Tablet / iPad ---------------------------------------------------------
+   Las 3 marcas se instalan en iPad y tabletas: a partir de 700 px el
+   contenido y sus botones comparten un ancho máximo centrado (antes la
+   tarjeta del ticket medía ~400 px y "Salir" iba de orilla a orilla). */
+@media (min-width: 700px) {
+  ion-content > :not(ion-fab):not(ion-refresher):not(ion-infinite-scroll):not(swiper-container) {
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+/* --- Estado vacío (catálogo que no llegó, categoría sin compañías) -------- */
+.u-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 16px;
+  text-align: center;
+  color: #5a6273;
+}
+
+.u-vacio ion-icon {
+  font-size: 40px;
+}
+
+.u-vacio p {
+  margin: 0;
+  max-width: 32ch;
+}
+
+/*# sourceMappingURL=styles.css.map*/

@@ -1,0 +1,145 @@
+{
+  "LANGUAGE": "en",
+  "LANGUAGE_EN": "English",
+  "LANGUAGE_ES": "Spanish",
+  "SHORT_LANGUAGE_EN": "EN",
+  "SHORT_LANGUAGE_ES": "ES",
+  "MENU" : {
+    "HOME": "Home",
+    "PROFILE": "Profile",
+    "BUSINESS": "Business data",
+    "NETWORK": "My network",
+    "SCHEDULE": "Schedule recharge",
+    "CONFIG": {
+      "TITLE": "Settings",
+      "USERS": "My users",
+      "COMMISIONS": "Commisions",
+      "TIME_SESSION": "Time session",
+      "CHANGE_NIP": "Change NIP",
+      "PRINTERS": "Printers",
+      "AMOUNTS": "Amounts",
+      "DELETE_ACCOUNT": "Delete account"
+    },
+    "INVITATIONS": "Invita un amigo",
+    "HELP": "Help",
+    "CHANGE_ACCOUNT": "Change account",
+    "TERMS": "Terms and conditions",
+    "LOGOUT": "Logout"
+  },
+  "HOME": {
+    "SELL": "Sell now",
+    "REPORT_BUY": "Report purchase",
+    "SALES": "View sales",
+    "PURCHASES": "View purchases",
+    "DEPOSIT": "Where to deposit",
+    "CHANGE_LANGUAGE": "Change language"
+  },
+  "TABS":{
+    "HOME": "Home",
+    "FAVORITES": "Favorites",
+    "CUPONS": "Cupons",
+    "HELP": "Help"
+  },
+  "BUTTONS":{
+    "CANCEL": "Cancel",
+    "SAVE": "Save",
+    "DELETE": "Delete",
+    "ACCEPT": "Accept",
+    "VALIDATE": "Validate",
+    "UPDATE": "Update",
+    "SEARCH": "Search",
+    "ADD": "Add",
+    "CLOSE": "Close",
+    "SEND": "Send",
+    "EDIT": "Edit",
+    "WARNING": "Warning!"
+  },
+  "INPUTS": {
+    "NAME": "Name",
+    "LAST_NAME": "Apellidos",
+    "EMAIL": "Correo",
+    "PHONE": "Teléfono",
+    "CHANGE_PASSWORD": "Change password",
+    "PASSWORD": "Contraseña",
+    "REPEAT_PASSWORD": "Repetir contraseña",
+    "REFERENCE": "Referencia"
+  },
+  "VIEWS":{
+    "HOME":{
+      "GREETING": "Hello",
+      "PHONE": "Phone"
+    },
+    "FAVORITES":{
+      "TITLE": "Favorites",
+      "SELECT": "Select a favorite",
+      "EMPTY": "You don't have favorites",
+      "ADD": "Add favorite",
+      "EDIT": "Edit favorite"
+    },
+    "CUPONS": {
+      "TITLE": "Coupons",
+      "INPUT": "Enter the coupon",
+      "AVAILABLE": "Available",
+      "EXPIRED": "Expired",
+      "EMPTY_AVAILABLE_TITLE": "Nothing here!",
+      "EMPTY_AVAILABLE": "You don't have available coupons",
+      "EMPTY_EXPIRED_TITLE": "Nothing to see here!",
+      "EMPTY_EXPIRED": "You don't have expired coupons"
+    },
+    "HELP": {
+      "TITLE": "Help center",
+      "TEXT": "We offer these options to help you get to know the app and resolve your questions.",
+      "HOW_START": "How to start",
+      "VIDEO_TUTORIAL": "Video tutorial",
+      "RATE_APP": "Rate the app",
+      "FAQ": "FAQ",
+      "CALL": "Call now",
+      "SUPORT": "Support",
+      "SALES": "Sales",
+      "SUPPORT_SMS": "Support by SMS",
+      "OPENINGS": "Opening hours"
+    },
+    "TIME_SESSION": {
+      "TITLE": "Time session",
+      "TEXT": "Set the time session for the app",
+      "MINUTES": "Minutes",
+      "HOUR": "Hour",
+      "HOURS": "Hours"
+    },
+    "USER": {
+      "TITLE": "My users",
+      "TEXT": "Manage the users of your account",
+      "ADD": "Add user",
+      "EDIT": "Edit user",
+      "USER": "User",
+      "EMAIL": "Email",
+      "ROLE": "Role",
+      "LAST_ACCESS": "Last access",
+      "STATUS": "Status",
+      "INPUTS": {
+        "SELECT_ROLE": "Select a role",
+        "SCHEDULES": "Schedules",
+        "TEXT_SCHEDULES": "If you do not set a schedule, the user will have access to the app at all times.",
+        "ALERT_SCHEDULES": "Warning! If you disable this option, the user will have access to the app at all times."
+      }
+    },
+    "COMMISIONS": {
+      "TITLE": "Commisions",
+      "TYPE_SERV": "Service type",
+      "TEXT_COMMISIONS": "Your comission currently in purcharses is:"
+    },
+    "NIP": {
+      "TEXT_ALERT": "You sure you want to change your NIP?",
+      "INPUT": "Enter NIP current",
+      "CREATE": "Enter your 4-digit NIP"
+    },
+    "MIN_BALANCE": {
+      "TITLE": "Minimum balance",
+      "TEXT": "Set the minimum balance"
+    },
+    "PRINTERS": {
+      "TITLE": "Printers",
+      "TEXT": "You don't have any configured printers"
+    }
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "LANGUAGE": "es",
+  "LANGUAGE_EN": "Inglés",
+  "LANGUAGE_ES": "Español",
+  "SHORT_LANGUAGE_EN": "EN",
+  "SHORT_LANGUAGE_ES": "ES",
+  "MENU": {
+    "HOME": "Inicio",
+    "PROFILE": "Mi Perfil",
+    "BUSINESS": "Datos del negocio",
+    "NETWORK": "Mi red",
+    "SCHEDULE": "Programar recarga",
+    "CONFIG": {
+      "TITLE": "Configuraciones",
+      "USERS": "Mis usuarios",
+      "COMMISIONS": "Comisiones",
+      "TIME_SESSION": "Tiempo de sesión",
+      "CHANGE_NIP": "Cambiar NIP",
+      "PRINTERS": "Impresoras",
+      "AMOUNTS": "Montos minimos",
+      "DELETE_ACCOUNT": "Eliminar cuenta"
+    },
+    "INVITATIONS": "Invita un amigo",
+    "HELP": "Ayuda",
+    "CHANGE_ACCOUNT": "Cambiar cuenta",
+    "TERMS": "Términos y condiciones",
+    "LOGOUT": "Cerrar sesión"
+  },
+  "HOME":{
+    "SELL": "Vender ahora",
+    "REPORT_BUY": "Reportar Compra",
+    "SALES": "Consultar ventas",
+    "PURCHASES": "Consultar compras",
+    "DEPOSIT": "Dónde depositar",
+    "CHANGE_LANGUAGE": "Cambiar idioma"
+  },
+  "TABS":{
+    "HOME": "Inicio",
+    "FAVORITES": "Favoritos",
+    "CUPONS": "Cupones",
+    "HELP": "Ayuda"
+  },
+  "BUTTONS":{
+    "CANCEL": "Cancelar",
+    "SAVE": "Guardar",
+    "DELETE": "Eliminar",
+    "ACCEPT": "Aceptar",
+    "VALIDATE": "Validar",
+    "UPDATE": "Actualizar",
+    "SEARCH": "Buscar",
+    "ADD": "Agregar",
+    "CLOSE": "Cerrar",
+    "SEND": "Enviar",
+    "EDIT": "Editar",
+    "WARNING": "¡Atención!"
+  },
+  "KEYWORDS": {
+    "SELECT": "Selecciona"
+  },
+  "INPUTS": {
+    "NAME": "Nombre",
+    "LAST_NAME": "Apellidos",
+    "EMAIL": "Correo",
+    "PHONE": "Teléfono",
+    "CHANGE_PASSWORD": "Change password",
+    "PASSWORD": "Contraseña",
+    "REPEAT_PASSWORD": "Repetir contraseña",
+    "REFERENCE": "Referencia"
+  },
+  "VIEWS":{
+    "HOME":{
+      "GREETING": "Hola",
+      "PHONE": "Celular"
+    },
+    "FAVORITES":{
+      "TITLE": "Favoritos",
+      "SELECT": "Selecciona un favorito",
+      "EMPTY": "No tienes favoritos",
+      "ADD": "Agregar favorito",
+      "EDIT": "Editar favorito",
+      "CATEGORY": "Selecciona una categoría"
+    },
+    "CUPONS":{
+      "TITLE": "Cuponera",
+      "INPUT": "Ingresa el cupón",
+      "AVAILABLE": "Disponibles",
+      "EXPIRED": "Canjeados",
+      "EMPTY_AVAILABLE_TITLE": "¡Nada por aquí!",
+      "EMPTY_AVAILABLE": "No tienes cupones disponibles",
+      "EMPTY_EXPIRED_TITLE": "¡Nada por aca!",
+      "EMPTY_EXPIRED": "No tienes cupones vencidos"
+    },
+    "HELP":{
+      "TITLE": "Centro de ayuda",
+      "TEXT": "Ponemos a tu disposición estas opciones para ayudarte a conocer la aplicación y resolver tus dudas.",
+      "HOW_START": "¿Cómo empezar?",
+      "VIDEO_TUTORIAL": "Videos tutoriales",
+      "RATE_APP": "Califica la app",
+      "FAQ": "Preguntas frecuentes",
+      "CALL": "Llamar ahora",
+      "SUPPORT": "Soporte",
+      "SALES": "Ventas",
+      "SUPPORT_SMS": "Soporte por SMS",
+      "OPENINGS": "Horarios de atención"
+    },
+    "TIME_SESSION": {
+      "TITLE": "Tiempo de sesión",
+      "TEXT": "Establece el tiempo de inactividad para cerrar la sesión automáticamente.",
+      "MINUTES": "minutos",
+      "HOUR": "hora",
+      "HOURS": "horas"
+    },
+    "USER": {
+      "TITLE": "Mis usuarios",
+      "TEXT": "Agrega, edita o elimina usuarios de tu cuenta.",
+      "ADD": "Agregar usuario",
+      "EDIT": "Editar usuario",
+      "USER": "Usuario",
+      "EMAIL": "Correo",
+      "ROLE": "Rol",
+      "LAST_ACCESS": "Último acceso",
+      "STATUS": "Estado",
+      "INPUTS": {
+        "SELECT_ROLE": "Selecciona un rol",
+        "NAME": "Nombre",
+        "LAST_NAME": "Apellidos",
+        "CHANGE_PASSWORD": "Cambiar contraseña",
+        "PASSWORD": "Contraseña",
+        "REPEAT_PASSWORD": "Repetir contraseña",
+        "SCHEDULES": "Horarios",
+        "TEXT_SCHEDULES": "En caso de no seleccionar horarios, el usuario podrá acceder en cualquier momento.",
+        "ALERT_SCHEDULES": "Al desactivar esta opción, el usuario podrá acceder en cualquier momento."
+      }
+    },
+    "COMMISIONS": {
+      "TITLE": "Comisiones",
+      "TYPE_SERV": "Tipo de servicio",
+      "TEXT_COMMISION": "Tu comision actual en compras es:"
+    },
+    "NIP": {
+      "TEXT_ALERT": "¿Estás seguro de cambiar tu NIP?",
+      "INPUT": "Ingresa NIP actual",
+      "CREATE": "Escribe tu NIP de 4 números"
+    },
+    "MIN_BALANCE": {
+      "TITLE": "Saldo mínimo",
+      "TEXT": "Configuración de saldo mínimo"
+    },
+    "PRINTERS": {
+      "TITLE": "Impresoras",
+      "TEXT": "No tienes ninguna impresora configurada",
+      "ADD": "Agregar impresora"
+    }
+  }
+}
