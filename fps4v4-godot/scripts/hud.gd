@@ -126,7 +126,9 @@ func _draw_hud() -> void:
 	# Minimapa
 	var ms := 2.4; var mo := Vector2(10, 10); var B: Dictionary = D.map.bounds
 	c.draw_rect(Rect2(mo, Vector2((B.x1 - B.x0) * ms + 8, (B.z1 - B.z0) * ms + 8)), Color(0, 0, 0, .55))
-	for b in D.map.boxes: c.draw_rect(Rect2(mo + Vector2((b.x0 - B.x0) * ms + 4, (b.z0 - B.z0) * ms + 4), Vector2(maxf(1.2, (b.x1 - b.x0) * ms), maxf(1.2, (b.z1 - b.z0) * ms))), Color(.5, .5, .5, .8))
+	for b in D.map.boxes:
+		if b.y0 >= 1.8 or b.y1 <= .1: continue
+		c.draw_rect(Rect2(mo + Vector2((b.x0 - B.x0) * ms + 4, (b.z0 - B.z0) * ms + 4), Vector2(maxf(1.2, (b.x1 - b.x0) * ms), maxf(1.2, (b.z1 - b.z0) * ms))), Color(.5, .5, .5, .8))
 	for z in get_tree().get_nodes_in_group("zombies"): c.draw_circle(mo + Vector2((z.global_position.x - B.x0) * ms + 4, (z.global_position.z - B.z0) * ms + 4), 2.6 if z.type < 3 else 4.0, Color("#6ccf3a"))
 	for al in g.allies: if al.alive: c.draw_circle(mo + Vector2((al.global_position.x - B.x0) * ms + 4, (al.global_position.z - B.z0) * ms + 4), 3, Color("#4aa3ff"))
 	var pp := mo + Vector2((p.global_position.x - B.x0) * ms + 4, (p.global_position.z - B.z0) * ms + 4)

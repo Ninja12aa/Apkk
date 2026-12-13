@@ -23,6 +23,7 @@ var muzzle_light: OmniLight3D
 var cam_dist := 3.0
 var spectate_i := 0
 var sniper_scope := false
+var dbg_top := "--top" in OS.get_cmdline_user_args()
 var dbg_side := "--side" in OS.get_cmdline_user_args()
 var dbg_face := "--face" in OS.get_cmdline_user_args()
 
@@ -35,16 +36,18 @@ func start(name_: String, difficulty: float, third: bool) -> void:
 	muzzle_light = OmniLight3D.new(); muzzle_light.light_color = Color("#ffcc66"); muzzle_light.omni_range = 7; muzzle_light.light_energy = 0.0; add_child(muzzle_light)
 	player = Player.new(); player.g = self; add_child(player); player.init(name_)
 	var sp = D.map.spawns[0]
-	player.global_position = Vector3(sp[0][0], .05, sp[0][1]); player.view_yaw = -PI / 2; player.yaw = -PI / 2
+	player.global_position = Vector3(sp[0][0], .05, sp[0][1]); player.view_yaw = spawn_yaw(); player.yaw = spawn_yaw()
 	var names := ["Bot Rex", "Bot Nova", "Bot Kilo"]; var ws := ["rifle", "smg", "shotgun"]; var cols := [Color("#2f6fd0"), Color("#2fa0c0"), Color("#5a58c8")]
 	for i in 3:
 		var a := Ally.new(); a.g = self; add_child(a); a.init(names[i], cols[i], ws[i], i * 2.1 + .5); allies.append(a)
-		a.global_position = Vector3(sp[i + 1][0], .05, sp[i + 1][1]); a.yaw = -PI / 2
+		a.global_position = Vector3(sp[i + 1][0], .05, sp[i + 1][1]); a.yaw = spawn_yaw()
 	var HudS = load("res://scripts/hud.gd")
 	hud = HudS.new(); hud.g = self; add_child(hud)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if not Ctl.touch else Input.MOUSE_MODE_VISIBLE
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--weapon="): player.select(a.substr(9))
+		if a.begins_with("--at="):
+			var xy := a.substr(5).split(","); player.global_position = Vector3(float(xy[0]), .05, float(xy[1])); player.view_yaw = float(xy[2]) if xy.size() > 2 else player.view_yaw
 	start_wave()
 	if "--meleetest" in OS.get_cmdline_user_args():
 		await get_tree().process_frame
@@ -54,6 +57,8 @@ func start(name_: String, difficulty: float, third: bool) -> void:
 		for i in 4:
 			var z := Zombie.new(); z.g = self; add_child(z); z.init(i + 1, 1.0); z.global_position = Vector3(-40 + 0.0, .05, -6 + (i - 1.5) * 2.2 - 0.0); z.yaw = PI / 2; z.set_physics_process(false); z.rig.animate(Vector3(0, 0, 3), true, false, .3)
 			z.global_position = player.global_position + Vector3(5, 0, (i - 1.5) * 2.0); z.rotation.y = PI / 2
+
+func spawn_yaw() -> float: return float(D.map.get("spawn_yaw", -PI / 2))
 
 # ---------------- Oleadas ----------------
 func humans() -> Array:
@@ -80,7 +85,7 @@ func start_wave() -> void:
 	player.hp = player.max_hp; player.refill(); player.reload_t = 0
 	for i in allies.size():
 		var a := allies[i]
-		if not a.alive: a.revive(Vector3(sp[i + 1][0], .05, sp[i + 1][1])); a.yaw = -PI / 2
+		if not a.alive: a.revive(Vector3(sp[i + 1][0], .05, sp[i + 1][1])); a.yaw = spawn_yaw()
 		a.hp = a.max_hp
 	queue = build_wave(wave); total = queue.size()
 	hud.banner("OLEADA %d" % wave, "Prepárate · compra con B", 3.0); sfx.play2d("wave", -2.0)
@@ -312,6 +317,7 @@ func update_camera(dt: float) -> void:
 	if shake > 0:
 		shake = maxf(0.0, shake - dt * 1.5); cam.rotation += Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * .03
 	cam.fov = lerpf(cam.fov, fov_t, minf(1.0, dt * 12.0))
+	if dbg_top: cam.global_position = Vector3(0, 125, 0); cam.rotation = Vector3(-PI / 2, 0, 0); cam.fov = 42; cam.far = 400
 
 # ---------------- Tienda ----------------
 func buy(item: String) -> bool:

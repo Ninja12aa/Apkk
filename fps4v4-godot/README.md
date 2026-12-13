@@ -27,3 +27,6 @@ Pack «Pistol Starter 27A» (MocapOnline / Motus Digital, esqueleto MotusMan_v55
 - **M16 Green Scratches** y **Machete Blue Flames (Glowing)** — jance (https://sketchfab.com/spyfire01) — **CC BY-SA 4.0** (atribución + compartir igual: las adaptaciones de esos modelos deben quedar bajo la misma licencia).
 - **w_shotgun_spas** — ~Drift~ (https://sketchfab.com/QuickDriftVR) — CC BY 4.0.
 Uso: Fusil = M16, Escopeta = SPAS, nueva arma cuerpo a cuerpo (tecla 6) = Machete (120 de daño, golpea hasta 3 zombis delante). Subfusil, pistola y francotirador siguen con modelos de cajas.
+
+## Mapa: «Calle Muerta» (propio, estilo apocalipsis zombi)
+Diseño original generado con `node tools/gen_map.mjs` → `data/map.json` (116×92 m, ~280 cajas con colisión): calle principal con coches abandonados y barreras, edificios con interior (apartamentos, tienda, oficina, diner, almacén) con puertas y ventanas, gasolinera, parque con autobús volcado, callejones y patios traseros, y la **casa segura** al este donde empieza el equipo (zombis llegan desde cualquier punto lejano y fuera de vista, incluidos interiores). El script comprueba la conectividad de la rejilla de navegación (8660 de 8680 celdas alcanzables desde la casa segura). El mapa anterior quedó en `data/map_industrial.json`. Sin material de terceros.
