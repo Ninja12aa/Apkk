@@ -82,16 +82,20 @@
   .promo-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
   .badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff;padding:6px 14px;border-radius:999px;
     background:linear-gradient(135deg,#ff5d73,#ff9a5d);margin-bottom:16px;box-shadow:0 6px 24px rgba(255,93,115,.4)}
-  .frames{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:22px;margin-top:52px;perspective:1200px}
-  .frame{border-radius:16px;overflow:hidden;background:#0b0e1a;border:1px solid var(--line);box-shadow:0 30px 60px rgba(0,0,0,.5);
-    transition:transform .4s ease,border-color .3s;will-change:transform}
-  .frame:nth-child(1){transform:rotateY(8deg)}.frame:nth-child(3){transform:rotateY(-8deg)}
-  .frame:hover{transform:rotateY(0) translateY(-8px) scale(1.02);border-color:rgba(108,140,255,.6)}
+  .carousel{position:relative;height:clamp(300px,46vw,560px);margin-top:52px;perspective:1400px;touch-action:pan-y;user-select:none}
+  .frame{position:absolute;left:50%;top:0;width:min(720px,82%);border-radius:16px;overflow:hidden;background:#0b0e1a;border:1px solid var(--line);
+    box-shadow:0 30px 70px rgba(0,0,0,.55);transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s,filter .9s;cursor:pointer;will-change:transform}
+  .frame.active{border-color:rgba(108,140,255,.55);cursor:default}
+  .cnav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:28px}
+  .cnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;cursor:pointer;backdrop-filter:blur(10px);transition:.2s}
+  .cnav button:hover{background:rgba(255,255,255,.12)}
+  .dots{display:flex;gap:10px}
+  .dots i{width:9px;height:9px;border-radius:99px;background:rgba(255,255,255,.25);cursor:pointer;transition:.4s}
+  .dots i.on{width:28px;background:linear-gradient(90deg,var(--a),var(--b))}
   .frame .top{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#10142a;border-bottom:1px solid var(--line)}
   .frame .top i{width:9px;height:9px;border-radius:50%;background:#2a2f42}
   .frame .top em{margin-left:10px;flex:1;font:11px ui-monospace,monospace;color:var(--muted);font-style:normal;background:rgba(255,255,255,.05);padding:3px 10px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .frame .shot{aspect-ratio:16/10;background:center/cover,linear-gradient(135deg,#171c3a,#2a1f4d 55%,#10303a);display:grid;place-items:center;color:var(--muted);font-size:13px}
-  @media(max-width:900px){.frames{grid-template-columns:1fr}.frame:nth-child(n){transform:none}}
   .code{margin-top:48px;border-radius:18px;border:1px solid var(--line);background:rgba(8,10,18,.8);backdrop-filter:blur(14px);overflow:hidden}
   .code .bar{display:flex;gap:7px;padding:14px 18px;border-bottom:1px solid var(--line)}
   .code .bar i{width:11px;height:11px;border-radius:50%;background:#2a2f42}
@@ -169,11 +173,12 @@
     <p class="sub reveal">Películas, series y salas en vivo, con apps para Android. Así luce.</p></div>
     <a class="btn primary reveal" href="https://kiotopelis.147-182-214-102.sslip.io/" target="_blank" rel="noopener">Visitar Kioto Pelis →</a>
   </div>
-  <div class="frames">
-    <div class="frame reveal"><div class="top"><i></i><i></i><i></i><em>kiotopelis.147-182-214-102.sslip.io</em></div><div class="shot" style="background-image:url(img/kp-1.jpg),linear-gradient(135deg,#171c3a,#2a1f4d 55%,#10303a)"></div></div>
-    <div class="frame reveal"><div class="top"><i></i><i></i><i></i><em>kiotopelis · descargas</em></div><div class="shot" style="background-image:url(img/kp-2.jpg),linear-gradient(135deg,#171c3a,#2a1f4d 55%,#10303a)"></div></div>
-    <div class="frame reveal"><div class="top"><i></i><i></i><i></i><em>kiotopelis · funciones</em></div><div class="shot" style="background-image:url(img/kp-3.jpg),linear-gradient(135deg,#171c3a,#2a1f4d 55%,#10303a)"></div></div>
+  <div class="carousel reveal" id="carousel">
+    <div class="frame"><div class="top"><i></i><i></i><i></i><em>kiotopelis.147-182-214-102.sslip.io</em></div><div class="shot" style="background-image:url(img/kp-1.jpg),linear-gradient(135deg,#171c3a,#2a1f4d 55%,#10303a)"></div></div>
+    <div class="frame"><div class="top"><i></i><i></i><i></i><em>kiotopelis · descargas</em></div><div class="shot" style="background-image:url(img/kp-2.jpg),linear-gradient(135deg,#171c3a,#2a1f4d 55%,#10303a)"></div></div>
+    <div class="frame"><div class="top"><i></i><i></i><i></i><em>kiotopelis · funciones</em></div><div class="shot" style="background-image:url(img/kp-3.jpg),linear-gradient(135deg,#171c3a,#2a1f4d 55%,#10303a)"></div></div>
   </div>
+  <div class="cnav"><button id="cprev" aria-label="Anterior">←</button><div class="dots" id="cdots"></div><button id="cnext" aria-label="Siguiente">→</button></div>
 </div></section>
 
 <section id="arch"><div class="wrap">
@@ -332,6 +337,34 @@ document.querySelectorAll('.card,a.channel').forEach(c=>{
   });
   c.addEventListener('pointerleave', ()=> c.style.transform = '');
 });
+
+// Carousel
+(function(){
+  const car=document.getElementById('carousel'); if(!car) return;
+  const fr=[...car.querySelectorAll('.frame')], dots=document.getElementById('cdots'); let cur=0, timer;
+  fr.forEach((_,i)=>{const d=document.createElement('i'); d.onclick=()=>go(i); dots.appendChild(d);});
+  function layout(){
+    const n=fr.length;
+    fr.forEach((f,i)=>{
+      let o=((i-cur+n+Math.floor(n/2))%n)-Math.floor(n/2); // -1,0,1
+      const a=o===0;
+      f.classList.toggle('active',a);
+      f.style.transform=`translateX(calc(-50% + ${o*58}%)) translateZ(${a?0:-260}px) rotateY(${o*-38}deg) scale(${a?1:.86})`;
+      f.style.opacity=a?1:.55; f.style.filter=a?'none':'blur(1.5px) brightness(.7)'; f.style.zIndex=a?3:1;
+    });
+    [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+  }
+  function go(i){cur=(i+fr.length)%fr.length; layout(); restart();}
+  function restart(){clearInterval(timer); if(!reduce) timer=setInterval(()=>go(cur+1),3800);}
+  fr.forEach((f,i)=>f.addEventListener('click',()=>{ if(i!==cur) go(i); }));
+  document.getElementById('cprev').onclick=()=>go(cur-1);
+  document.getElementById('cnext').onclick=()=>go(cur+1);
+  car.addEventListener('mouseenter',()=>clearInterval(timer)); car.addEventListener('mouseleave',restart);
+  let sx=null; car.addEventListener('pointerdown',e=>sx=e.clientX);
+  car.addEventListener('pointerup',e=>{ if(sx!==null&&Math.abs(e.clientX-sx)>40) go(cur+(e.clientX<sx?1:-1)); sx=null; });
+  addEventListener('keydown',e=>{ if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
+  layout(); restart();
+})();
 </script>
 </body>
 </html>
