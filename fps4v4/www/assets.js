@@ -349,3 +349,78 @@ export function updateViewmodel(v, me, t, dt, st) {
   const f = g.userData.flash; f.visible = st.flash > 0; st.flash -= dt;
   f.material.rotation = Math.random() * 6; f.scale.setScalar(R(.25, .5));
 }
+
+// ---------- Zombis ----------
+const zSkinTex = mk(128, (x, s) => {
+  x.fillStyle = '#6f8062'; x.fillRect(0, 0, s, s);
+  for (let i = 0; i < 40; i++) blob(x, s, R(0, s), R(0, s), R(4, 16), `rgba(${R(40, 90)},${R(60, 100)},${R(40, 70)},.25)`);
+  x.strokeStyle = 'rgba(70,30,60,.5)'; x.lineWidth = 1; for (let i = 0; i < 14; i++) { x.beginPath(); let px = R(0, s), py = R(0, s); x.moveTo(px, py); for (let k = 0; k < 4; k++) { px += R(-10, 10); py += R(-10, 10); x.lineTo(px, py); } x.stroke(); }
+  speckle(x, s, 300, .12, true);
+});
+const zFaceTex = mk(64, (x, s) => {
+  x.fillStyle = '#718363'; x.fillRect(0, 0, s, s);
+  blob(x, s, 20, 30, 12, 'rgba(60,20,50,.35)'); blob(x, s, 44, 30, 12, 'rgba(60,20,50,.35)');
+  x.fillStyle = '#0b0b0b'; x.fillRect(10, 22, 16, 11); x.fillRect(38, 22, 16, 11);        // cuencas
+  x.fillStyle = '#e8e23a'; x.fillRect(16, 26, 5, 5); x.fillRect(43, 26, 5, 5);             // ojos brillantes
+  x.fillStyle = '#1a0606'; x.fillRect(18, 42, 28, 12);                                      // boca
+  x.fillStyle = '#d8d2b0'; for (let i = 0; i < 6; i++) x.fillRect(19 + i * 4.5, 42, 3, 4 + (i % 2) * 2);
+  x.fillStyle = 'rgba(150,10,10,.7)'; x.fillRect(22, 52, 5, 10); x.fillRect(36, 50, 4, 12);   // sangre
+}, { repeat: false });
+const zShirtTex = mk(128, (x, s) => {
+  x.fillStyle = '#4b4a45'; x.fillRect(0, 0, s, s);
+  for (let i = 0; i < 25; i++) blob(x, s, R(0, s), R(0, s), R(6, 20), `rgba(${R(20, 60)},${R(20, 50)},${R(20, 50)},.3)`);
+  for (let i = 0; i < 6; i++) blob(x, s, R(0, s), R(0, s), R(6, 18), 'rgba(110,10,10,.5)');
+  x.fillStyle = 'rgba(70,60,50,.9)'; for (let i = 0; i < 6; i++) x.fillRect(R(0, s), R(0, s), R(4, 14), R(8, 26)); // rotos
+  speckle(x, s, 400, .15, true);
+});
+const zPantsMat = new THREE.MeshStandardMaterial({ color: 0x353a42, roughness: .95 });
+const zMats = {};
+function zombieMats(type) {
+  if (zMats[type]) return zMats[type];
+  const tint = [0, 0xffffff, 0xffd0d0, 0xb8c8a8, 0xc9b6d6][type] || 0xffffff;
+  return zMats[type] = {
+    skin: new THREE.MeshStandardMaterial({ map: zSkinTex, color: tint, roughness: .85 }),
+    face: new THREE.MeshStandardMaterial({ map: zFaceTex, color: tint, roughness: .85, emissive: type === 2 ? 0x330000 : 0x111100, emissiveMap: zFaceTex, emissiveIntensity: .6 }),
+    shirt: new THREE.MeshStandardMaterial({ map: zShirtTex, roughness: .95 }),
+  };
+}
+// type: 1 caminante, 2 corredor, 3 tanque, 4 jefe
+export function buildZombie(type) {
+  const M = zombieMats(type), scale = [1, 1, .95, 1.35, 1.8][type] || 1, bulk = type === 3 ? 1.35 : type === 4 ? 1.2 : 1;
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); root.scale.setScalar(scale);
+  const mkMesh = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; return m; };
+  const mkLeg = x => { const p = new THREE.Group(); p.position.set(x, .92, 0); p.add(mkMesh(B(.2 * bulk, .9, .22), zPantsMat, 0, -.45, 0)); p.add(mkMesh(B(.22, .14, .28), bootMat, 0, -.85, -.03)); body.add(p); return p; };
+  const legL = mkLeg(-.13 * bulk), legR = mkLeg(.13 * bulk);
+  const upper = new THREE.Group(); upper.position.y = .92; body.add(upper);
+  upper.add(mkMesh(B(.5 * bulk, .62, .28 * bulk), M.shirt, 0, .31, 0));
+  const head = new THREE.Group(); head.position.y = .72; upper.add(head);
+  head.add(mkMesh(B(.24, .26, .24), [M.skin, M.skin, M.skin, M.skin, M.skin, M.face], 0, .13, 0));
+  if (type === 3) upper.add(mkMesh(B(.62, .14, .36), M.skin, 0, .62, 0));   // hombros enormes
+  if (type === 4) for (const sx of [-1, 1]) upper.add(mkMesh(new THREE.ConeGeometry(.07, .3, 6), M.skin, sx * .3, .75, 0)); // púas del jefe
+  const mkArm = x => { const p = new THREE.Group(); p.position.set(x * bulk, .55, 0); p.rotation.order = 'YXZ'; p.add(mkMesh(B(.15, .34, .15), M.shirt, 0, -.17, 0)); p.add(mkMesh(B(.13, .32, .13), M.skin, 0, -.5, 0)); upper.add(p); return p; };
+  const armL = mkArm(-.34), armR = mkArm(.34);
+  return { root, body, upper, head, legL, legR, armL, armR, phase: Math.random() * 6, zombie: true };
+}
+export function animateZombie(c, p, dt, type) {
+  const sp = Math.hypot(p.vel.x, p.vel.z), amp = Math.min(1, sp / 3);
+  c.phase += dt * (2 + sp * 1.3);
+  const s = Math.sin(c.phase);
+  p.kick = Math.max(0, (p.kick || 0) - dt * 2.5);
+  if (p.alive) {
+    c.body.rotation.x = 0; c.body.position.y = 0;
+    c.legL.rotation.x = s * .7 * amp; c.legR.rotation.x = -s * .7 * amp;
+    c.upper.position.y = .92 + Math.abs(Math.cos(c.phase)) * .04 * amp;
+    c.upper.rotation.z = s * .1 * amp; c.upper.rotation.y = s * .15 * amp;
+    c.upper.rotation.x = -.22 - p.kick * .4;                         // encorvado hacia delante
+    c.head.rotation.x = .25 + Math.sin(c.phase * .5) * .08; c.head.rotation.z = Math.sin(c.phase * .7) * .12;
+    const reach = Math.PI / 2 - .1 + Math.sin(c.phase * 1.3) * .12 - p.kick * 1.1; // brazos extendidos; golpe al atacar
+    c.armL.rotation.set(reach, .12, 0); c.armR.rotation.set(reach + Math.sin(c.phase) * .1, -.12, 0);
+    p.deadT = 0;
+  } else {
+    p.deadT = (p.deadT || 0) + dt;
+    const e = Math.min(1, p.deadT / .6), ee = 1 - (1 - e) * (1 - e);
+    c.body.rotation.x = ee * (Math.PI / 2 - .05); c.body.position.y = ee * .13;
+    c.armL.rotation.set(Math.PI / 2 + ee * 1.2, -.3, 0); c.armR.rotation.set(Math.PI / 2 + ee * 1.5, .4, 0);
+    c.upper.rotation.x = 0; c.head.rotation.x = ee * .3;
+  }
+}

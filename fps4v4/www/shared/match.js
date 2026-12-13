@@ -3,6 +3,14 @@
 import { DT, WEAPONS, WEAPON_LIST, ARMOR_COST, MAP, P, stepPlayer, rayBox, rayMap, lineClear, hitZones, heightOf, eyeY, clamp, findPath } from './sim.js';
 
 export const FREE_KEYS = ['rifle', 'smg', 'shotgun', 'pistol', 'sniper']; // orden de la barra de armas
+export const ZTYPES = {
+  1: { name: 'Caminante', hp: 90,   speed: 3.1, dmg: 14, atk: .9,  reward: 70,   scale: 1 },
+  2: { name: 'Corredor',  hp: 60,   speed: 5.4, dmg: 10, atk: .7,  reward: 90,   scale: .95 },
+  3: { name: 'Tanque',    hp: 480,  speed: 2.3, dmg: 36, atk: 1.2, reward: 220,  scale: 1.35 },
+  4: { name: 'Jefe',      hp: 2600, speed: 3.0, dmg: 55, atk: 1.1, reward: 1200, scale: 1.8 },
+};
+export const ZSHOP = { armor: 300, health: 200, damage: lvl => 800 * (lvl + 1) };
+const ZSPAWNS = [[46, -32], [46, 32], [46, 0], [30, -39], [30, 39], [-20, -39], [-20, 39], [0, -30], [0, 30], [40, -8], [40, 8], [14, -4], [14, 4], [-30, -30], [-30, 30], [20, -20], [20, 20]];
 export const RULES = {
   buyTime: 10, roundTime: 100, postTime: 5, plantTime: 3.2, defuseTime: 5, bombTime: 35,
   halfRounds: 6, winRounds: 7, startMoney: 800, maxMoney: 9000, winBonus: 3000, lossBase: 1400, lossStep: 500, plantBonus: 300,
@@ -19,7 +27,9 @@ const dir = (yaw, pitch) => [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), 
 export class Match {
   constructor(opts = {}) {
     this.difficulty = opts.difficulty || 'normal';
-    this.free = opts.loadout !== 'buy';   // arsenal libre: las 5 armas siempre disponibles y cambiables
+    this.zm = opts.mode !== 'bomb';          // modo por defecto: 4 jugadores vs zombis por oleadas
+    this.maxHumans = this.zm ? 4 : 8;
+    this.free = this.zm || opts.loadout !== 'buy';   // arsenal libre: las 5 armas siempre disponibles y cambiables
     this.players = new Map(); this.nextId = 1;
     this.time = 0; this.tick = 0; this.events = [];
     this.history = [];           // historial de rondas
@@ -27,6 +37,7 @@ export class Match {
   }
   // ---------- Gestión de jugadores ----------
   addPlayer(name, bot = false, squad = null) {
+    if (squad === null && this.zm) squad = 0;
     if (squad === null) {
       const c = [0, 0]; for (const p of this.players.values()) c[p.squad]++;
       squad = c[0] <= c[1] ? 0 : 1;
@@ -36,7 +47,7 @@ export class Match {
       id: this.nextId++, name, bot, squad, token: Math.random().toString(36).slice(2),
       x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, onGround: true, crouch: false,
       hp: 100, armor: 0, alive: false, money: RULES.startMoney, kills: 0, deaths: 0, assists: 0, score: 0,
-      primary: null, wkey: 'pistol', ammo: {}, cool: 0, reloadT: 0, equipT: 0, spreadAdd: 0, fireHeld: false,
+      primary: null, wkey: 'pistol', dmgLvl: 0, ammo: {}, cool: 0, reloadT: 0, equipT: 0, spreadAdd: 0, fireHeld: false,
       useT: 0, queue: [], lastIn: null, ack: 0, hist: [], dmgBy: new Map(), connected: true, lastSeen: 0,
     };
     p.ammo.pistol = { mag: WEAPONS.pistol.mag, res: WEAPONS.pistol.reserve };
@@ -46,7 +57,7 @@ export class Match {
   }
   removePlayer(id) { this.players.delete(id); }
   fillBots() { // mantiene 4 por equipo
-    for (const sq of [0, 1]) {
+    for (const sq of (this.zm ? [0] : [0, 1])) {
       let mem = [...this.players.values()].filter(p => p.squad === sq);
       while (mem.length > 4 && mem.some(p => p.bot)) { const b = mem.filter(p => p.bot).pop(); this.removePlayer(b.id); mem = mem.filter(p => p !== b); }
       for (let i = mem.length; i < 4; i++) { const b = this.addPlayer('Bot ' + (sq ? 'R' : 'A') + (this.nextId), true, sq); this.spawnIfBetween(b); }
@@ -59,10 +70,13 @@ export class Match {
   // ---------- Partida ----------
   resetMatch() {
     this.swapped = 0; this.score = [0, 0]; this.round = 0; this.lossStreak = [0, 0]; this.history.length = 0; this.ended = false; this.winner = -1;
-    for (const p of this.players.values()) { p.money = RULES.startMoney; p.kills = p.deaths = p.assists = p.score = 0; p.primary = null; p.armor = 0; p.alive = false; }
+    this.zkills = 0; this.zqueue = []; this.zTotal = 0; this.zSpawnT = 0; this.bestWave = 0;
+    for (const p of [...this.players.values()]) if (p.zombie) this.players.delete(p.id);
+    for (const p of this.players.values()) { p.dmgLvl = 0; p.money = this.zm ? 500 : RULES.startMoney; p.kills = p.deaths = p.assists = p.score = 0; p.primary = null; p.armor = 0; p.alive = false; }
     this.startRound(true);
   }
   startRound(fresh = false) {
+    if (this.zm) return this.startWave();
     this.round++;
     if (this.round === RULES.halfRounds + 1) { this.swapped ^= 1; for (const p of this.players.values()) { p.primary = null; p.armor = 0; p.money = RULES.startMoney; } this.lossStreak = [0, 0]; }
     this.phase = 'buy'; this.phaseT = RULES.buyTime;
@@ -98,6 +112,12 @@ export class Match {
 
   buy(p, item) {
     if (this.phase !== 'buy' || !p.alive) return false;
+    if (this.zm) {
+      if (item === 'armor') { if (p.money < ZSHOP.armor || p.armor >= 100) return false; p.money -= ZSHOP.armor; p.armor = 100; return true; }
+      if (item === 'health') { if (p.money < ZSHOP.health || p.hp >= 100) return false; p.money -= ZSHOP.health; p.hp = 100; return true; }
+      if (item === 'damage') { const c = ZSHOP.damage(p.dmgLvl); if (p.dmgLvl >= 5 || p.money < c) return false; p.money -= c; p.dmgLvl++; return true; }
+      return false;
+    }
     if (item === 'armor') { if (p.money < ARMOR_COST || p.armor >= 100) return false; p.money -= ARMOR_COST; p.armor = 100; return true; }
     if (this.free) return false;
     const w = WEAPONS[item]; if (!w || w.slot !== 1 || p.money < w.cost) return false;
@@ -122,7 +142,8 @@ export class Match {
     for (const p of this.players.values()) {
       if (!p.connected && !p.bot) { p.ai = p.ai || this.newAI(); }
       let inp;
-      if (p.bot || !p.connected) inp = this.botThink(p);
+      if (p.zombie) inp = this.zombieThink(p);
+      else if (p.bot || !p.connected) inp = this.botThink(p);
       else {
         inp = p.queue.shift();
         if (!inp) { inp = p.lastIn ? { ...p.lastIn, jump: false, fire: false, reload: false, sw: 0 } : null; if (inp) inp.seq = p.ack; }
@@ -131,16 +152,97 @@ export class Match {
       if (inp) { this.processInput(p, inp); p.lastIn = inp; p.ack = inp.seq; }
       p.hist.push({ t: this.time, x: p.x, y: p.y, z: p.z, c: p.crouch }); if (p.hist.length > 20) p.hist.shift();
     }
+    if (this.zm) for (const p of [...this.players.values()]) if (p.zombie && p.removeAt && this.time > p.removeAt) this.players.delete(p.id);
     this.updateBomb();
     this.checkRoundEnd();
   }
 
+  // ---------- Modo zombis: oleadas ----------
+  buildWave(n) {
+    const q = [], total = 6 + Math.round(n * 3.5);
+    for (let i = 0; i < total; i++) { const r = Math.random(); q.push(n >= 5 && r < .12 ? 3 : n >= 3 && r < .4 ? 2 : 1); }
+    if (n % 5 === 0) for (let i = 0; i < n / 5; i++) q.push(4);
+    return q;
+  }
+  startWave() {
+    this.round++; this.phase = 'buy'; this.phaseT = this.round === 1 ? 20 : 15; this.ended = false; this.winner = -1;
+    this.bomb = { st: 'none', x: 0, z: 0, t: 0, site: null }; this.bomber = 0; this.roundWinner = -1; this.roundReason = '';
+    for (const p of [...this.players.values()]) if (p.zombie) this.players.delete(p.id);
+    for (const p of this.players.values()) { const hp0 = p.hp; this.spawn(p); if (p.alive && p.armor > 0) { /* conserva armadura */ } }
+    this.zqueue = this.buildWave(this.round); this.zTotal = this.zqueue.length; this.zSpawnT = 0;
+    this.bestWave = Math.max(this.bestWave, this.round);
+    this.events.push({ e: 'round', n: this.round });
+  }
+  zombieLeft() { let n = this.zqueue ? this.zqueue.length : 0; for (const p of this.players.values()) if (p.zombie && p.alive) n++; return n; }
+  spawnZombies() {
+    if (!this.zqueue.length) return;
+    this.zSpawnT -= DT; if (this.zSpawnT > 0) return;
+    let alive = 0; for (const p of this.players.values()) if (p.zombie && p.alive) alive++;
+    const diffK = this.difficulty === 'easy' ? .8 : this.difficulty === 'hard' ? 1.25 : 1, cap = Math.min(24, 10 + this.round * 2);
+    if (alive >= cap) return;
+    const humans = [...this.players.values()].filter(p => !p.zombie && p.alive);
+    // punto de aparición lejos de los jugadores y fuera de su línea de visión
+    let best = null, bs = -1;
+    for (const [x, z] of ZSPAWNS.sort(() => Math.random() - .5).slice(0, 8)) {
+      let dmin = 1e9, seen = false;
+      for (const h of humans) { dmin = Math.min(dmin, Math.hypot(h.x - x, h.z - z)); if (!seen && Math.hypot(h.x - x, h.z - z) < 40 && lineClear(h.x, eyeY(h), h.z, x, 1.2, z)) seen = true; }
+      const sc = dmin - (seen ? 40 : 0); if (sc > bs) { bs = sc; best = [x, z]; }
+    }
+    const t = this.zqueue.shift(), T = ZTYPES[t], k = 1 + .1 * (this.round - 1);
+    const z = this.addPlayer('Zombi', true, 1); z.zombie = true; z.zt = t; z.hp = Math.round(T.hp * k * diffK); z.zspeed = T.speed * Math.min(1.5, 1 + .035 * (this.round - 1)) * (this.difficulty === 'hard' ? 1.1 : 1);
+    z.zdmg = T.dmg * (this.difficulty === 'easy' ? .8 : this.difficulty === 'hard' ? 1.2 : 1); z.atkCool = 0; z.alive = true; z.money = 0; z.x = best[0]; z.z = best[1]; z.y = 0; z.yaw = Math.random() * 6.28; z.ai = this.newAI(); z.ai.repath = Math.random();
+    this.zSpawnT = Math.max(.35, 1.4 - this.round * .06);
+  }
+  zombieThink(p) {
+    const ai = p.ai, inp = { seq: p.ack + 1, f: 0, s: 0, yaw: p.yaw, pitch: 0, jump: false, crouch: false, sprint: false, fire: false, ads: false, use: false, reload: false, sw: 0, vt: this.time };
+    if (!p.alive) return inp;
+    p.atkCool -= DT; ai.repath -= DT;
+    let tgt = null, bd = 1e9;
+    for (const q of this.players.values()) if (!q.zombie && q.alive) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; tgt = q; } }
+    if (!tgt) return inp;
+    let mx = 0, mz = 0;
+    const direct = bd < 9 && lineClear(p.x, p.y + 1.2, p.z, tgt.x, tgt.y + 1.2, tgt.z);
+    if (direct) { const l = bd || 1; mx = (tgt.x - p.x) / l; mz = (tgt.z - p.z) / l; ai.path = []; }
+    else {
+      if (ai.repath <= 0 || !ai.path.length) { ai.path = findPath(p.x, p.z, tgt.x, tgt.z); ai.pi = 1; ai.repath = 1 + Math.random() * .8; }
+      while (ai.path.length > ai.pi && Math.hypot(ai.path[ai.pi].x - p.x, ai.path[ai.pi].z - p.z) < .9) ai.pi++;
+      const n = ai.path[Math.min(ai.pi, ai.path.length - 1)];
+      if (n) { const dx = n.x - p.x, dz = n.z - p.z, l = Math.hypot(dx, dz) || 1; mx = dx / l; mz = dz / l; }
+    }
+    // separación entre zombis (evita que se apilen)
+    for (const o of this.players.values()) if (o.zombie && o !== p && o.alive) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz); if (d < 1.0 && d > .01) { mx += dx / d * .6; mz += dz / d * .6; } }
+    const lenm = Math.hypot(mx, mz); if (lenm > 1) { mx /= lenm; mz /= lenm; }
+    // mirar al objetivo (o a donde va)
+    const wantYaw = bd < 12 ? Math.atan2(-(tgt.x - p.x), -(tgt.z - p.z)) : Math.atan2(-mx, -mz);
+    let dy = wantYaw - p.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); inp.yaw = p.yaw + clamp(dy, -9 * DT, 9 * DT);
+    // ataque cuerpo a cuerpo
+    if (bd < 1.5 && Math.abs(tgt.y - p.y) < 1.6) {
+      mx = mz = 0;
+      if (p.atkCool <= 0) { p.atkCool = ZTYPES[p.zt].atk; this.events.push({ e: 'zatk', id: p.id }); this.damage(tgt, p.zdmg, p, 'pistol', false, [tgt.x, 1.2, tgt.z], true); }
+    }
+    const sy = Math.sin(inp.yaw), cy = Math.cos(inp.yaw);
+    inp.f = clamp(-sy * mx - cy * mz, -1, 1); inp.s = clamp(cy * mx - sy * mz, -1, 1);
+    ai.stuckT += DT; if (ai.stuckT > .8) { if (Math.hypot(p.x - ai.lastPos[0], p.z - ai.lastPos[1]) < .2 && lenm > .1 && bd > 1.8) { inp.jump = true; ai.repath = 0; } ai.lastPos = [p.x, p.z]; ai.stuckT = 0; }
+    return inp;
+  }
+  endWave(win) {
+    if (this.phase !== 'live') return;
+    this.phase = 'post'; this.phaseT = win ? 4 : RULES.postTime;
+    if (win) {
+      const bonus = 200 + 60 * this.round;
+      for (const p of this.players.values()) if (!p.zombie) p.money += bonus;
+      this.events.push({ e: 'rend', w: 0, side: 0, reason: 'Oleada superada (+$' + bonus + ')', sc: [this.round, this.zkills] });
+    } else {
+      this.ended = true; this.winner = -1; this.events.push({ e: 'rend', w: 1, side: 1, reason: 'El equipo ha caído', sc: [this.round, this.zkills] }); this.events.push({ e: 'mend', w: -1 });
+    }
+  }
+
   processInput(p, inp) {
     if (!p.alive) return;
-    const frozen = this.phase === 'buy' || this.phase === 'ended';
+    const frozen = (this.phase === 'buy' && !this.zm) || this.phase === 'ended';
     const w = WEAPONS[this.weaponKey(p)];
     p.yaw = inp.yaw; p.pitch = inp.pitch;
-    stepPlayer(p, inp, DT, w.speed, frozen);
+    stepPlayer(p, inp, DT, p.zombie ? p.zspeed / 6 : w.speed, frozen);
     p.cool -= DT; p.equipT -= DT; p.spreadAdd = Math.max(0, p.spreadAdd - DT * .05);
     if (inp.sw) { const k = WEAPON_LIST[inp.sw - 1]; if (k && k !== p.wkey && this.owns(p, k)) { p.wkey = k; p.cool = .35; p.reloadT = 0; p.fireHeld = true; } }
     const key = this.weaponKey(p), W = WEAPONS[key], a = p.ammo[key];
@@ -193,7 +295,7 @@ export class Match {
       pellets.push(end);
       if (victim) {
         let dmg = W.dmg * (zone === 'head' ? W.head : zone === 'legs' ? .75 : 1);
-        dmg *= Math.max(.55, 1 - best / W.range * .45);
+        dmg *= Math.max(.55, 1 - best / W.range * .45) * (1 + .15 * (p.dmgLvl || 0));
         this.damage(victim, dmg, p, key, zone === 'head', end);
       } else if (wall.box) this.events.push({ e: 'imp', p: end, k: wall.box.kind });
     }
@@ -209,7 +311,8 @@ export class Match {
     this.events.push({ e: 'hit', by: by ? by.id : 0, id: q.id, d: Math.round(hpDmg), h: head ? 1 : 0, p: pt });
     if (q.hp <= 0) {
       q.alive = false; q.hp = 0; q.deaths++; q.useT = 0;
-      if (by && by !== q) {
+      if (q.zombie) { q.removeAt = this.time + 3.5; this.zkills++; if (by && !by.zombie) { by.kills++; by.score += 1; by.money = Math.min(99999, by.money + Math.round(ZTYPES[q.zt].reward * (head ? 1.3 : 1))); } }
+      else if (by && !by.zombie && by !== q) {
         by.kills++; by.score += 2; by.money = Math.min(RULES.maxMoney, by.money + (isBomb ? 0 : WEAPONS[key].reward));
         for (const [id, d] of q.dmgBy) if (id !== by.id && d >= 40) { const as = this.players.get(id); if (as) { as.assists++; as.score++; } }
       }
@@ -247,7 +350,8 @@ export class Match {
 
   // ---------- Fases / rondas ----------
   updatePhase() {
-    if (this.phase === 'buy') { this.phaseT -= DT; if (this.phaseT <= 0) { this.phase = 'live'; this.phaseT = RULES.roundTime; this.events.push({ e: 'live' }); } }
+    if (this.phase === 'buy') { this.phaseT -= DT; if (this.phaseT <= 0) { this.phase = 'live'; this.phaseT = this.zm ? 0 : RULES.roundTime; this.events.push({ e: 'live' }); } }
+    else if (this.phase === 'live' && this.zm) { this.phaseT += DT; this.spawnZombies(); }
     else if (this.phase === 'live') {
       if (this.bomb.st !== 'planted') this.phaseT -= DT;
       if (this.phaseT <= 0 && this.bomb.st === 'none') this.endRound(1, 'Tiempo agotado');
@@ -258,6 +362,12 @@ export class Match {
   }
   checkRoundEnd() {
     if (this.phase !== 'live') return;
+    if (this.zm) {
+      let humans = 0, zs = 0; for (const p of this.players.values()) { if (p.zombie) { if (p.alive) zs++; } else if (p.alive) humans++; }
+      if (!humans) return this.endWave(false);
+      if (!this.zqueue.length && !zs) this.endWave(true);
+      return;
+    }
     if (this.bomb.st === 'none') { const cur = this.players.get(this.bomber); if (!cur || !cur.alive) { const c = [...this.players.values()].filter(q => q.alive && this.side(q) === 0); if (c.length) this.bomber = c[Math.floor(Math.random() * c.length)].id; } }
     const alive = [0, 0]; for (const p of this.players.values()) if (p.alive) alive[this.side(p)]++;
     const b = this.bomb.st;
@@ -346,7 +456,11 @@ export class Match {
     } else {
       // objetivo táctico
       let goal = null;
-      if (side === 0) {
+      if (this.zm) {
+        const hs = [...this.players.values()].filter(q => !q.zombie && !q.bot && q.alive), L = hs.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0], a = p.id * 2.3;
+        goal = L ? { x: L.x + Math.cos(a) * 4, z: L.z + Math.sin(a) * 4 } : { x: -20 + Math.cos(a) * 5, z: Math.sin(a) * 5 };
+        if (Math.hypot(goal.x - p.x, goal.z - p.z) < 3) goal = null;
+      } else if (side === 0) {
         const bomber = p.id === this.bomber, site = MAP.sites[this.bomb.st === 'planted' ? this.bomb.site : this.atkSite];
         if (this.bomb.st === 'planted') {
           const a = Math.atan2(p.id * 7.3, 3); goal = { x: site.x + Math.cos(a) * 7, z: site.z + Math.sin(a) * 7 };
@@ -389,20 +503,20 @@ export class Match {
         for (const a of this.players.values()) if (a.squad === me.squad && a.alive && lineClear(a.x, eyeY(a), a.z, p.x, p.y + 1.2, p.z)) { vis = true; break; }
         if (vis) me.seen.set(p.id, this.time); else if (this.time - (me.seen.get(p.id) || -9) > .35) continue;
       }
-      pl.push([p.id, +p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2), +p.yaw.toFixed(3), +p.pitch.toFixed(3), Math.round(p.hp), p.alive ? 1 : 0, p.crouch ? 1 : 0, WEAPON_LIST.indexOf(this.weaponKey(p)), p.squad, p.reloadT > 0 ? 1 : 0, Math.round(p.armor), +p.vx.toFixed(2), +p.vz.toFixed(2), p.onGround ? 1 : 0]);
+      pl.push([p.id, +p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2), +p.yaw.toFixed(3), +p.pitch.toFixed(3), Math.round(p.hp), p.alive ? 1 : 0, p.crouch ? 1 : 0, WEAPON_LIST.indexOf(this.weaponKey(p)), p.squad, p.reloadT > 0 ? 1 : 0, Math.round(p.armor), +p.vx.toFixed(2), +p.vz.toFixed(2), p.onGround ? 1 : 0, p.zombie ? p.zt : 0]);
     }
     const s = {
       t: 'snap', st: this.time, tick: this.tick, ph: this.phase, pt: +this.phaseT.toFixed(2), rd: this.round, sc: this.score, sw: this.swapped,
-      bomb: { st: this.bomb.st, x: this.bomb.x, z: this.bomb.z, t: +this.bomb.t.toFixed(1), site: this.bomb.site }, bomber: this.bomber, rw: this.roundWinner, rr: this.roundReason, ended: this.ended, winner: this.winner, pl,
+      bomb: { st: this.bomb.st, x: this.bomb.x, z: this.bomb.z, t: +this.bomb.t.toFixed(1), site: this.bomb.site }, bomber: this.bomber, zm: this.zm ? { left: this.zombieLeft(), total: this.zTotal, kills: this.zkills } : null, rw: this.roundWinner, rr: this.roundReason, ended: this.ended, winner: this.winner, pl,
     };
     if (me) {
       const key = this.weaponKey(me), a = me.ammo[key] || { mag: 0, res: 0 };
-      s.ack = me.ack; s.you = { id: me.id, vx: me.vx, vy: me.vy, vz: me.vz, mag: a.mag, res: a.res, money: me.money, armor: Math.round(me.armor), wk: WEAPON_LIST.indexOf(me.wkey), primary: me.primary, inv: Object.keys(me.ammo).filter(k => this.owns(me, k)).map(k => [WEAPON_LIST.indexOf(k), me.ammo[k].mag, me.ammo[k].res]), reload: me.reloadT, use: me.useT, spread: me.spreadAdd };
+      s.ack = me.ack; s.you = { id: me.id, vx: me.vx, vy: me.vy, vz: me.vz, mag: a.mag, res: a.res, money: me.money, armor: Math.round(me.armor), dl: me.dmgLvl, wk: WEAPON_LIST.indexOf(me.wkey), primary: me.primary, inv: Object.keys(me.ammo).filter(k => this.owns(me, k)).map(k => [WEAPON_LIST.indexOf(k), me.ammo[k].mag, me.ammo[k].res]), reload: me.reloadT, use: me.useT, spread: me.spreadAdd };
     }
     return s;
   }
   roster() {
-    return { t: 'roster', pl: [...this.players.values()].map(p => ({ id: p.id, name: p.name, squad: p.squad, bot: p.bot, k: p.kills, d: p.deaths, a: p.assists, sc: p.score, money: p.money, alive: p.alive })), hist: this.history };
+    return { t: 'roster', pl: [...this.players.values()].filter(p => !p.zombie).map(p => ({ id: p.id, name: p.name, squad: p.squad, bot: p.bot, k: p.kills, d: p.deaths, a: p.assists, sc: p.score, money: p.money, alive: p.alive })), hist: this.history };
   }
   flushEvents() { const e = this.events; this.events = []; return e; }
 }

@@ -67,3 +67,13 @@ Unreal Engine 5/Nanite/Lumen, 5 mapas más, texturas PBR 4K, modelos 3D con rig/
 animaciones de deslizar/vault/granadas, cobertura, destrucción y físicas, voz y chat (el servidor retransmite `chat` pero no hay UI),
 amigos/invitaciones, matchmaking por rango, anticheat real, perfiles/progresión/pase de temporada/skins, modos Dominación y Eliminación,
 menú 3D/cinemáticas, HLOD/occlusion, sonidos grabados (los actuales son síntesis simple).
+
+
+## Modo Zombis por oleadas (por defecto)
+
+4 supervivientes (humanos + bots) contra oleadas de zombis. Menú → *Modo*: «4 contra zombis» o «Bomba táctica 4v4».
+- Fase de preparación (20 s / 15 s) con tienda (B): armadura $300, botiquín $200, mejora de daño +15% (hasta nivel 5).
+- 4 tipos: Caminante, Corredor, Tanque, Jefe (cada 5ª oleada); cantidad y vida escalan por oleada. Dinero por baja.
+- Si todos caen: fin de partida y reinicio. Lógica en `shared/match.js` (servidor y entrenamiento offline).
+- Probado: simulación con bots (oleadas 1-4 superadas, caída en la 5), servidor + navegador (zombis, HUD, sin errores de consola).
+- No probado: móvil real, >2 humanos en zombis, balance fino, latencia real.

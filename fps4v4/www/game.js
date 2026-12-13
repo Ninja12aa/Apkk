@@ -1,18 +1,18 @@
 // Cliente: renderizado, entrada, predicción/interpolación de red, HUD y audio.
 import * as THREE from './three.module.js';
 import { createWorldMaterials } from './pbr.js';
-import { tex, texBox, skyDome, buildCharacter, animateChar, createFX, buildViewmodel, updateViewmodel } from './assets.js';
+import { tex, texBox, skyDome, buildCharacter, animateChar, buildZombie, animateZombie, createFX, buildViewmodel, updateViewmodel } from './assets.js';
 import { DT, WEAPONS, WEAPON_LIST, MAP, ARMOR_COST, P, stepPlayer, lineClear, rayMap } from './shared/sim.js';
-import { Match, FREE_KEYS } from './shared/match.js';
+import { Match, FREE_KEYS, ZSHOP } from './shared/match.js';
 
 const $ = id => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const cfg = JSON.parse(localStorage.getItem('fps4v4') || '{}');
-for (const k of ['name', 'server', 'room', 'diff', 'quality', 'assist', 'fireads', 'camera', 'loadout']) if (cfg[k]) $(k).value = cfg[k];
+for (const k of ['name', 'server', 'room', 'diff', 'quality', 'assist', 'fireads', 'camera', 'loadout', 'mode']) if (cfg[k]) $(k).value = cfg[k];
 if (cfg.sens) $('sens').value = cfg.sens;
 if (!$('server').value && location.protocol.startsWith('http') && location.hostname !== 'localhost' && !location.hostname.endsWith('.localhost') && location.port) $('server').value = location.host;
 if (!cfg.assist) $('assist').value = isTouch ? 'mid' : 'off';
-const save = () => localStorage.setItem('fps4v4', JSON.stringify(Object.fromEntries(['name', 'server', 'room', 'diff', 'quality', 'sens', 'assist', 'fireads', 'camera', 'loadout'].map(k => [k, $(k).value]))));
+const save = () => localStorage.setItem('fps4v4', JSON.stringify(Object.fromEntries(['name', 'server', 'room', 'diff', 'quality', 'sens', 'assist', 'fireads', 'camera', 'loadout', 'mode'].map(k => [k, $(k).value]))));
 
 // ---------- Render ----------
 const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true });
@@ -136,9 +136,9 @@ class WSLink {
 }
 class LocalLink { // servidor local con el MISMO código de partida (entrenamiento offline)
   constructor(onmsg, name, difficulty) {
-    this.m = new Match({ difficulty, loadout: $('loadout').value }); this.h = this.m.addPlayer(name, false, 0); this.m.fillBots(); this.m.round = 0; this.m.startRound(true);
+    this.m = new Match({ difficulty, loadout: $('loadout').value, mode: $('mode').value }); this.h = this.m.addPlayer(name, false, 0); this.m.fillBots(); this.m.round = 0; this.m.startRound(true);
     this.onmsg = onmsg; this.acc = 0; this.last = performance.now(); this.iv = setInterval(() => this.run(), 8);
-    setTimeout(() => { onmsg({ t: 'welcome', id: this.h.id, token: '', room: 'LOCAL', free: this.m.free, st: this.m.time }); onmsg(this.m.roster()); }, 0);
+    setTimeout(() => { onmsg({ t: 'welcome', id: this.h.id, token: '', room: 'LOCAL', free: this.m.free, zm: this.m.zm, st: this.m.time }); onmsg(this.m.roster()); }, 0);
   }
   run() {
     const now = performance.now(); this.acc += Math.min(250, now - this.last); this.last = now;
@@ -164,7 +164,7 @@ function connect2(mode) {
   const room = $('room').value.trim();
   let opened = false;
   S.link = new WSLink(url, onmsg, () => { if (!opened) $('status').textContent = 'No se pudo conectar a ' + url; else if (S.started) { showMsg('Conexión perdida', 5000); backToMenu(); $('status').textContent = 'Conexión perdida'; } });
-  S.link.onopen = () => { opened = true; S.link.send({ t: 'join', name, room: room || undefined, difficulty: $('diff').value, loadout: $('loadout').value, token: S.token }); };
+  S.link.onopen = () => { opened = true; S.link.send({ t: 'join', name, room: room || undefined, difficulty: $('diff').value, loadout: $('loadout').value, mode: $('mode').value, token: S.token }); };
 }
 function backToMenu() {
   if (S.link) S.link.close(); S.link = null; S.started = false; S.init = false; $('menu').style.display = 'flex'; $('hud').style.display = 'none'; $('touch').style.display = 'none'; $('zone').style.display = 'none';
@@ -173,20 +173,20 @@ function backToMenu() {
 
 // ---------- Mensajes del servidor ----------
 function onMsg(m) {
-  if (m.t === 'welcome') { S.free = m.free !== false; S.myId = m.id; S.token = m.token; S.started = true; $('menu').style.display = 'none'; $('hud').style.display = 'block'; $('status').textContent = ''; if (isTouch) { $('touch').style.display = 'block'; $('zone').style.display = 'block'; try { document.documentElement.requestFullscreen(); } catch (e) { } } else renderer.domElement.requestPointerLock(); showMsg('Sala ' + m.room, 2500); lastT = performance.now(); }
+  if (m.t === 'welcome') { S.free = m.free !== false; S.zm = !!m.zm; S.myId = m.id; S.token = m.token; S.started = true; $('menu').style.display = 'none'; $('hud').style.display = 'block'; $('status').textContent = ''; if (isTouch) { $('touch').style.display = 'block'; $('zone').style.display = 'block'; try { document.documentElement.requestFullscreen(); } catch (e) { } } else renderer.domElement.requestPointerLock(); showMsg('Sala ' + m.room, 2500); lastT = performance.now(); }
   else if (m.t === 'roster') { S.roster.clear(); for (const r of m.pl) S.roster.set(r.id, r); S.hist = m.hist || []; const r = S.roster.get(S.myId); if (r) S.mySquad = r.squad; }
   else if (m.t === 'snap') onSnap(m);
   else if (m.t === 'error') { $('status').textContent = m.msg; }
 }
 function onSnap(s) {
   S.snap = s; S.srvT = s.st; S.recvT = performance.now();
-  const prevPh = S.ph; S.ph = s.ph; S.pt = s.pt; S.rd = s.rd; S.sc = s.sc; S.sw = s.sw; S.bomb = s.bomb; S.bomber = s.bomber; S.you = s.you || S.you; S.ended = s.ended;
+  const prevPh = S.ph; S.ph = s.ph; S.pt = s.pt; S.rd = s.rd; S.sc = s.sc; S.sw = s.sw; S.bomb = s.bomb; S.bomber = s.bomber; S.you = s.you || S.you; S.ended = s.ended; S.zinfo = s.zm;
   const seen = new Set();
   for (const a of s.pl) {
     const id = a[0]; seen.add(id);
     let p = S.players.get(id);
     if (!p) { p = { id, buf: [], av: { vel: { x: 0, z: 0 }, onGround: true, crouch: false, pitch: 0, reloadT: 0, w: { reload: 1 }, wi: 0, alive: true, kick: 0, flashT: 0, deadT: 0 }, char: null, vis: true, stepD: 0 }; S.players.set(id, p); }
-    p.squad = a[10]; p.hp = a[6]; p.alive = !!a[7]; p.crouch = !!a[8]; p.wi = a[9]; p.armor = a[12]; p.vx = a[13]; p.vz = a[14]; p.og = !!a[15]; p.reloading = !!a[11]; p.vis = true;
+    p.squad = a[10]; p.hp = a[6]; p.alive = !!a[7]; p.crouch = !!a[8]; p.wi = a[9]; p.armor = a[12]; p.vx = a[13]; p.vz = a[14]; p.og = !!a[15]; p.zt = a[16] || 0; p.reloading = !!a[11]; p.vis = true;
     p.buf.push({ t: s.st, x: a[1], y: a[2], z: a[3], yaw: a[4], pitch: a[5] }); if (p.buf.length > 30) p.buf.shift();
     p.x = a[1]; p.y = a[2]; p.z = a[3]; p.yaw = a[4]; p.pitch = a[5];
   }
@@ -198,15 +198,15 @@ function onSnap(s) {
     else if (mine.alive) {
       const r = { x: mine.x, y: mine.y, z: mine.z, vx: s.you.vx, vy: s.you.vy, vz: s.you.vz, onGround: mine.og, crouch: mine.crouch };
       S.pending = S.pending.filter(i => i.seq > s.ack);
-      const frozen = S.ph === 'buy' || S.ph === 'ended', spd = WEAPONS[curKey()].speed;
+      const frozen = (S.ph === 'buy' && !S.zm) || S.ph === 'ended', spd = WEAPONS[curKey()].speed;
       for (const i of S.pending) stepPlayer(r, i, DT, spd, frozen);
       const e = Math.hypot(r.x - S.me.x, r.y - S.me.y, r.z - S.me.z);
       if (e > 1.5) Object.assign(S.me, r); else if (e > .015) { S.me.x += (r.x - S.me.x) * .5; S.me.y += (r.y - S.me.y) * .5; S.me.z += (r.z - S.me.z) * .5; S.me.vx = r.vx; S.me.vz = r.vz; S.me.vy = r.vy; }
     }
     S.wasAlive = mine.alive;
   }
-  if (prevPh !== s.ph && s.ph === 'buy') { $('buy').style.display = 'none'; showMsg('Ronda ' + s.rd + ' — Fase de compra (B)', 2500); }
-  if (prevPh === 'buy' && s.ph === 'live') { $('buy').style.display = 'none'; showMsg('¡EMPIEZA LA RONDA!', 1500); beep(700, .25); }
+  if (prevPh !== s.ph && s.ph === 'buy') { $('buy').style.display = 'none'; showMsg(S.zm ? 'OLEADA ' + s.rd + ' — prepárate, compra con B' : 'Ronda ' + s.rd + ' — Fase de compra (B)', 2500); }
+  if (prevPh === 'buy' && s.ph === 'live') { $('buy').style.display = 'none'; showMsg(S.zm ? '¡LLEGAN LOS ZOMBIS!' : '¡EMPIEZA LA RONDA!', 1800); beep(700, .25); }
   for (const e of s.ev || []) handleEvent(e);
 }
 
@@ -223,11 +223,12 @@ function handleEvent(e) {
     for (const t of e.t) { const end = new THREE.Vector3(...t); const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([start, end]), new THREE.LineBasicMaterial({ color: 0xffe08a, transparent: true })); scene.add(line); tracers.push({ line, t: .07 }); }
   } else if (e.e === 'imp') { const n = impactNormal(new THREE.Vector3(...e.p)); fx.burst(new THREE.Vector3(...e.p), n, 0xffd27a, 4, 4); fx.burst(new THREE.Vector3(...e.p), n, 0x999999, 3, 2); fx.decal(new THREE.Vector3(...e.p), n); sound(new THREE.Vector3(...e.p), { dur: .1, noise: .6, vol: .25, lp: 3000, hp: 800 }); }
   else if (e.e === 'hit') {
-    fx.burst(new THREE.Vector3(...e.p), new THREE.Vector3(0, 1, 0), 0xb01818, e.h ? 14 : 8, 3);
+    fx.burst(new THREE.Vector3(...e.p), new THREE.Vector3(0, 1, 0), e.id !== myId && S.players.get(e.id)?.zt ? 0x4a8a1a : 0xb01818, e.h ? 14 : 8, 3);
     if (e.by === myId) { $('hitm').style.opacity = 1; $('hitm').style.color = e.h ? '#f55' : '#fff'; setTimeout(() => $('hitm').style.opacity = 0, 130); beep(e.h ? 1100 : 700, .07, .12); }
     if (e.id === myId) { $('hit').style.opacity = 1; setTimeout(() => $('hit').style.opacity = 0, 250); damageDir(e.by); sound(null, { dur: .15, noise: .5, tone: .4, freq: 120, vol: .4, lp: 1500 }); }
   } else if (e.e === 'kill') {
-    const k = S.roster.get(e.k), v = S.roster.get(e.v), name = r => r ? r.name : (e.k === 0 ? 'Bomba' : '?');
+    const k = S.roster.get(e.k), v = S.roster.get(e.v), name = r => r ? r.name : (S.zm ? 'Zombi' : e.k === 0 ? 'Bomba' : '?');
+    if (S.zm && !v && e.k !== myId) return;
     const wn = e.w >= 0 ? WEAPONS[WEAPON_LIST[e.w]].name : '💥';
     const d = document.createElement('div'); const kc = k && k.squad === S.mySquad ? '#7fb8ff' : '#ff8a7a', vc = v && v.squad === S.mySquad ? '#7fb8ff' : '#ff8a7a';
     d.innerHTML = `<b style="color:${kc}">${name(k)}</b> [${wn}${e.h ? ' 🎯' : ''}] <b style="color:${vc}">${name(v)}</b>`; if (e.k === myId || e.v === myId) d.style.outline = '1px solid #fff';
@@ -236,6 +237,8 @@ function handleEvent(e) {
   } else if (e.e === 'plant') { const r = S.roster.get(e.id); showMsg('¡Bomba plantada en ' + e.site + '!', 3000); beep(500, .3, .2); }
   else if (e.e === 'defuse') showMsg('Bomba desactivada', 3000);
   else if (e.e === 'boom') { const p = new THREE.Vector3(e.x, 1, e.z); for (let i = 0; i < 6; i++) fx.burst(p.clone().add(new THREE.Vector3((Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4)), new THREE.Vector3(0, 1, 0), i % 2 ? 0xff8a1a : 0x444444, 18, 10); sound(p, { dur: 1.4, freq: 50, noise: 1.5, tone: .6, vol: 1, lp: 1800, ref: 30 }); shake = 1; }
+  else if (e.e === 'zatk') { const z = S.players.get(e.id); if (z) z.av.kick = 1; const zp = z ? new THREE.Vector3(z.x, 1, z.z) : null; sound(zp, { dur: .12, noise: .5, tone: .5, freq: 90, vol: .35, lp: 900 }); }
+  else if (e.e === 'rend' && S.zm) showMsg(e.w === S.mySquad ? e.reason : 'GAME OVER — ' + e.reason, 4500);
   else if (e.e === 'rend') { const win = e.w === S.mySquad; showMsg((win ? 'RONDA GANADA' : 'RONDA PERDIDA') + ' — ' + e.reason, 4000); }
   else if (e.e === 'mend') { /* mostrado por el banner final */ }
 }
@@ -270,7 +273,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyV') { S.tps = !S.tps; $('camera').value = S.tps ? 'tps' : 'fps'; save(); }
   if (e.code === 'KeyB') toggleBuy();
   if (e.code === 'Tab') { e.preventDefault(); showScore(true); }
-  if ($('buy').style.display === 'flex') { const n = +e.key; if (n >= 1 && n <= BUY.length) buyItem(BUY[n - 1][0]); }
+  if ($('buy').style.display === 'flex') { const n = +e.key; const L = S.zm ? ZBUY : BUY; if (n >= 1 && n <= L.length) buyItem(L[n - 1][0]); }
 });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Tab') showScore(false); });
 addEventListener('mousedown', e => { if (!document.pointerLockElement) return; if (e.button === 0) btn.fire = true; if (e.button === 2) btn.ads = true; });
@@ -289,15 +292,16 @@ $('bQuick').onclick = () => connect('online'); $('bPractice').onclick = () => co
 $('quality').onchange = () => { applyQuality(); save(); };
 
 // Compra
+const ZBUY = [['armor', 'Armadura', () => ZSHOP.armor], ['health', 'Botiquín (+vida)', () => ZSHOP.health], ['damage', 'Mejora de daño (+15%)', () => ZSHOP.damage((S.you && S.you.dl) || 0)]];
 const BUY = [['rifle', 'Fusil AR-7'], ['smg', 'Subfusil K-9'], ['vector', 'Subfusil Vortex V-9'], ['pdw', 'Subfusil PDW-90'], ['shotgun', 'Escopeta M-12'], ['sniper', 'Francotirador V-50'], ['armor', 'Armadura']];
 function toggleBuy() {
   if ($('buy').style.display === 'flex') { $('buy').style.display = 'none'; if (!isTouch) renderer.domElement.requestPointerLock(); return; }
-  if (S.ph !== 'buy') { showMsg('Solo en la fase de compra', 1200); return; }
+  if (S.ph !== 'buy') { showMsg(S.zm ? 'La tienda abre entre oleadas' : 'Solo en la fase de compra', 1200); return; }
   renderBuy(); $('buy').style.display = 'flex'; if (!isTouch) document.exitPointerLock();
 }
 function renderBuy() {
   const m = S.you ? S.you.money : 0; S.lastBuyMoney = m; $('buymoney').textContent = '$' + m;
-  $('buyitems').innerHTML = BUY.map(([k, n], i) => { const c = k === 'armor' ? ARMOR_COST : WEAPONS[k].cost; return `<div class="item ${m < c ? 'no' : ''}" data-k="${k}"><span>${i + 1}. ${n}</span><span>$${c}</span></div>`; }).join('');
+  $('buyitems').innerHTML = (S.zm ? ZBUY : BUY).map(([k, n, f], i) => { const c = f ? f() : k === 'armor' ? ARMOR_COST : WEAPONS[k].cost; return `<div class="item ${m < c ? 'no' : ''}" data-k="${k}"><span>${i + 1}. ${n}</span><span>$${c}</span></div>`; }).join('');
   for (const el of $('buyitems').children) el.onclick = () => buyItem(el.dataset.k);
 }
 function buyItem(k) { S.link.send({ t: 'buy', item: k }); setTimeout(() => { if ($('buy').style.display === 'flex') renderBuy(); }, 120); }
@@ -307,8 +311,8 @@ function showScore(on) {
   const row = r => `<tr class="${r.id === S.myId ? 'me' : ''}"><td>${r.name}${r.bot ? ' 🤖' : ''}</td><td>${r.k}</td><td>${r.d}</td><td>${r.a}</td><td>${r.sc}</td><td>$${r.money}</td></tr>`;
   const sq = q => [...S.roster.values()].filter(r => r.squad === q).sort((a, b) => b.sc - a.sc);
   const tbl = (q, cls, t) => `<h3 class="${cls}">${t} — ${S.sc[q]}</h3><table><tr><th>Jugador</th><th>K</th><th>M</th><th>A</th><th>Pts</th><th>$</th></tr>${sq(q).map(row).join('')}</table>`;
-  $('scoretitle').textContent = `Ronda ${S.rd} · ${S.sw ? 'Equipos cambiados' : 'Primera mitad'}`;
-  $('scoretable').innerHTML = tbl(S.mySquad, 'a', 'Tu equipo') + tbl(1 - S.mySquad, 'b', 'Rivales') + `<div class="help">Historial: ${S.hist.map(h => (h.winSquad === S.mySquad ? '✔' : '✘')).join(' ')}</div>`;
+  $('scoretitle').textContent = S.zm ? `Oleada ${S.rd} · ${S.zinfo ? S.zinfo.kills : 0} zombis abatidos` : `Ronda ${S.rd} · ${S.sw ? 'Equipos cambiados' : 'Primera mitad'}`;
+  $('scoretable').innerHTML = S.zm ? tbl(S.mySquad, 'a', 'Supervivientes').replace(/ — \d+<\/h3>/, '</h3>') : tbl(S.mySquad, 'a', 'Tu equipo') + tbl(1 - S.mySquad, 'b', 'Rivales') + `<div class="help">Historial: ${S.hist.map(h => (h.winSquad === S.mySquad ? '✔' : '✘')).join(' ')}</div>`;
   el.style.display = 'flex'; el.style.background = 'rgba(0,0,0,.35)';
 }
 
@@ -395,7 +399,7 @@ function stepInput() {
   };
   reloadFlag = false; swFlag = 0;
   S.link.send({ t: 'in', ...inp });
-  if (mine.alive) { stepPlayer(S.me, inp, DT, WEAPONS[curKey()].speed, S.ph === 'buy' || S.ph === 'ended'); S.pending.push(inp); if (S.pending.length > 90) S.pending.shift(); }
+  if (mine.alive) { stepPlayer(S.me, inp, DT, WEAPONS[curKey()].speed, (S.ph === 'buy' && !S.zm) || S.ph === 'ended'); S.pending.push(inp); if (S.pending.length > 90) S.pending.shift(); }
 }
 
 // ---------- Minimapa ----------
@@ -409,7 +413,7 @@ function drawMini() {
   const dot = (x, z, c, r = 3) => { mctx.fillStyle = c; mctx.beginPath(); mctx.arc((x + 52) * MS + 4, (z + 42) * MS + 4, r, 0, 7); mctx.fill(); };
   for (const p of S.players.values()) {
     if (!p.alive || !p.vis || p.id === S.myId) continue;
-    dot(p.x, p.z, p.squad === S.mySquad ? '#4aa3ff' : '#ff4a3d');
+    dot(p.x, p.z, p.zt ? '#6ccf3a' : p.squad === S.mySquad ? '#4aa3ff' : '#ff4a3d');
   }
   if (S.bomb.st === 'planted' && (Math.floor(performance.now() / 300) % 2)) dot(S.bomb.x, S.bomb.z, '#ffd24a', 4);
   const m = S.me; mctx.save(); mctx.translate((m.x + 52) * MS + 4, (m.z + 42) * MS + 4); mctx.rotate(-view.yaw); mctx.fillStyle = '#fff'; mctx.beginPath(); mctx.moveTo(0, -6); mctx.lineTo(4, 4); mctx.lineTo(-4, 4); mctx.fill(); mctx.restore();
@@ -433,7 +437,7 @@ function update(dt, t) {
   // avatares remotos interpolados
   for (const p of S.players.values()) {
     if (p.id === S.myId) continue;
-    if (!p.char && S.roster.size) { p.char = buildCharacter(p.squad === S.mySquad ? 0 : 1, null); scene.add(p.char.root); }
+    if (!p.char && (S.roster.size || p.zt)) { p.char = p.zt ? buildZombie(p.zt) : buildCharacter(p.squad === S.mySquad ? 0 : 1, null); scene.add(p.char.root); }
     if (!p.char) continue;
     p.char.root.visible = p.vis;
     const b = p.buf; let i = b.length - 1; while (i > 0 && b[i - 1].t > rt) i--;
@@ -441,6 +445,7 @@ function update(dt, t) {
     const px = a.x + (c.x - a.x) * k, py = a.y + (c.y - a.y) * k, pz = a.z + (c.z - a.z) * k;
     p.char.root.position.set(px, py, pz); p.char.root.rotation.y = angLerp(a.yaw, c.yaw, Math.min(1, k));
     const av = p.av; av.vel.x = p.vx; av.vel.z = p.vz; av.onGround = p.og; av.crouch = p.crouch; av.pitch = angLerp(a.pitch, c.pitch, Math.min(1, k)); av.alive = p.alive; av.wi = p.wi; av.reloadT = p.reloading ? .5 : 0; av.w.reload = 1; av.kick = Math.max(0, av.kick - dt * 7);
+    if (p.zt) { animateZombie(p.char, av, dt, p.zt); if (p.alive && p.vis && (p.gT = (p.gT || Math.random() * 6) - dt) < 0) { p.gT = 4 + Math.random() * 5; const d = Math.hypot(px - S.me.x, pz - S.me.z); if (d < 32) sound(new THREE.Vector3(px, py + 1.5, pz), { dur: .7, freq: p.zt === 3 || p.zt === 4 ? 55 : 95, tone: .7, noise: .25, vol: .3, lp: 700, ref: 5 }); } continue; }
     animateChar(p.char, av, dt); av.flashT = Math.max(0, av.flashT - dt);
     if (p.alive && p.og && !p.crouch && Math.hypot(p.vx, p.vz) > 4.5) { p.stepD += Math.hypot(p.vx, p.vz) * dt; if (p.stepD > 2.1) { p.stepD = 0; sound(new THREE.Vector3(px, py + .1, pz), { dur: .08, noise: .5, vol: .18, lp: 1200, hp: 150, ref: 4 }); } }
   }
@@ -490,8 +495,15 @@ function update(dt, t) {
 function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function hud(mine, alive) {
   const y = S.you || {}, atk = (S.mySquad ^ S.sw) === 0;
+  const bm = S.bomb, zi = S.zinfo;
+  if (S.zm) {
+    $('s0').textContent = 'OLEADA ' + S.rd; $('s1').textContent = zi ? zi.left : 0;
+    $('timer').textContent = S.ph === 'buy' ? fmt(S.pt) : '🧟 ' + (zi ? zi.left : 0);
+    $('phase').textContent = S.ph === 'buy' ? 'PREPARACIÓN (B = tienda)' : S.ph === 'live' ? 'OLEADA ' + S.rd + ' · ' + (zi ? zi.kills : 0) + ' bajas' : S.ph === 'post' ? 'OLEADA SUPERADA' : 'FIN DE LA PARTIDA';
+    if (S.ph === 'ended') $('msg').textContent = 'Sobreviviste hasta la oleada ' + S.rd;
+    $('bombmsg').textContent = '';
+  } else {
   $('s0').textContent = S.sc[S.mySquad]; $('s1').textContent = S.sc[1 - S.mySquad];
-  const bm = S.bomb;
   $('timer').textContent = bm.st === 'planted' ? '💣 ' + Math.max(0, bm.t).toFixed(1) : fmt(S.pt);
   $('phase').textContent = (S.ph === 'buy' ? 'COMPRA' : S.ph === 'live' ? 'RONDA ' + S.rd : S.ph === 'post' ? 'FIN DE RONDA' : 'PARTIDA TERMINADA') + ' · ' + (atk ? 'ATACAS' : 'DEFIENDES');
   if (S.ph === 'ended') { const w = S.snap.winner; $('msg').textContent = w < 0 ? 'EMPATE' : w === S.mySquad ? '¡VICTORIA!' : 'DERROTA'; }
@@ -501,6 +513,7 @@ function hud(mine, alive) {
   const k = curKey(), W = WEAPONS[k];
   $('wname').textContent = W.name + (y.reload > 0 ? ' · recargando' : ''); $('ammo').textContent = `${y.mag ?? 0} / ${y.res ?? 0}`; $('money').textContent = '$' + (y.money || 0);
   $('bombmsg').textContent = bm.st === 'planted' ? (atk ? 'Defiende la bomba (' + bm.site + ')' : '¡Desactiva la bomba en ' + bm.site + '!') : S.ph === 'live' ? (atk ? (S.bomber === S.myId ? 'Llevas la bomba: ve a un sitio (A/B) y mantén E' : 'Escolta al portador de la bomba') : 'Defiende los sitios A y B') : '';
+  }
   const u = y.use || 0, need = atk ? 3.2 : 5; $('usebar').style.display = u > 0 ? 'block' : 'none'; $('usebar').firstChild.style.width = Math.min(100, u / need * 100) + '%'; $('usetxt').textContent = u > 0 ? (atk ? 'Plantando…' : 'Desactivando…') : '';
   $('squad').innerHTML = [...S.players.values()].filter(p => p.squad === S.mySquad).map(p => { const r = S.roster.get(p.id); return `<div style="opacity:${p.alive ? 1 : .4}">${r ? r.name : p.id}<i style="width:${Math.max(0, p.hp) * .5}px"></i></div>`; }).join('');
   if ($('buy').style.display === 'flex' && S.lastBuyMoney !== y.money) renderBuy();
