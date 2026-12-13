@@ -149,6 +149,10 @@
   #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);z-index:300;padding:12px 22px;border-radius:999px;background:rgba(10,12,22,.92);border:1px solid var(--line);
     color:var(--text);font-size:14px;opacity:0;pointer-events:none;transition:.35s}
   #toast.show{opacity:1;transform:translate(-50%,0)}
+  .contact{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:28px;padding:26px 30px;border-radius:22px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(16px)}
+  .contact .ico{width:56px;height:56px;flex:none;background:none;border:0;border-radius:50%;margin:0}.contact .ico img{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 20px rgba(42,171,238,.45))}
+  .contact .ctext{flex:1;min-width:200px}.contact h3{font-size:20px}.contact p{color:var(--muted);font-size:15px}
+  .contact .cbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.contact .gbtn{flex:none;padding:13px 18px}
   .gcard{display:flex;flex-direction:column}.gcard a.channel{flex:1}
   .gcard .gact{display:flex;gap:10px;margin-top:12px}
   .gbtn{flex:1;text-align:center;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(10,12,22,.6);backdrop-filter:blur(12px);color:var(--text);
@@ -217,6 +221,11 @@
     <div class="gcard reveal" data-delay="520"><a class="channel tg" href="https://t.me/uoadates" target="_blank" rel="noopener">
       <div class="ico"><img src="img/telegram.png" alt="Telegram"></div><h3>Canal REFES</h3><p>Canal de referencias.</p><span>Abrir en Telegram →</span></a>
       <div class="gact"><button class="gbtn mag" type="button" data-copy="https://t.me/uoadates">Copiar enlace</button><a class="gbtn mag" target="_blank" rel="noopener" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fuoadates&text=%C3%9Anete%20al%20canal">Compartir</a></div></div>
+  </div>
+  <div class="contact reveal">
+    <div class="ico"><img src="img/telegram.png" alt="Telegram"></div>
+    <div class="ctext"><h3>Contacto directo</h3><p>Escríbeme por Telegram.</p></div>
+    <div class="cbtns"><a class="btn primary mag" href="https://t.me/Shinke12B" target="_blank" rel="noopener">Escribir por Telegram →</a><button class="gbtn mag" type="button" data-copy="https://t.me/Shinke12B">Copiar enlace</button></div>
   </div>
 </div></section>
 
