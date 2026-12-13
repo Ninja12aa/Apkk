@@ -47,6 +47,10 @@
   .stats{display:flex;gap:44px;margin-top:64px;flex-wrap:wrap}
   .stats b{display:block;font-size:34px;letter-spacing:-.02em}
   .stats small{color:var(--muted);font-size:13px}
+  .zoomctl{position:fixed;right:clamp(16px,3vw,40px);top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column;gap:10px}
+  .zoomctl button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(10,12,22,.6);color:var(--text);font-size:22px;line-height:1;cursor:pointer;backdrop-filter:blur(12px);transition:.2s}
+  .zoomctl button:hover{background:rgba(108,140,255,.35);transform:scale(1.08)}
+  .zoomctl span{font-size:10px;letter-spacing:.14em;text-align:center;color:var(--muted);text-transform:uppercase}
   .hint{position:fixed;right:clamp(20px,5vw,64px);bottom:28px;z-index:5;font-size:12px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
   section{padding:110px clamp(20px,5vw,64px)}
   .wrap{max-width:1180px;margin:auto}
@@ -141,7 +145,8 @@
     </div>
   </div>
 </header>
-<div class="hint">Mueve el cursor · Arrastra para rotar</div>
+<div class="zoomctl"><button id="zin" aria-label="Acercar">+</button><span>Zoom</span><button id="zout" aria-label="Alejar">−</button></div>
+<div class="hint">Arrastra para rotar · Rueda o +/− para zoom</div>
 
 <main>
 <section id="features"><div class="wrap">
@@ -327,7 +332,7 @@ wr.toneMapping = THREE.ACESFilmicToneMapping; wr.toneMappingExposure = .9;
 const ws = new THREE.Scene(); ws.background = new THREE.Color(0x2a1a14);
 ws.environment = new THREE.PMREMGenerator(wr).fromScene(new RoomEnvironment(), 0.04).texture;
 const wcam = new THREE.PerspectiveCamera(55, 1, .1, 400);
-const W = {az:.6, el:.16, dist:19, target:new THREE.Vector3(0,3,0), ready:false};
+const W = {az:.6, el:.16, dist:19, tdist:19, target:new THREE.Vector3(0,3,0), ready:false};
 const wl = new GLTFLoader(), WORLD_URLS = ['/_blob/c027e280779e1cf2f8b847e68fa5dc46', 'models/world.glb'];
 (function loadWorld(i){
   wl.load(WORLD_URLS[i], g=>{ ws.add(g.scene); W.ready = true; document.body.classList.add('world-on'); },
@@ -336,12 +341,26 @@ const wl = new GLTFLoader(), WORLD_URLS = ['/_blob/c027e280779e1cf2f8b847e68fa5d
 function resizeWorld(){ wr.setSize(innerWidth, innerHeight, false); wcam.aspect = innerWidth/innerHeight; wcam.updateProjectionMatrix(); }
 addEventListener('resize', resizeWorld); resizeWorld();
 addEventListener('pointermove', e=>{ if(drag){ W.az -= e.movementX*.006; W.el = Math.min(.9, Math.max(-.05, W.el + e.movementY*.004)); } });
-addEventListener('wheel', e=>{ if(scrollY<.3) W.dist = Math.min(24, Math.max(8, W.dist + e.deltaY*.01)); }, {passive:true});
+const ZMIN = 2.5, ZMAX = 34, zoomBy = f => { W.tdist = Math.min(ZMAX, Math.max(ZMIN, W.tdist*f)); };
+addEventListener('wheel', e=>{ if(scrollY<.3 || e.ctrlKey) zoomBy(Math.exp(e.deltaY*.0015)); }, {passive:true});
+document.getElementById('zin').onclick = ()=>zoomBy(.7);
+document.getElementById('zout').onclick = ()=>zoomBy(1/.7);
+addEventListener('keydown', e=>{ if(e.key==='+'||e.key==='=') zoomBy(.8); if(e.key==='-') zoomBy(1.25); });
+// pinch to zoom (touch)
+const tp = new Map(); let pd = 0;
+addEventListener('pointerdown', e=>{ if(e.pointerType==='touch') tp.set(e.pointerId, e); });
+addEventListener('pointermove', e=>{
+  if(e.pointerType!=='touch' || !tp.has(e.pointerId)) return; tp.set(e.pointerId, e);
+  if(tp.size===2){ const [a,b] = [...tp.values()], d = Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY); if(pd) zoomBy(pd/d); pd = d; }
+});
+const tpEnd = e=>{ tp.delete(e.pointerId); pd = 0; };
+addEventListener('pointerup', tpEnd); addEventListener('pointercancel', tpEnd);
 const veil2 = document.getElementById('veil2');
 function worldFrame(t){
   if(!W.ready) return;
+  W.dist += (W.tdist - W.dist)*.12;
   if(!drag && !reduce) W.az += .0007;
-  const az = W.az + mouse.x*.18, el = W.el - mouse.y*.06 + scrollY*.12, d = W.dist + scrollY*3;
+  const az = W.az + mouse.x*.18, el = W.el - mouse.y*.06 + scrollY*.12, d = W.dist + scrollY*3*Math.min(1, W.dist/12);
   wcam.position.set(W.target.x + d*Math.sin(az)*Math.cos(el), W.target.y + d*Math.sin(el) + 1.5, W.target.z + d*Math.cos(az)*Math.cos(el));
   wcam.lookAt(W.target.x, W.target.y - scrollY*1.2, W.target.z);
   wr.render(ws, wcam);
