@@ -1,17 +1,63 @@
-# FPS 4v4 (Android APK + navegador)
+# FPS 4v4 — Bomba Táctica (versión vertical)
 
-Shooter en primera persona 4 vs 4 con Three.js (motor 3D WebGL) empaquetado como APK con Capacitor.
-Tú + 3 bots aliados (azul) contra 4 bots (rojo). Gana el primero a 30 bajas, o quien lidere a los 5 min.
+Shooter táctico 4 vs 4 (atacantes vs defensores) con **servidor autoritativo**, mapa propio, economía, rondas y bots.
+Cliente: Three.js (WebGL) · Servidor: Node.js + WebSocket · Empaquetado Android: Capacitor (APK).
+
+> Estado honesto: esto es una **versión vertical jugable** (1 mapa, 5 armas, 1 modo). NO es Unreal Engine 5 ni contenido AAA;
+> ver "Lo que NO está hecho" al final.
+
+## Arrancar
+
+```bash
+# Servidor dedicado (también sirve el cliente web en http://IP:8080)
+cd fps4v4/server && npm i && node server.js 8080
+
+# Cliente web: abrir http://IP:8080  ·  APK: dist/fps4v4-debug.apk (escribe IP:8080 en "Servidor")
+# Entrenamiento offline (sin servidor): botón "Entrenamiento" (usa el MISMO código de partida en local)
+```
+
+Matchmaking: "Partida online" entra a una sala pública con hueco (si no hay, crea una); con un código en "Sala privada" se crea/une
+una sala privada. Los huecos libres los ocupan bots (4 por equipo siempre).
+
+## Reglas (Bomba Táctica)
+- 4 atacantes vs 4 defensores. Fase de compra 10 s → ronda 100 s → fin de ronda 5 s.
+- Un atacante lleva la bomba: en el sitio **A** o **B** mantén **E** 3,2 s quieto para plantar (explota a los 35 s).
+- Defensores: mantén **E** junto a la bomba 5 s para desactivar.
+- Gana la ronda: eliminar al rival (si la bomba no está plantada, los atacantes eliminados pierden), explosión, desactivación o fin de tiempo (defensores).
+- 12 rondas con cambio de bandos tras la 6ª; primero a 7; si empatan, ronda decisiva.
+- Economía: inicio $800, victoria $3000, derrota $1400+$500/racha, plantar $300, kills según arma. Compra: B.
+
+## Arquitectura (por módulos)
+
+| Módulo | Archivo | Contenido |
+|---|---|---|
+| Simulación compartida | `www/shared/sim.js` | Armas, mapa (Industrial District), movimiento/colisión, raycast, zonas de daño, navegación (rejilla + A*) |
+| GameModes / Economy / AI | `www/shared/match.js` | Rondas, fases, bomba, economía, compra, daño por zonas + armadura, asistencias, **bots**, instantáneas con filtro de visibilidad |
+| Multiplayer / Matchmaking | `server/server.js` | WebSocket, salas rápidas/privadas, reconexión por token, anti-flood, difusión de snapshots |
+| Cliente (Characters, UI, Audio, VFX) | `www/game.js`, `www/assets.js`, `www/index.html` | Render, predicción + reconciliación, interpolación, HUD, minimapa, compra, marcador, audio 3D, efectos |
+| Texturas / Personajes / Armas (arte) | `www/assets.js` | Texturas procedurales, soldados animados, 5 modelos de arma, viewmodel, partículas, decals |
+| Android | `android/`, `capacitor.config.json` | APK (Capacitor) |
+
+### Red
+- 30 Hz de simulación en el servidor; el cliente envía un input por tick (`seq, f, s, yaw, pitch, botones, vt`).
+- **Predicción** del movimiento propio con el mismo `stepPlayer` + **reconciliación** al recibir `ack`.
+- **Interpolación** de jugadores remotos (100 ms) y **compensación de latencia** en disparos: el servidor rebobina hasta 250 ms las hitboxes con `vt`.
+- El servidor es la autoridad de: movimiento, disparo, daño, munición, compra, bomba, rondas. El cliente nunca informa de impactos.
+- Anti-wallhack básico: el servidor solo envía enemigos vistos por algún compañero (línea de visión).
+- Reconexión: al desconectar, un bot toma el control; con el `token` se recupera el personaje (60 s).
 
 ## Armas
-Rifle (auto) · Pistola · Escopeta (8 perdigones) · Francotirador (zoom x3)
+Pistola P9, Fusil AR-7, Subfusil K-9, Escopeta M-12 (9 perdigones), Francotirador V-50 (mira x3.5).
+Dispersión por movimiento/salto/retroceso/ADS, caída de daño por distancia, multiplicadores por zona (cabeza/torso/piernas), penetración de armadura distinta por arma.
 
-## Controles
-- Móvil: joystick izquierdo = moverte, arrastrar a la derecha = apuntar, 🔫 disparar, ⤒ saltar, R recargar, ARMA cambiar, CORRER.
-- PC: WASD, ratón, clic, Espacio, Shift, R, 1-4 / Q / rueda para armas.
+## Pruebas realizadas
+- Partidas completas de bots en el simulador (decenas de rondas): plantar, desactivar, explosión, cambio de bandos, fin de partida.
+- Servidor real con 2 clientes de navegador + 6 bots: compra, movimiento autoritativo, ack, disparos, reconexión por token.
+- Cliente en móvil emulado (táctil) y en escritorio; APK compila.
+- **No probado**: latencia real de Internet, >2 humanos simultáneos, dispositivos Android reales, rendimiento en gama baja.
 
-## APK
-`dist/fps4v4-debug.apk` (firmado con clave debug; actívalo "instalar apps desconocidas").
-
-Recompilar: `npm i && npx cap sync android && cd android && ANDROID_HOME=<sdk> ./gradlew assembleDebug`
-Probar en PC: `cd www && python3 -m http.server 8000`
+## Lo que NO está hecho (no se declara terminado)
+Unreal Engine 5/Nanite/Lumen, 5 mapas más, texturas PBR 4K, modelos 3D con rig/LOD (los personajes son bloques texturizados proceduralmente),
+animaciones de deslizar/vault/granadas, cobertura, destrucción y físicas, voz y chat (el servidor retransmite `chat` pero no hay UI),
+amigos/invitaciones, matchmaking por rango, anticheat real, perfiles/progresión/pase de temporada/skins, modos Dominación y Eliminación,
+menú 3D/cinemáticas, HLOD/occlusion, sonidos grabados (los actuales son síntesis simple).

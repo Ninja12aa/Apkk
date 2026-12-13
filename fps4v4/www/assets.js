@@ -127,9 +127,12 @@ const flashTex = (() => mk(64, (x, s) => {
 }, { repeat: false }))();
 
 // Devuelve un grupo con el arma apuntando a -Z; userData.muzzle = punta del cañón
-export function buildGun(i) {
+export function buildGun(idx) {
+  const i = [1, 0, 4, 2, 3][idx]; // pistola,rifle,subfusil,escopeta,francotirador -> modelo
   const g = new THREE.Group(); let mz = -.5, lh = [-.04, -.07, -.3];
-  if (i === 0) { // Rifle
+  if (i === 4) { // Subfusil
+    part(g, B(.06, .09, .34), gm, 0, 0, 0); part(g, B(.03, .03, .16), dm, 0, .01, -.25); part(g, B(.05, .16, .06), dm, 0, -.12, .04, .1); part(g, B(.05, .08, .14), dm, 0, -.01, .22); mz = -.34; lh = [-.02, -.07, -.18];
+  } else if (i === 0) { // Rifle
     part(g, B(.07, .1, .5), gm, 0, 0, 0); part(g, B(.035, .035, .28), dm, 0, .01, -.38); part(g, B(.06, .11, .22), wm, 0, -.02, .34);
     part(g, B(.05, .16, .07), dm, 0, -.12, -.02, .2); part(g, B(.03, .04, .08), dm, 0, .07, -.1); mz = -.55; lh = [-.02, -.08, -.32];
   } else if (i === 1) { // Pistola
@@ -213,7 +216,7 @@ export function buildCharacter(team, owner) {
 
   // Arma (las 4, se muestra la activa)
   const guns = [], flashes = [];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 5; i++) {
     const g = buildGun(i); g.position.set(.17, .38, -.33); g.visible = false; upper.add(g); guns.push(g);
     const f = makeFlash(); f.position.copy(g.userData.muzzle); g.add(f); flashes.push(f);
   }
@@ -227,6 +230,7 @@ export function animateChar(c, p, dt) {
   const s = Math.sin(c.phase);
   if (p.alive) {
     c.body.rotation.x = 0; c.body.position.y = 0;
+    c.crouchK = (c.crouchK || 0) + ((p.crouch ? 1 : 0) - (c.crouchK || 0)) * Math.min(1, 12 * dt); c.body.scale.y = 1 - c.crouchK * .3;
     const air = !p.onGround;
     c.legL.rotation.x = air ? -.7 : s * .85 * amp; c.legR.rotation.x = air ? .35 : -s * .85 * amp;
     c.upper.position.y = .92 + Math.abs(Math.cos(c.phase)) * .05 * amp - (air ? .03 : 0);
@@ -239,14 +243,15 @@ export function animateChar(c, p, dt) {
     // Brazos hacia delante (arma); la izquierda sostiene el guardamano
     c.armR.rotation.set(Math.PI / 2 + .05 + reload * .5, .2, 0);
     c.armL.rotation.set(Math.PI / 2 + .1 - reload * .9, -.55 + reload * .3, 0);
-    for (let i = 0; i < 4; i++) c.guns[i].visible = i === p.wi;
+    for (let i = 0; i < 5; i++) c.guns[i].visible = i === p.wi;
     const g = c.guns[p.wi];
     g.position.z = -.33 + p.kick * .1; g.rotation.x = reload * -.7 + p.kick * .08;
-    for (let i = 0; i < 4; i++) c.flashes[i].visible = i === p.wi && (p.flashT || 0) > 0;
+    for (let i = 0; i < 5; i++) c.flashes[i].visible = i === p.wi && (p.flashT || 0) > 0;
     p.flashT = Math.max(0, (p.flashT || 0) - dt);
     c.flashes[p.wi].material.rotation = Math.random() * 6; c.flashes[p.wi].scale.setScalar(R(.25, .5));
     p.deadT = 0;
   } else {
+    c.body.scale.y = 1;
     p.deadT = (p.deadT || 0) + dt;
     const e = Math.min(1, p.deadT / .5), ee = 1 - (1 - e) * (1 - e);
     c.body.rotation.x = ee * (Math.PI / 2 - .05);      // cae de espaldas
@@ -300,7 +305,7 @@ export function buildViewmodel(camera) {
   const vm = new THREE.Group(); camera.add(vm);
   const sleeve = new THREE.MeshStandardMaterial({ color: 0x25446e, roughness: .9 });
   const guns = [], lhands = [];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 5; i++) {
     const g = buildGun(i); g.visible = false; vm.add(g); guns.push(g);
     const f = makeFlash(); f.position.copy(g.userData.muzzle); f.scale.setScalar(.35); g.add(f); g.userData.flash = f;
   }
@@ -325,15 +330,16 @@ export function updateViewmodel(v, me, t, dt, st) {
   st.sway.x += (st.dyaw - st.sway.x) * Math.min(1, 10 * dt); st.sway.y += (st.dpitch - st.sway.y) * Math.min(1, 10 * dt);
   st.dyaw = st.dpitch = 0;
   const g = v.guns[me.wi];
-  v.guns.forEach((o, i) => o.visible = i === me.wi && me.alive && me.w.zoom === 1);
+  v.guns.forEach((o, i) => o.visible = i === me.wi && me.alive && !(me.scoped));
   // posición base + balanceo al caminar + retroceso + recarga + cambio de arma
   const bx = Math.cos(st.bob) * .012 * amp, by = Math.abs(Math.sin(st.bob)) * .014 * amp;
-  v.vm.position.set(.2 + bx + st.sway.x * .5, -.19 - by - reload * .22 - st.swap * .35 + st.sway.y * .5, -.42 + st.kick * .08);
+  const ads = me.ads ? 1 : 0; st.ads += (ads - st.ads) * Math.min(1, 14 * dt);
+  v.vm.position.set(.2 - st.ads * .2 + bx * (1 - st.ads) + st.sway.x * .5, -.19 + st.ads * .035 - by * (1 - st.ads) - reload * .22 - st.swap * .35 + st.sway.y * .5, -.42 + st.kick * .08);
   v.vm.rotation.set(st.kick * .12 + reload * -.5 + st.swap * .5, st.sway.x * 1.5, reload * .25);
   // manos
   const lh = g.userData.lhand;
   v.hl.position.set(lh[0] + .0, lh[1], lh[2]); v.hl.rotation.set(-.1, .25, -.25);
-  v.hr.visible = v.hl.visible = me.alive && me.w.zoom === 1;
+  v.hr.visible = v.hl.visible = me.alive && !me.scoped;
   // fogonazo
   const f = g.userData.flash; f.visible = st.flash > 0; st.flash -= dt;
   f.material.rotation = Math.random() * 6; f.scale.setScalar(R(.25, .5));
