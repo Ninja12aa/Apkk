@@ -207,9 +207,11 @@
 
 <footer><span><img src="img/icon.png" alt="" style="width:20px;height:20px;border-radius:5px;vertical-align:-5px;margin-right:8px">© 2026 Kenshin. Todos los derechos reservados.</span><span>Hecho con precisión.</span></footer>
 
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const canvas = document.getElementById('bg');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
@@ -249,6 +251,21 @@ const rings = [];
   const orb = new THREE.Mesh(new THREE.SphereGeometry(.09,16,16), new THREE.MeshBasicMaterial({color:c}));
   m.add(orb); orb.userData = {r, speed:.5 + i*.25, ph:i*2};
 });
+
+
+// 3D model (Kawasaki Ninja H2R) replaces the placeholder core
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = .9;
+const bikeHolder = new THREE.Group(); hero.add(bikeHolder);
+new GLTFLoader().load('models/moto.glb', gltf=>{
+  const m = gltf.scene, box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const k = 5.6/Math.max(size.x,size.y,size.z);
+  m.scale.setScalar(k); m.position.sub(c.multiplyScalar(k));
+  m.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; } });
+  bikeHolder.add(m); bikeHolder.rotation.y = -0.6;
+  core.visible = false; wire.visible = false; bikeHolder.userData.ready = true;
+}, undefined, err=>console.warn('No se pudo cargar la moto', err));
 
 // Particles
 const N = 1800, pos = new Float32Array(N*3), col = new Float32Array(N*3);
@@ -301,6 +318,7 @@ function tick(){
   const t = clock.getElapsedTime();
   mouse.x += (mouse.tx-mouse.x)*.05; mouse.y += (mouse.ty-mouse.y)*.05;
   spin += spinV; spinV *= .94;
+  if(bikeHolder.userData.ready) bikeHolder.rotation.y = -0.6 + t*.35 + spin;
   core.rotation.y = t*.25 + spin; core.rotation.x = t*.12;
   wire.rotation.y = -t*.18 + spin; wire.rotation.z = t*.1;
   const pulse = 1 + Math.sin(t*1.6)*.025; core.scale.setScalar(pulse);
