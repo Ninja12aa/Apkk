@@ -58,7 +58,9 @@ func start(name_: String, difficulty: float, third: bool) -> void:
 	if "--showcase" in OS.get_cmdline_user_args():
 		for i in 4:
 			var z := Zombie.new(); z.g = self; add_child(z); z.init(i + 1, 1.0); z.global_position = Vector3(-40 + 0.0, .05, -6 + (i - 1.5) * 2.2 - 0.0); z.yaw = PI / 2; z.set_physics_process(false); z.rig.animate(Vector3(0, 0, 3), true, false, .3)
-			z.global_position = player.global_position + Vector3(5, 0, (i - 1.5) * 2.0); z.rotation.y = PI / 2
+			var fw := Vector3(-sin(player.view_yaw), 0, -cos(player.view_yaw)); var rt := Vector3(fw.z * -1, 0, fw.x)
+			z.global_position = player.global_position + fw * 4.5 + rt * (i - 1.5) * 1.6; z.rotation.y = player.view_yaw + PI; z.yaw = z.rotation.y
+			for k in 8: z.rig.animate(Vector3(0, 0, 3), true, false, .1)
 
 func spawn_yaw() -> float: return float(D.map.get("spawn_yaw", -PI / 2))
 

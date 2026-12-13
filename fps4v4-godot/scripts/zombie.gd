@@ -28,7 +28,7 @@ func init(t: int, scale_stats: float) -> void:
 	type = t; var z: Dictionary = D.ZT[t]
 	max_hp = z.hp * scale_stats; hp = max_hp; spd = z.speed * (1.0 + (scale_stats - 1.0) * .3); dmg = z.dmg * scale_stats; atk_cd = z.atk; reward = z.reward
 	setup_body(1.8 * z.scale); pname = z.name
-	rig = Gfx.zombie(t); add_child(rig)
+	rig = Gfx.zombie_skel(t); add_child(rig)
 	add_to_group("zombies")
 	state = S.IDLE if randf() < .35 else S.PATROL; state_t = randf_range(1.0, 4.0)
 

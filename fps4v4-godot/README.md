@@ -38,5 +38,6 @@ Hecho y probado en render headless (no probado en dispositivo Android real):
 - Granadas (G / botón GRANADA, 3 por oleada, fuse 2,2 s, daño en área con falloff y línea de visión).
 - IA de zombis con máquina de estados: Idle, Patrol, Detect, Chase, Attack, Search, Investigate, Stagger, Dead; percepción por cono de visión + línea de visión + oído (el ruido de disparos/explosiones atrae zombis).
 - Tipos: normal, rápido, tanque, jefe y **explosivo** (detona al morir/atacar).
+- Zombis con esqueleto real (mismo rig de 117 huesos que los supervivientes, animaciones walk/jog/idle + postura de zombi por código: brazos al frente, torso encorvado, tambaleo, caída).
 
 NO hecho todavía (la especificación pedía Unity; se decidió continuar en Godot): multijugador online 4v4 autoritativo, progresión/backend, mapas "Fábrica" y "Operación", miras holográfica/punto rojo/telescópica, animaciones en primera persona, reposicionado de botones táctiles y persistencia de ajustes, perfiles de calidad/LOD.

@@ -208,5 +208,44 @@ class Surv extends Rig:
 			body.rotation.x = ee * (PI / 2 - .05); body.position.y = ee * .13
 			if gun_node: gun_node.visible = false
 
+# ---------- Zombi con esqueleto real: mismo rig que el superviviente, pose encorvada, brazos al frente ----------
+class ZSurv extends Surv:
+	var t := 0.0
+	var ztype := 1
+	func animate(vel: Vector3, alive: bool, crouch: bool, dt: float, pitch := 0.0) -> void:
+		kick = maxf(0.0, kick - dt * 3.5); _ensure_ap(); t += dt
+		var X := Vector3.RIGHT; var Z := Vector3.BACK
+		if alive:
+			dead_t = 0.0; body.rotation.x = 0; body.position.y = 0.0
+			var sp := Vector2(vel.x, vel.z).length()
+			var clip := "idle"
+			if sp > .4: clip = "walk" if sp < 3.4 else "jog"
+			if clip != cur: cur = clip; ap.play(clip, .2)
+			ap.speed_scale = clampf(sp / 3.2, .5, 1.4) if sp > .4 else .6
+			ap.advance(dt)
+			(body.get_child(0) as Node3D).rotation.y = PI
+			var sw := sin(t * (3.0 if sp < 3.4 else 6.0)) * .18
+			var lunge := kick if kick > 0 else 0.0
+			var hunch := .35 + (.25 if ztype == 2 else 0.0) + lunge * .5
+			if stagger > 0:
+				stagger -= dt; hunch += .6; add_rot("Head1", [[X, .5]])
+			# brazos extendidos al frente (+PI/2 sobre X) con vaivén, torso encorvado, cabeza ladeada
+			add_rot("R_UpperArm", [[X, -(.5 + sw - lunge * .5)]]); add_rot("L_UpperArm", [[X, -(.4 - sw - lunge * .5)]])
+			add_rot("R_Forearm", [[X, .55]]); add_rot("L_Forearm", [[X, .5]])
+			add_rot("Spine1", [[X, hunch * .5], [Z, sw * .6]]); add_rot("Spine2", [[X, hunch * .5]])
+			add_rot("Neck1", [[Z, .25 + sw * .5]]); add_rot("Head1", [[Z, .15], [X, .1]])
+		else:
+			dead_t += dt; var e := minf(1.0, dead_t / .7); var ee := 1.0 - (1.0 - e) * (1.0 - e)
+			body.rotation.x = ee * (PI / 2 - .05); body.position.y = ee * .13
+
+static func zombie_skel(type: int) -> Rig:
+	var tints := [Color("#6f8a58"), Color("#8a9a50"), Color("#4a6a58"), Color("#6a6a44"), Color("#a86a3a")]
+	var r := ZSurv.new(); r.zombie = true; r.ztype = type; r.setup(tints[type - 1])
+	var sc: float = D.ZT[type].scale; r.scale = Vector3.ONE * sc * (1.12 if type == 3 else 1.0)
+	if type == 3: r.scale.x *= 1.25; r.scale.z *= 1.25
+	if type == 5:
+		for sx in [-1, 0, 1]: box(r.body, Vector3(.1, .2, .06), mat(Color("#ff5a1a"), .4, 0, Color("#ff4a00")), Vector3(sx * .14, 1.3, -.17))
+	return r
+
 static func survivor(tint: Color) -> Rig:
 	var r := Surv.new(); r.setup(tint); return r
