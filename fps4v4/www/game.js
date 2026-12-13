@@ -1,5 +1,6 @@
 // Cliente: renderizado, entrada, predicción/interpolación de red, HUD y audio.
 import * as THREE from './three.module.js';
+import { createWorldMaterials } from './pbr.js';
 import { tex, texBox, skyDome, buildCharacter, animateChar, createFX, buildViewmodel, updateViewmodel } from './assets.js';
 import { DT, WEAPONS, WEAPON_LIST, MAP, ARMOR_COST, P, stepPlayer, lineClear } from './shared/sim.js';
 import { Match } from './shared/match.js';
@@ -14,12 +15,13 @@ const save = () => localStorage.setItem('fps4v4', JSON.stringify(Object.fromEntr
 
 // ---------- Render ----------
 const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true });
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9ec9ee); scene.fog = new THREE.Fog(0xa9cde8, 70, 230);
 const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.05, 400); camera.rotation.order = 'YXZ'; scene.add(camera);
 const dome = skyDome(); scene.add(dome);
-scene.add(new THREE.HemisphereLight(0xdfeaff, 0x5a5a55, 1.05));
-const sun = new THREE.DirectionalLight(0xfff2dd, 1.5); sun.position.set(40, 80, 25); sun.castShadow = true;
+{ const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(); es.add(skyDome()); scene.environment = pm.fromScene(es, .04).texture; scene.environmentIntensity = 1.0; }
+scene.add(new THREE.HemisphereLight(0xeaf2ff, 0x7a7a72, 1.15));
+const sun = new THREE.DirectionalLight(0xfff2dd, 2.4); sun.position.set(40, 80, 25); sun.castShadow = true;
 Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, far: 250 }); sun.shadow.bias = -.0004; scene.add(sun);
 function applyQuality() {
   const q = $('quality').value;
@@ -31,17 +33,21 @@ function applyQuality() {
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 applyQuality();
 
-// Suelo de hormigón y mapa
-const floorTex = tex.concrete.clone(); floorTex.repeat.set(26, 21); floorTex.needsUpdate = true;
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(104, 84), new THREE.MeshStandardMaterial({ map: floorTex, color: 0xaaaaaa, roughness: .95 }));
-floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+// Mundo (materiales PBR procedurales; se genera al empezar para usar la calidad elegida)
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ map: tex.grass, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.05; scene.add(ground);
-const mats = {};
-const kindMap = k => k === 'concrete' ? tex.concrete : k === 'brick' ? tex.brick : k === 'crate' ? tex.crate : tex.containers[+k[1]];
-for (const b of MAP.boxes) {
-  const w = b.x1 - b.x0, h = b.y1 - b.y0, d = b.z1 - b.z0, map = kindMap(b.kind);
-  const m = new THREE.Mesh(texBox(w, h, d, b.kind === 'crate' ? Math.min(w, d, h) : 4), mats[b.kind] || (mats[b.kind] = new THREE.MeshStandardMaterial({ map, bumpMap: b.kind === 'concrete' || b.kind === 'brick' ? map : null, bumpScale: .6, roughness: .9 })));
-  m.position.set((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2); m.castShadow = m.receiveShadow = true; scene.add(m);
+let worldBuilt = false;
+function buildWorld() {
+  if (worldBuilt) return; worldBuilt = true;
+  const M = createWorldMaterials($('quality').value, renderer.capabilities.getMaxAnisotropy(), MAP);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(104, 84), M.floor); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const decal = new THREE.Mesh(new THREE.PlaneGeometry(104, 84), M.floorDecal); decal.rotation.x = -Math.PI / 2; decal.position.y = .012; decal.receiveShadow = true; scene.add(decal);
+  let ci = 0;
+  for (const b of MAP.boxes) {
+    const w = b.x1 - b.x0, h = b.y1 - b.y0, d = b.z1 - b.z0;
+    const mat = b.kind === 'crate' ? ((ci++ % 2) ? M.crateGreen : M.crate) : M[b.kind];
+    const m = new THREE.Mesh(texBox(w, h, d, b.kind === 'crate' ? Math.min(w, d, h, 3) : 4), mat);
+    m.position.set((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2); m.castShadow = m.receiveShadow = true; scene.add(m);
+  }
 }
 // Marcas de los sitios A/B
 function siteDecal(letter, s) {
@@ -136,6 +142,10 @@ class LocalLink { // servidor local con el MISMO código de partida (entrenamien
 
 function connect(mode) {
   save(); audio(); applyQuality();
+  $('status').textContent = 'Generando texturas…';
+  setTimeout(() => { buildWorld(); connect2(mode); }, 30);
+}
+function connect2(mode) {
   const name = $('name').value.trim() || 'Jugador';
   $('status').textContent = 'Conectando…';
   const onmsg = onMsg;

@@ -35,7 +35,8 @@ una sala privada. Los huecos libres los ocupan bots (4 por equipo siempre).
 | GameModes / Economy / AI | `www/shared/match.js` | Rondas, fases, bomba, economía, compra, daño por zonas + armadura, asistencias, **bots**, instantáneas con filtro de visibilidad |
 | Multiplayer / Matchmaking | `server/server.js` | WebSocket, salas rápidas/privadas, reconexión por token, anti-flood, difusión de snapshots |
 | Cliente (Characters, UI, Audio, VFX) | `www/game.js`, `www/assets.js`, `www/index.html` | Render, predicción + reconciliación, interpolación, HUD, minimapa, compra, marcador, audio 3D, efectos |
-| Texturas / Personajes / Armas (arte) | `www/assets.js` | Texturas procedurales, soldados animados, 5 modelos de arma, viewmodel, partículas, decals |
+| Materiales PBR del mapa | `www/pbr.js` | Albedo + normal + rugosidad procedurales (hormigón, ladrillo, madera, contenedores, asfalto) y decal de suelo |
+| Personajes / Armas (arte) | `www/assets.js` | Texturas procedurales, soldados animados, 5 modelos de arma, viewmodel, partículas, decals |
 | Android | `android/`, `capacitor.config.json` | APK (Capacitor) |
 
 ### Red
