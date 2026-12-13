@@ -15,9 +15,10 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
-  #bg{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block}
-  .veil{position:fixed;inset:0;z-index:1;pointer-events:none;
-    background:radial-gradient(ellipse at 70% 30%,transparent 0,rgba(5,6,10,.35) 60%,rgba(5,6,10,.85) 100%)}
+  #world,#bg{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #world{z-index:0}#bg{z-index:1;pointer-events:none}
+  .veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,6,10,.82) 0,rgba(5,6,10,.45) 45%,rgba(5,6,10,.12) 100%),radial-gradient(ellipse at 70% 40%,transparent 0,rgba(5,6,10,.45) 100%)}
+  .veil2{position:fixed;inset:0;z-index:1;pointer-events:none;background:#05060a;opacity:0}
   main,header,footer{position:relative;z-index:2}
   nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
     padding:18px clamp(20px,5vw,64px);backdrop-filter:blur(14px);background:linear-gradient(180deg,rgba(5,6,10,.7),transparent)}
@@ -114,8 +115,9 @@
 </style>
 </head>
 <body>
+<canvas id="world" aria-hidden="true"></canvas>
 <canvas id="bg" aria-hidden="true"></canvas>
-<div class="veil"></div>
+<div class="veil"></div><div class="veil2" id="veil2"></div>
 
 <nav>
   <div class="logo"><img src="img/icon.png" alt="Kenshin">Kenshin</div>
@@ -317,6 +319,36 @@ addEventListener('pointerup', ()=>drag=false);
 let scrollY = 0; addEventListener('scroll', ()=> scrollY = window.scrollY/innerHeight, {passive:true});
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ===== Interactive 3D world background =====
+const wc = document.getElementById('world');
+const wr = new THREE.WebGLRenderer({canvas:wc, antialias:true});
+wr.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+wr.toneMapping = THREE.ACESFilmicToneMapping; wr.toneMappingExposure = .9;
+const ws = new THREE.Scene(); ws.background = new THREE.Color(0x2a1a14);
+ws.environment = new THREE.PMREMGenerator(wr).fromScene(new RoomEnvironment(), 0.04).texture;
+const wcam = new THREE.PerspectiveCamera(55, 1, .1, 400);
+const W = {az:.6, el:.16, dist:19, target:new THREE.Vector3(0,3,0), ready:false};
+const wl = new GLTFLoader(), WORLD_URLS = ['/_blob/c027e280779e1cf2f8b847e68fa5dc46', 'models/world.glb'];
+(function loadWorld(i){
+  wl.load(WORLD_URLS[i], g=>{ ws.add(g.scene); W.ready = true; document.body.classList.add('world-on'); },
+    undefined, err=>{ if(i+1<WORLD_URLS.length) loadWorld(i+1); else console.warn('No se pudo cargar el mundo 3D', err); });
+})(0);
+function resizeWorld(){ wr.setSize(innerWidth, innerHeight, false); wcam.aspect = innerWidth/innerHeight; wcam.updateProjectionMatrix(); }
+addEventListener('resize', resizeWorld); resizeWorld();
+addEventListener('pointermove', e=>{ if(drag){ W.az -= e.movementX*.006; W.el = Math.min(.9, Math.max(-.05, W.el + e.movementY*.004)); } });
+addEventListener('wheel', e=>{ if(scrollY<.3) W.dist = Math.min(24, Math.max(8, W.dist + e.deltaY*.01)); }, {passive:true});
+const veil2 = document.getElementById('veil2');
+function worldFrame(t){
+  if(!W.ready) return;
+  if(!drag && !reduce) W.az += .0007;
+  const az = W.az + mouse.x*.18, el = W.el - mouse.y*.06 + scrollY*.12, d = W.dist + scrollY*3;
+  wcam.position.set(W.target.x + d*Math.sin(az)*Math.cos(el), W.target.y + d*Math.sin(el) + 1.5, W.target.z + d*Math.cos(az)*Math.cos(el));
+  wcam.lookAt(W.target.x, W.target.y - scrollY*1.2, W.target.z);
+  wr.render(ws, wcam);
+  veil2.style.opacity = Math.min(.82, .12 + scrollY*.45);
+}
+
+
 const clock = new THREE.Clock();
 function tick(){
   const t = clock.getElapsedTime();
@@ -337,10 +369,12 @@ function tick(){
   hero.rotation.x = mouse.y*.25; hero.rotation.y = mouse.x*.4;
   camera.position.x = mouse.x*.6; camera.position.y = -mouse.y*.4 - scrollY*1.2;
   camera.position.z = 9 + scrollY*1.5; camera.lookAt(0, -scrollY*1.2, 0);
+  worldFrame(t);
   renderer.render(scene, camera);
   if(!reduce) requestAnimationFrame(tick);
 }
 tick();
+
 
 // Scroll reveal
 const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }), {threshold:.15});
