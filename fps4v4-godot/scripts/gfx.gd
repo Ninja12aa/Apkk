@@ -14,11 +14,11 @@ static func _glb(g: Node3D, path: String, sc: float, off: Vector3, roty: float) 
 
 static func gun(key: String) -> Node3D:
 	var g := Node3D.new()
-	if key == "rifle" or key == "shotgun" or key == "machete":
-		if key == "rifle": _glb(g, "res://assets/m16.glb", 1.0, Vector3(0, -.05, -.02), PI)
+	if key == "rifle" or key == "shotgun" or key == "machete" or key == "burst":
+		if key == "rifle" or key == "burst": _glb(g, "res://assets/m16.glb", 1.0, Vector3(0, -.05, -.02), PI)
 		elif key == "shotgun": _glb(g, "res://assets/spas.glb", .6, Vector3(.09, .0, -.12), PI)
 		else: _glb(g, "res://assets/machete.glb", 1.0, Vector3(-.2, -1.14, 0.0), PI / 2)
-		var mf0 := Node3D.new(); mf0.name = "muzzle"; mf0.position = Vector3(0, .03, {"rifle": -.82, "shotgun": -1.0, "machete": -.8}[key]); g.add_child(mf0)
+		var mf0 := Node3D.new(); mf0.name = "muzzle"; mf0.position = Vector3(0, .03, {"rifle": -.82, "burst": -.82, "shotgun": -1.0, "machete": -.8}[key]); g.add_child(mf0)
 		return g
 	var dark := mat(Color("#1c1d20"), .5, .7); var acc := mat(Color("#3a3d44"), .6, .5)
 	match key:
@@ -26,15 +26,17 @@ static func gun(key: String) -> Node3D:
 		"rifle":
 			box(g, Vector3(.07, .1, .62), dark, Vector3(0, 0, -.3)); box(g, Vector3(.05, .05, .35), acc, Vector3(0, .02, -.75))
 			box(g, Vector3(.06, .2, .09), acc, Vector3(0, -.14, -.28)); box(g, Vector3(.06, .09, .22), dark, Vector3(0, -.01, .08))
+		"lmg":
+			box(g, Vector3(.09, .13, .9), dark, Vector3(0, 0, -.35)); box(g, Vector3(.05, .05, .5), acc, Vector3(0, .03, -1.0)); box(g, Vector3(.12, .18, .2), mat(Color("#2d3a2a"), .6, .3), Vector3(0, -.15, -.1)); box(g, Vector3(.06, .1, .25), dark, Vector3(0, -.02, .25)); box(g, Vector3(.05, .22, .03), acc, Vector3(.08, -.1, -.75))
 		"smg": box(g, Vector3(.07, .12, .42), dark, Vector3(0, 0, -.2)); box(g, Vector3(.04, .04, .2), acc, Vector3(0, .02, -.5)); box(g, Vector3(.05, .22, .07), acc, Vector3(0, -.15, -.2))
 		"shotgun": box(g, Vector3(.07, .1, .7), dark, Vector3(0, 0, -.3)); box(g, Vector3(.08, .07, .35), mat(Color("#6b4a26")), Vector3(0, -.05, -.45)); box(g, Vector3(.06, .1, .25), mat(Color("#6b4a26")), Vector3(0, -.02, .15))
 		"sniper": box(g, Vector3(.07, .1, .95), dark, Vector3(0, 0, -.4)); box(g, Vector3(.06, .06, .4), acc, Vector3(0, .01, -1.05)); box(g, Vector3(.07, .08, .3), mat(Color("#14151a")), Vector3(0, .1, -.4)); box(g, Vector3(.07, .1, .3), dark, Vector3(0, -.02, .2))
-	var mf := Node3D.new(); mf.name = "muzzle"; mf.position = Vector3(0, .02, -.95 if key == "sniper" else (-.9 if key == "rifle" else -.6)); g.add_child(mf)
+	var mf := Node3D.new(); mf.name = "muzzle"; mf.position = Vector3(0, .02, -.95 if key == "sniper" else (-1.25 if key == "lmg" else (-.9 if key == "rifle" else -.6))); g.add_child(mf)
 	return g
 
 class Rig extends Node3D:
 	var body: Node3D; var upper: Node3D; var head: Node3D; var legL: Node3D; var legR: Node3D; var armL: Node3D; var armR: Node3D; var hand: Node3D
-	var phase := randf() * 6.0; var zombie := false; var dead_t := 0.0; var kick := 0.0; var gun_node: Node3D; var gun_key := ""
+	var stagger := 0.0; var phase := randf() * 6.0; var zombie := false; var dead_t := 0.0; var kick := 0.0; var gun_node: Node3D; var gun_key := ""
 	func set_gun(key: String) -> void:
 		if gun_key == key: return
 		gun_key = key
@@ -52,7 +54,9 @@ class Rig extends Node3D:
 		if alive:
 			dead_t = 0.0; body.rotation.x = 0; body.position.y = 0
 			legL.rotation.x = s * .7 * amp; legR.rotation.x = -s * .7 * amp
-			if zombie:
+			if zombie and stagger > 0:
+				stagger -= dt; upper.rotation = Vector3(.55, 0, .1); head.rotation = Vector3(-.5, 0, 0); armL.rotation = Vector3(2.3, .2, 0); armR.rotation = Vector3(2.0, -.2, 0)
+			elif zombie:
 				upper.position.y = .92 + absf(cos(phase)) * .04 * amp; upper.rotation = Vector3(-.22 - kick * .4, s * .15 * amp, s * .1 * amp)
 				head.rotation = Vector3(.25 + sin(phase * .5) * .08, 0, sin(phase * .7) * .12)
 				var reach := PI / 2 - .1 + sin(phase * 1.3) * .12 - kick * 1.1
@@ -86,8 +90,8 @@ static func soldier(tint: Color) -> Rig:
 static func zombie(type: int) -> Rig:
 	var z: Dictionary = D.ZT[type]; var sc: float = z.scale
 	var r := Rig.new(); r.zombie = true; r.scale = Vector3.ONE * sc; r.body = Node3D.new(); r.add_child(r.body)
-	var tone: Color = [Color("#7a9a5a"), Color("#8fa860"), Color("#5f8a58"), Color("#6a7a4a")][type - 1]
-	var skin := mat(tone.lightened(.12), .85, 0, tone * .12); var shirt := mat([Color("#4a4034"), Color("#5a3a3a"), Color("#33404a"), Color("#2a2228")][type - 1], .95); var pants := mat(Color("#2e2b26"), .95)
+	var tone: Color = [Color("#7a9a5a"), Color("#8fa860"), Color("#5f8a58"), Color("#6a7a4a"), Color("#b0683a")][type - 1]
+	var skin := mat(tone.lightened(.12), .85, 0, tone * .12); var shirt := mat([Color("#4a4034"), Color("#5a3a3a"), Color("#33404a"), Color("#2a2228"), Color("#3a2a20")][type - 1], .95); var pants := mat(Color("#2e2b26"), .95)
 	var bulk := 1.35 if type == 3 else 1.0
 	r.legL = _limb(r.body, Vector3(-.12 * bulk, .85, 0), Vector3(.2 * bulk, .85, .22), pants, -.42); r.legR = _limb(r.body, Vector3(.12 * bulk, .85, 0), Vector3(.2 * bulk, .85, .22), pants, -.42)
 	r.upper = Node3D.new(); r.upper.position = Vector3(0, .92, 0); r.body.add_child(r.upper)
@@ -97,6 +101,9 @@ static func zombie(type: int) -> Rig:
 	box(r.head, Vector3(.05, .05, .02), mat(Color("#ffe040"), .3, 0, Color("#ffd000")), Vector3(-.06, .16, -.125)); box(r.head, Vector3(.05, .05, .02), mat(Color("#ffe040"), .3, 0, Color("#ffd000")), Vector3(.06, .16, -.125))
 	box(r.head, Vector3(.14, .04, .02), mat(Color("#2a0a0a")), Vector3(0, .06, -.125))
 	if type == 3: box(r.upper, Vector3(.62, .14, .36), skin, Vector3(0, .62, 0))
+	if type == 5:
+		for sx in [-1, 0, 1]: box(r.upper, Vector3(.12, .24, .08), mat(Color("#ff5a1a"), .4, 0, Color("#ff4a00")), Vector3(sx * .16, .3, -.17))
+		box(r.upper, Vector3(.5, .06, .3), mat(Color("#222")), Vector3(0, .12, -.01))
 	if type == 4:
 		for sx in [-1, 1]:
 			var c := MeshInstance3D.new(); var cm := CylinderMesh.new(); cm.top_radius = 0.0; cm.bottom_radius = .07; cm.height = .3; c.mesh = cm; c.material_override = skin; c.position = Vector3(sx * .3, .75, 0); r.upper.add_child(c)

@@ -19,3 +19,7 @@ static var tads := false
 static var fireads := true
 static var assist := true
 static var sens := 1.0
+static var grenade := false
+static var autofire := false
+static var ui_scale := 1.0
+static var btn_off := {}

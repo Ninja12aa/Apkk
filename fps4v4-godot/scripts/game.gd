@@ -23,6 +23,8 @@ var muzzle_light: OmniLight3D
 var cam_dist := 3.0
 var spectate_i := 0
 var sniper_scope := false
+var horde_alert := false
+var live_t := 0.0
 var dbg_top := "--top" in OS.get_cmdline_user_args()
 var dbg_side := "--side" in OS.get_cmdline_user_args()
 var dbg_face := "--face" in OS.get_cmdline_user_args()
@@ -77,6 +79,7 @@ func zombie_count() -> int: return get_tree().get_nodes_in_group("zombies").size
 func zombies_left() -> int: return queue.size() + zombie_count()
 
 func start_wave() -> void:
+	horde_alert = false; live_t = 0.0
 	wave += 1; phase = "prep"; prep_t = 20.0 if wave == 1 else 15.0
 	if "--fast" in OS.get_cmdline_user_args(): prep_t = 2.0
 	for z in get_tree().get_nodes_in_group("zombies"): z.queue_free()
@@ -95,8 +98,9 @@ func build_wave(n: int) -> Array:
 	var cnt := 6 + int(round(3.5 * n)); var q: Array = []
 	for i in cnt:
 		var r := randf(); var t := 1
-		if n >= 2 and r < .25: t = 2
-		if n >= 4 and r > .92 - .02 * n: t = 3
+		if n >= 2 and r < .22: t = 2
+		elif n >= 3 and r < .30: t = 5
+		elif n >= 4 and r > .93 - .01 * n: t = 3
 		q.append(t)
 	if n % 5 == 0: q.append(4)
 	q.shuffle(); return q
@@ -126,6 +130,8 @@ func _process(dt: float) -> void:
 		prep_t -= dt
 		if prep_t <= 0: phase = "live"; spawn_t = 0.0; hud.banner("¡LLEGAN LOS ZOMBIS!", "", 1.6); hud.close_shop()
 	elif phase == "live":
+		live_t += dt
+		if live_t > 25.0 and not horde_alert: horde_alert = true; hud.msg("¡Los zombis os han localizado!", 2.5)
 		spawn_t -= dt
 		if queue.size() > 0 and spawn_t <= 0 and zombie_count() < mini(24, 10 + 2 * wave): spawn_zombie(); spawn_t = maxf(.35, 1.1 - .05 * wave)
 		if queue.is_empty() and zombie_count() == 0: end_wave()
@@ -162,8 +168,8 @@ func on_zombie_hit(z: Zombie, _d: float, head: bool, by: Actor, pos: Vector3) ->
 func on_zombie_kill(z: Zombie, by: Actor, head: bool) -> void:
 	zkills += 1
 	var rw: float = z.reward * (1.3 if head else 1.0)
-	if by == player: player.money += int(rw); player.kills += 1; hud.msg("+$%d" % int(rw) + (" 🎯" if head else ""), 1.0)
-	else: player.money += int(rw * .35)
+	if by == player: player.money += int(rw); player.kills += 1; hud.msg("+$%d" % int(rw), 1.0)
+	elif by is Ally: player.money += int(rw * .35)
 	sfx.play("hurt", z.global_position + Vector3(0, 1, 0), 0.0, .6)
 	impact(z.global_position + Vector3(0, 1, 0), Color("#4a8a1a"), 16, true)
 
@@ -214,7 +220,43 @@ func player_shoot(p: Player, spread: float) -> void:
 	if tps_active() and (target - origin).length() < 1.5: dir = cd
 	var from := p.rig.muzzle_pos() if tps_active() else (cpos + cd * .8 + cam.global_transform.basis.y * -.15 + cam.global_transform.basis.x * .2)
 	fire_ray(p, origin, dir, p.wkey, 1.0 + .15 * p.dmg_lvl, spread, from)
+	make_noise(p.global_position, float(p.w().get("noise", 38.0)))
 	sfx.play("sniper" if p.wkey == "sniper" else p.wkey, p.global_position + Vector3(0, 1.5, 0), 2.0); flash(from); shake = maxf(shake, .06 if p.wkey != "shotgun" else .14)
+
+func make_noise(pos: Vector3, radius: float) -> void:
+	for z in get_tree().get_nodes_in_group("zombies"): z.hear(pos, radius)
+
+# Explosión con daño por distancia, línea de visión y efectos
+func explode(pos: Vector3, radius: float, dmg: float, src: Actor, hurt_zombies: bool, hurt_humans: bool) -> void:
+	impact(pos, Color("#ff8a1a"), 40, false); impact(pos + Vector3(0, .5, 0), Color("#555555"), 24, true)
+	sfx.play("boom", pos, 6.0); flash(pos + Vector3(0, 1, 0)); muzzle_light.light_energy = 14.0; muzzle_light.omni_range = radius * 2.0
+	if player: shake = maxf(shake, clampf(1.0 - player.global_position.distance_to(pos) / 25.0, 0.0, 1.0) * .6)
+	make_noise(pos, 60.0)
+	var targets: Array = []
+	if hurt_zombies: targets.append_array(get_tree().get_nodes_in_group("zombies"))
+	if hurt_humans: targets.append_array(humans())
+	for t in targets:
+		if t == src and not (t is Player): continue
+		var c: Vector3 = t.global_position + Vector3(0, 1.0, 0); var d := pos.distance_to(c)
+		if d > radius: continue
+		var k := 1.0 - d / radius; if not los(pos + Vector3(0, .3, 0), c): k *= .5
+		if t is Zombie: (t as Zombie).take_hit(dmg * 3.0 * k, false, src if src else player, c)
+		elif t is Player and src is Player: (t as Player).take_hit(dmg * k * .35, false, src, c)     # daño propio reducido
+		elif t is Actor and src is Zombie: (t as Actor).take_hit(dmg * k, false, src, c)
+
+func throw_grenade(p: Player) -> void:
+	if p.grenades <= 0 or not p.alive: return
+	p.grenades -= 1; sfx.play("click", p.global_position + Vector3(0, 1.5, 0), 0.0, .7)
+	var gr := RigidBody3D.new(); gr.collision_layer = 0; gr.collision_mask = 1
+	var cs := CollisionShape3D.new(); var sh := SphereShape3D.new(); sh.radius = .12; cs.shape = sh; gr.add_child(cs)
+	var mi := MeshInstance3D.new(); var sm := SphereMesh.new(); sm.radius = .11; sm.height = .22; mi.mesh = sm; mi.material_override = Gfx.mat(Color("#33422a"), .6, .4); gr.add_child(mi)
+	var pm := PhysicsMaterial.new(); pm.bounce = .35; pm.friction = .7; gr.physics_material_override = pm
+	add_child(gr)
+	var fwd := -cam.global_transform.basis.z
+	gr.global_position = p.global_position + Vector3(0, 1.6, 0) + fwd * .6
+	gr.linear_velocity = fwd * 15.0 + Vector3(0, 4.5, 0)
+	get_tree().create_timer(2.2).timeout.connect(func():
+		if is_instance_valid(gr): var pos := gr.global_position; gr.queue_free(); explode(pos, 7.0, 220.0, p, true, true))
 
 func melee(p: Player) -> void:
 	var fwd := Vector3(-sin(p.view_yaw), 0, -cos(p.view_yaw)); var hits := 0; var mult := 1.0 + .15 * p.dmg_lvl
@@ -231,6 +273,7 @@ func ally_shoot(a: Ally, z: Zombie) -> void:
 	var dir := (tgt - origin).normalized(); var from := a.rig.muzzle_pos()
 	a.rig.kick = 1.0
 	fire_ray(a, origin, dir, a.wkey, .55, .035, from)
+	make_noise(a.global_position, 28.0)
 	sfx.play(a.wkey, a.global_position + Vector3(0, 1.5, 0), -2.0)
 
 # ---------------- Cámara y entrada ----------------
@@ -268,6 +311,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_4: Ctl.slot = 4
 			KEY_5: Ctl.slot = 5
 			KEY_6: Ctl.slot = 6
+			KEY_7: Ctl.slot = 7
+			KEY_8: Ctl.slot = 8
+			KEY_G: Ctl.grenade = true
 			KEY_Q: Ctl.cycle = 1
 			KEY_R: Ctl.reload = true
 			KEY_V: tps = not tps

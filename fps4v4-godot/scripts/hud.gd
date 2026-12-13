@@ -17,7 +17,7 @@ var look_last := {}
 var sprint_on := false
 var hot_rects: Array[Rect2] = []
 var btns := {}
-const BTN := {"fire": "FUEGO", "ads": "APUNTAR", "jump": "SALTO", "crouch": "AGACH", "reload": "RECARG", "cycle": "ARMA", "shop": "COMPRAR", "cam": "CAMARA", "sprint": "CORRER"}
+const BTN := {"fire": "FUEGO", "ads": "APUNTAR", "jump": "SALTO", "crouch": "AGACH", "reload": "RECARG", "cycle": "ARMA", "shop": "COMPRAR", "cam": "CAMARA", "sprint": "CORRER", "grenade": "GRANADA"}
 
 func _ready() -> void:
 	layer = 5; font = ThemeDB.fallback_font
@@ -116,6 +116,7 @@ func _draw_hud() -> void:
 	_t(p.w().name + (" · recargando" if p.reload_t > 0 else ""), Vector2(sz.x - 18, sz.y - 70), 18, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, 0)
 	if p.w().get("melee", false): _t("CUERPO A CUERPO", Vector2(sz.x - 18, sz.y - 30), 26, Color("#8fe060"), HORIZONTAL_ALIGNMENT_RIGHT, 0)
 	else: _t("%d / %d" % [a.mag, a.res], Vector2(sz.x - 18, sz.y - 30), 38, Color("#ffd24a") if a.mag > 0 else Color("#ff5050"), HORIZONTAL_ALIGNMENT_RIGHT, 0)
+	_t("GRANADAS  %d  [G]" % p.grenades, Vector2(sz.x - 18, sz.y - 100), 16, Color("#ffb060"), HORIZONTAL_ALIGNMENT_RIGHT, 0)
 	# Barra de armas
 	hot_rects.clear(); var hw := 86.0; var hx := sz.x / 2 - hw * D.ORDER.size() / 2.0; var hy := sz.y - 62
 	for i in D.ORDER.size():
@@ -151,7 +152,7 @@ func _layout(sz: Vector2) -> void:
 		"fire": [Vector2(sz.x - 120 * u - 30, sz.y - 150 * u - 20), 80 * u], "ads": [Vector2(sz.x - 270 * u - 30, sz.y - 90 * u - 10), 52 * u],
 		"jump": [Vector2(sz.x - 90 * u - 20, sz.y - 300 * u - 20), 48 * u], "crouch": [Vector2(sz.x - 215 * u - 20, sz.y - 230 * u - 20), 42 * u],
 		"reload": [Vector2(sz.x - 330 * u - 20, sz.y - 170 * u - 20), 40 * u], "cycle": [Vector2(sz.x - 90 * u - 20, sz.y - 430 * u), 40 * u],
-		"shop": [Vector2(sz.x - 60 * u, 110 * u), 38 * u], "cam": [Vector2(sz.x - 60 * u - 90 * u, 110 * u), 34 * u], "sprint": [Vector2(120 * u, sz.y * .5 - 10), 40 * u]}
+		"shop": [Vector2(sz.x - 60 * u, 110 * u), 38 * u], "cam": [Vector2(sz.x - 60 * u - 90 * u, 110 * u), 34 * u], "sprint": [Vector2(120 * u, sz.y * .5 - 10), 40 * u], "grenade": [Vector2(sz.x - 330 * u - 20, sz.y - 290 * u - 20), 40 * u]}
 func _draw_touch(sz: Vector2) -> void:
 	_layout(sz)
 	for k in btns:
@@ -199,6 +200,7 @@ func _btn(k: String, down: bool) -> void:
 		"jump": Ctl.jump = down
 		"crouch": if down: Ctl.crouch = not Ctl.crouch
 		"reload": if down: Ctl.reload = true
+		"grenade": if down: Ctl.grenade = true
 		"cycle": if down: Ctl.cycle = 1
 		"shop": if down: toggle_shop()
 		"cam": if down: g.tps = not g.tps

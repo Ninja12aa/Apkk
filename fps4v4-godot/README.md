@@ -30,3 +30,13 @@ Uso: Fusil = M16, Escopeta = SPAS, nueva arma cuerpo a cuerpo (tecla 6) = Machet
 
 ## Mapa: «Calle Muerta» (propio, estilo apocalipsis zombi)
 Diseño original generado con `node tools/gen_map.mjs` → `data/map.json` (116×92 m, ~280 cajas con colisión): calle principal con coches abandonados y barreras, edificios con interior (apartamentos, tienda, oficina, diner, almacén) con puertas y ventanas, gasolinera, parque con autobús volcado, callejones y patios traseros, y la **casa segura** al este donde empieza el equipo (zombis llegan desde cualquier punto lejano y fuera de vista, incluidos interiores). El script comprueba la conectividad de la rejilla de navegación (8660 de 8680 celdas alcanzables desde la casa segura). El mapa anterior quedó en `data/map_industrial.json`. Sin material de terceros.
+
+## Fase 2 – combate y IA (estado honesto)
+
+Hecho y probado en render headless (no probado en dispositivo Android real):
+- 8 armas (fusil M16, fusil de ráfaga de 3, subfusil, escopeta, pistola, francotirador, ametralladora ligera, machete). Recarga táctica (más rápida con cargador no vacío).
+- Granadas (G / botón GRANADA, 3 por oleada, fuse 2,2 s, daño en área con falloff y línea de visión).
+- IA de zombis con máquina de estados: Idle, Patrol, Detect, Chase, Attack, Search, Investigate, Stagger, Dead; percepción por cono de visión + línea de visión + oído (el ruido de disparos/explosiones atrae zombis).
+- Tipos: normal, rápido, tanque, jefe y **explosivo** (detona al morir/atacar).
+
+NO hecho todavía (la especificación pedía Unity; se decidió continuar en Godot): multijugador online 4v4 autoritativo, progresión/backend, mapas "Fábrica" y "Operación", miras holográfica/punto rojo/telescópica, animaciones en primera persona, reposicionado de botones táctiles y persistencia de ajustes, perfiles de calidad/LOD.

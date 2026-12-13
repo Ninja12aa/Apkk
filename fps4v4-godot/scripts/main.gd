@@ -10,6 +10,7 @@ func _ready() -> void:
 	_menu()
 	if "--autostart" in OS.get_cmdline_user_args(): _play()
 	if "--fire" in OS.get_cmdline_user_args(): Ctl.tfire = true
+	if "--gren" in OS.get_cmdline_user_args(): get_tree().create_timer(4.0, true, false, true).timeout.connect(func(): Ctl.grenade = true)
 	_debug_shots()
 
 func _menu() -> void:
