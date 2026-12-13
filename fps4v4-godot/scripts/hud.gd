@@ -114,14 +114,15 @@ func _draw_hud() -> void:
 	# Arma
 	var a: Dictionary = p.ammo[p.wkey]
 	_t(p.w().name + (" · recargando" if p.reload_t > 0 else ""), Vector2(sz.x - 18, sz.y - 70), 18, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, 0)
-	_t("%d / %d" % [a.mag, a.res], Vector2(sz.x - 18, sz.y - 30), 38, Color("#ffd24a") if a.mag > 0 else Color("#ff5050"), HORIZONTAL_ALIGNMENT_RIGHT, 0)
+	if p.w().get("melee", false): _t("CUERPO A CUERPO", Vector2(sz.x - 18, sz.y - 30), 26, Color("#8fe060"), HORIZONTAL_ALIGNMENT_RIGHT, 0)
+	else: _t("%d / %d" % [a.mag, a.res], Vector2(sz.x - 18, sz.y - 30), 38, Color("#ffd24a") if a.mag > 0 else Color("#ff5050"), HORIZONTAL_ALIGNMENT_RIGHT, 0)
 	# Barra de armas
-	hot_rects.clear(); var hw := 86.0; var hx := sz.x / 2 - hw * 2.5; var hy := sz.y - 62
+	hot_rects.clear(); var hw := 86.0; var hx := sz.x / 2 - hw * D.ORDER.size() / 2.0; var hy := sz.y - 62
 	for i in D.ORDER.size():
 		var k: String = D.ORDER[i]; var r := Rect2(hx + i * hw, hy, hw - 6, 52); hot_rects.append(r)
 		c.draw_rect(r, Color(0, 0, 0, .55)); if k == p.wkey: c.draw_rect(r, Color("#ffd24a"), false, 2)
 		_t("%d" % (i + 1), r.position + Vector2(5, 15), 13, Color("#aaa")); _t(String(D.weapons[k].name).split(" ")[0], r.position + Vector2(5, 33), 14)
-		_t("%d/%d" % [p.ammo[k].mag, p.ammo[k].res], r.position + Vector2(5, 48), 11, Color("#ccc"))
+		_t("%d/%d" % [p.ammo[k].mag, p.ammo[k].res] if not D.weapons[k].get("melee", false) else "melee", r.position + Vector2(5, 48), 11, Color("#ccc"))
 	# Minimapa
 	var ms := 2.4; var mo := Vector2(10, 10); var B: Dictionary = D.map.bounds
 	c.draw_rect(Rect2(mo, Vector2((B.x1 - B.x0) * ms + 8, (B.z1 - B.z0) * ms + 8)), Color(0, 0, 0, .55))

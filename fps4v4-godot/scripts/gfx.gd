@@ -8,8 +8,19 @@ static func mat(c: Color, rough := 0.8, metal := 0.0, emis := Color.BLACK) -> St
 static func box(parent: Node3D, size: Vector3, m: Material, pos := Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = size; mi.mesh = b; mi.material_override = m; mi.position = pos; parent.add_child(mi); return mi
 
+static func _glb(g: Node3D, path: String, sc: float, off: Vector3, roty: float) -> void:
+	var holder := Node3D.new(); holder.rotation.y = roty; holder.scale = Vector3.ONE * sc; g.add_child(holder)
+	var inst: Node3D = (load(path) as PackedScene).instantiate(); inst.position = off; holder.add_child(inst)
+
 static func gun(key: String) -> Node3D:
-	var g := Node3D.new(); var dark := mat(Color("#1c1d20"), .5, .7); var acc := mat(Color("#3a3d44"), .6, .5)
+	var g := Node3D.new()
+	if key == "rifle" or key == "shotgun" or key == "machete":
+		if key == "rifle": _glb(g, "res://assets/m16.glb", 1.0, Vector3(0, -.05, -.02), PI)
+		elif key == "shotgun": _glb(g, "res://assets/spas.glb", .6, Vector3(.09, .0, -.12), PI)
+		else: _glb(g, "res://assets/machete.glb", 1.0, Vector3(-.2, -1.14, 0.0), PI / 2)
+		var mf0 := Node3D.new(); mf0.name = "muzzle"; mf0.position = Vector3(0, .03, {"rifle": -.82, "shotgun": -1.0, "machete": -.8}[key]); g.add_child(mf0)
+		return g
+	var dark := mat(Color("#1c1d20"), .5, .7); var acc := mat(Color("#3a3d44"), .6, .5)
 	match key:
 		"pistol": box(g, Vector3(.06, .1, .22), dark, Vector3(0, 0, -.11)); box(g, Vector3(.05, .12, .06), acc, Vector3(0, -.09, -.03))
 		"rifle":
@@ -178,6 +189,7 @@ class Surv extends Rig:
 			ap.speed_scale = spd; ap.advance(dt)
 			yaw_off = lerp_angle(yaw_off, off, minf(1.0, dt * 10.0)); (body.get_child(0) as Node3D).rotation.y = PI + yaw_off
 			var p := pitch
+			if gun_key == "machete" and kick > 0: add_rot("R_UpperArm", [[X, kick * 1.5], [Vector3.UP, -kick * .6]]); add_rot("Spine1", [[Vector3.UP, kick * .5]])
 			add_rot("R_UpperArm", [[X, -p * .85]]); add_rot("L_UpperArm", [[X, -p * .85]])
 			add_rot("Spine1", [[X, -p * .15 - kick * .05]]); add_rot("Spine2", [[X, -p * .15]]); add_rot("Neck1", [[X, -p * .15]]); add_rot("Head1", [[X, -p * .25]])
 			if gun_node:

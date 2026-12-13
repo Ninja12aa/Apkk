@@ -22,3 +22,8 @@ El .glb no trae animaciones: caminar, apuntar, agacharse y morir se animan por c
 
 ## Animaciones
 Pack «Pistol Starter 27A» (MocapOnline / Motus Digital, esqueleto MotusMan_v55): idle, caminar, trotar, agachado, salto. Se retargetearon al esqueleto Valve de Rochelle con `tools/bake_anims.gd` (método de dirección de huesos + deltas) y se guardaron en `assets/survivor_anims.res`. Los FBX originales NO se incluyen en el repo (`src_anims/` está ignorado); revisa la licencia del pack antes de publicar. Mirar arriba/abajo, retroceso y marcha lateral se resuelven por código encima de las animaciones.
+
+## Armas 3D (créditos y licencias)
+- **M16 Green Scratches** y **Machete Blue Flames (Glowing)** — jance (https://sketchfab.com/spyfire01) — **CC BY-SA 4.0** (atribución + compartir igual: las adaptaciones de esos modelos deben quedar bajo la misma licencia).
+- **w_shotgun_spas** — ~Drift~ (https://sketchfab.com/QuickDriftVR) — CC BY 4.0.
+Uso: Fusil = M16, Escopeta = SPAS, nueva arma cuerpo a cuerpo (tecla 6) = Machete (120 de daño, golpea hasta 3 zombis delante). Subfusil, pistola y francotirador siguen con modelos de cajas.

@@ -23,6 +23,7 @@ var muzzle_light: OmniLight3D
 var cam_dist := 3.0
 var spectate_i := 0
 var sniper_scope := false
+var dbg_side := "--side" in OS.get_cmdline_user_args()
 var dbg_face := "--face" in OS.get_cmdline_user_args()
 
 func start(name_: String, difficulty: float, third: bool) -> void:
@@ -42,7 +43,13 @@ func start(name_: String, difficulty: float, third: bool) -> void:
 	var HudS = load("res://scripts/hud.gd")
 	hud = HudS.new(); hud.g = self; add_child(hud)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if not Ctl.touch else Input.MOUSE_MODE_VISIBLE
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--weapon="): player.select(a.substr(9))
 	start_wave()
+	if "--meleetest" in OS.get_cmdline_user_args():
+		await get_tree().process_frame
+		var z := Zombie.new(); z.g = self; add_child(z); z.init(1, 1.0); z.set_physics_process(false); z.global_position = player.global_position + Vector3(-sin(player.view_yaw), 0, -cos(player.view_yaw)) * 1.6
+		print("before hp=", z.hp); melee(player); print("after hp=", z.hp, " alive=", z.alive)
 	if "--showcase" in OS.get_cmdline_user_args():
 		for i in 4:
 			var z := Zombie.new(); z.g = self; add_child(z); z.init(i + 1, 1.0); z.global_position = Vector3(-40 + 0.0, .05, -6 + (i - 1.5) * 2.2 - 0.0); z.yaw = PI / 2; z.set_physics_process(false); z.rig.animate(Vector3(0, 0, 3), true, false, .3)
@@ -204,6 +211,16 @@ func player_shoot(p: Player, spread: float) -> void:
 	fire_ray(p, origin, dir, p.wkey, 1.0 + .15 * p.dmg_lvl, spread, from)
 	sfx.play("sniper" if p.wkey == "sniper" else p.wkey, p.global_position + Vector3(0, 1.5, 0), 2.0); flash(from); shake = maxf(shake, .06 if p.wkey != "shotgun" else .14)
 
+func melee(p: Player) -> void:
+	var fwd := Vector3(-sin(p.view_yaw), 0, -cos(p.view_yaw)); var hits := 0; var mult := 1.0 + .15 * p.dmg_lvl
+	sfx.play("thump", p.global_position + Vector3(0, 1, 0), 2.0, 1.4)
+	for z in get_tree().get_nodes_in_group("zombies"):
+		var to: Vector3 = z.global_position - p.global_position; to.y = 0; var d := to.length()
+		if d < 2.7 and (d < .8 or fwd.angle_to(to) < 1.05) and hits < 3:
+			hits += 1; var head: bool = randf() < .15
+			(z as Zombie).take_hit(D.weapons.machete.dmg * mult * (1.5 if head else 1.0), head, p, z.global_position + Vector3(0, 1.2, 0))
+	shake = maxf(shake, .08)
+
 func ally_shoot(a: Ally, z: Zombie) -> void:
 	var origin := a.global_position + Vector3(0, 1.5, 0); var tgt := z.global_position + Vector3(0, 1.1 * z.rig.scale.y, 0)
 	var dir := (tgt - origin).normalized(); var from := a.rig.muzzle_pos()
@@ -245,6 +262,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_3: Ctl.slot = 3
 			KEY_4: Ctl.slot = 4
 			KEY_5: Ctl.slot = 5
+			KEY_6: Ctl.slot = 6
 			KEY_Q: Ctl.cycle = 1
 			KEY_R: Ctl.reload = true
 			KEY_V: tps = not tps
@@ -287,6 +305,7 @@ func update_camera(dt: float) -> void:
 		var q := PhysicsRayQueryParameters3D.create(pivot, want, 1); var r := get_world_3d().direct_space_state.intersect_ray(q)
 		if not r.is_empty(): want = r.position + (pivot - want).normalized() * .25
 		cam.global_position = want; cam_dist = pivot.distance_to(want)
+		if dbg_side: cam.global_position = pivot + basis.x * 2.0 + basis.z * .5 - Vector3(0, .3, 0); cam.look_at(pivot + basis.x * 0.0 - basis.z * 0.6)
 		if tgt == player: player.rig.visible = true
 	else:
 		cam.rotation = Vector3(pit, yaw_, 0); cam.global_position = pivot; cam_dist = 0.0; player.rig.visible = false
@@ -311,4 +330,4 @@ func buy(item: String) -> bool:
 		_: return false
 	sfx.play2d("beep", -2.0, 1.3); return true
 
-func cursor_ok() -> bool: return Ctl.touch or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+func cursor_ok() -> bool: return Ctl.touch or "--fire" in OS.get_cmdline_user_args() or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED

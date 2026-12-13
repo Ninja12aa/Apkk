@@ -13,6 +13,7 @@ var kills := 0
 var was_fire := false
 var step_d := 0.0
 var jump_vel := 0.0
+var swings := 0
 
 func init(n: String) -> void:
 	pname = n; setup_body(); rig = Gfx.survivor(Color.WHITE); add_child(rig); add_to_group("humans")
@@ -76,6 +77,9 @@ func start_reload() -> void:
 	reload_t = w().reload; g.sfx.play2d("reload", -4.0)
 
 func try_fire() -> void:
+	if fire_t > 0.0: return
+	if w().get("melee", false):
+		fire_t = w().rate; rig.kick = 1.0; swings += 1; g.melee(self); return
 	var a: Dictionary = ammo[wkey]
 	if a.mag <= 0:
 		fire_t = .25; g.sfx.play2d("click"); start_reload(); return
