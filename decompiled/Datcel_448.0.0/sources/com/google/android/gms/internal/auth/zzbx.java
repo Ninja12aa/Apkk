@@ -1,0 +1,33 @@
+package com.google.android.gms.internal.auth;
+
+import android.os.Parcel;
+import android.os.Parcelable;
+import o4.AbstractC1032b;
+
+/* loaded from: classes.dex */
+public final class zzbx implements Parcelable.Creator {
+    @Override // android.os.Parcelable.Creator
+    public final Object createFromParcel(Parcel parcel) {
+        int Y3 = AbstractC1032b.Y(parcel);
+        String str = null;
+        int i9 = 0;
+        while (parcel.dataPosition() < Y3) {
+            int readInt = parcel.readInt();
+            char c3 = (char) readInt;
+            if (c3 == 1) {
+                i9 = AbstractC1032b.N(readInt, parcel);
+            } else if (c3 != 2) {
+                AbstractC1032b.W(readInt, parcel);
+            } else {
+                str = AbstractC1032b.k(readInt, parcel);
+            }
+        }
+        AbstractC1032b.p(Y3, parcel);
+        return new zzbw(i9, str);
+    }
+
+    @Override // android.os.Parcelable.Creator
+    public final /* synthetic */ Object[] newArray(int i9) {
+        return new zzbw[i9];
+    }
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system"/>
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">plataforma.linntae.com
+        </domain>
+        <domain includeSubdomains="true">192.168.0.17
+        </domain>
+        <domain includeSubdomains="true">demoempresa.linntae.com
+        </domain>
+        <domain includeSubdomains="true">demoempresa2.linntae.com
+        </domain>
+        <domain includeSubdomains="true">demo2.linntae.com
+        </domain>
+        <domain includeSubdomains="true">admin.linntae.com
+        </domain>
+        <domain includeSubdomains="true">pagaphone-001-site2.itempurl.com
+        </domain>
+        <domain includeSubdomains="true">mvno-production.s3.amazonaws.com
+        </domain>
+        <domain includeSubdomains="true">ws75-cache.aptoide.com
+        </domain>
+    </domain-config>
+</network-security-config>
