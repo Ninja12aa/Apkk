@@ -16,7 +16,12 @@
   html{scroll-behavior:smooth}
   body{background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
   #world,#bg{position:fixed;inset:0;width:100%;height:100%;display:block}
-  #world{z-index:0}#bg{z-index:1;pointer-events:none}
+  #photo{position:fixed;inset:0;z-index:0;overflow:hidden;background:#05060a}
+  #photo .blur{position:absolute;inset:-60px;background:url(img/bg-kenshin.jpg) center/cover;filter:blur(38px) brightness(.75) saturate(1.2);transform:scale(1.1)}
+  #photo .fg{position:absolute;top:0;bottom:0;left:50%;width:min(100vw,calc(100vh*.535));margin-left:calc(min(100vw,100vh*.535)/-2 + 12vw);
+    background:url(img/bg-kenshin.jpg) center/cover;will-change:transform;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+  #world{z-index:0;display:none}#bg{z-index:1;pointer-events:none}
   .veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,6,10,.82) 0,rgba(5,6,10,.45) 45%,rgba(5,6,10,.12) 100%),radial-gradient(ellipse at 70% 40%,transparent 0,rgba(5,6,10,.45) 100%)}
   .veil2{position:fixed;inset:0;z-index:1;pointer-events:none;background:#05060a;opacity:0}
   main,header,footer{position:relative;z-index:2}
@@ -119,6 +124,7 @@
 </style>
 </head>
 <body>
+<div id="photo" aria-hidden="true"><div class="blur"></div><div class="fg" id="photofg"></div></div>
 <canvas id="world" aria-hidden="true"></canvas>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="veil"></div><div class="veil2" id="veil2"></div>
@@ -333,13 +339,18 @@ const ws = new THREE.Scene(); ws.background = new THREE.Color(0x2a1a14);
 ws.environment = new THREE.PMREMGenerator(wr).fromScene(new RoomEnvironment(), 0.04).texture;
 const wcam = new THREE.PerspectiveCamera(55, 1, .1, 400);
 const W = {az:.6, el:.16, dist:19, tdist:19, target:new THREE.Vector3(0,3,0), ready:false};
+const USE_WORLD = false; // true = fondo 3D del complejo japonés (models/world.glb)
+const photoFg = document.getElementById('photofg'); const P = {x:0};
+if(USE_WORLD) wc.style.display='block';
 const wl = new GLTFLoader(), WORLD_URLS = ['/_blob/c027e280779e1cf2f8b847e68fa5dc46', 'models/world.glb'];
 (function loadWorld(i){
+  if(!USE_WORLD) return;
   wl.load(WORLD_URLS[i], g=>{ ws.add(g.scene); W.ready = true; document.body.classList.add('world-on'); },
     undefined, err=>{ if(i+1<WORLD_URLS.length) loadWorld(i+1); else console.warn('No se pudo cargar el mundo 3D', err); });
 })(0);
 function resizeWorld(){ wr.setSize(innerWidth, innerHeight, false); wcam.aspect = innerWidth/innerHeight; wcam.updateProjectionMatrix(); }
 addEventListener('resize', resizeWorld); resizeWorld();
+addEventListener('pointermove', e=>{ if(drag){ P.x = Math.max(-220, Math.min(220, P.x + e.movementX*.6)); } });
 addEventListener('pointermove', e=>{ if(drag){ W.az -= e.movementX*.006; W.el = Math.min(.9, Math.max(-.05, W.el + e.movementY*.004)); } });
 const ZMIN = 2.5, ZMAX = 34, zoomBy = f => { W.tdist = Math.min(ZMAX, Math.max(ZMIN, W.tdist*f)); };
 addEventListener('wheel', e=>{ if(scrollY<.3 || e.ctrlKey) zoomBy(Math.exp(e.deltaY*.0015)); }, {passive:true});
@@ -357,6 +368,13 @@ const tpEnd = e=>{ tp.delete(e.pointerId); pd = 0; };
 addEventListener('pointerup', tpEnd); addEventListener('pointercancel', tpEnd);
 const veil2 = document.getElementById('veil2');
 function worldFrame(t){
+  if(!USE_WORLD){
+    W.dist += (W.tdist - W.dist)*.12;
+    const z = Math.min(2.6, Math.max(.9, Math.pow(19/W.dist, .6)));
+    photoFg.style.transform = `translate(${P.x + mouse.x*-22}px, ${mouse.y*-14 - scrollY*40}px) scale(${z + Math.sin(performance.now()/6000)*.012})`;
+    veil2.style.opacity = Math.min(.82, .1 + scrollY*.45);
+    return;
+  }
   if(!W.ready) return;
   W.dist += (W.tdist - W.dist)*.12;
   if(!drag && !reduce) W.az += .0007;
