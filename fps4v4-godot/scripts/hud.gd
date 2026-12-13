@@ -199,7 +199,7 @@ func _btn(k: String, down: bool) -> void:
 		"ads": if down: Ctl.tads = not Ctl.tads
 		"jump": Ctl.jump = down
 		"crouch": if down: Ctl.crouch = not Ctl.crouch
-		"reload": if down: Ctl.reload = true
+		"reload": if down: Ctl.reload_req = true
 		"grenade": if down: Ctl.grenade = true
 		"cycle": if down: Ctl.cycle = 1
 		"shop": if down: toggle_shop()

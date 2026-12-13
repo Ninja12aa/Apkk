@@ -51,5 +51,5 @@ func _debug_shots() -> void:  # solo para pruebas: --shot=<ruta>,<segundos>
 			var parts := a.substr(7).split(",")
 			await get_tree().create_timer(float(parts[1])).timeout
 			get_viewport().get_texture().get_image().save_png(parts[0]); print("SHOT saved")
-			if game: print("swings=", game.player.swings, " kills=", game.zkills, " pkills=", game.player.kills, " wave=", game.wave, " phase=", game.phase, " zombies=", game.zombie_count(), " hp=", game.player.hp)
+			if game: print("swings=", game.player.swings, " kills=", game.zkills, " pkills=", game.player.kills, " wave=", game.wave, " phase=", game.phase, " zombies=", game.zombie_count(), " hp=", game.player.hp, " ammo=", game.player.ammo[game.player.wkey], " rt=", game.player.reload_t)
 			get_tree().quit()

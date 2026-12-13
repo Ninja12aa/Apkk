@@ -40,7 +40,7 @@ func _physics_process(dt: float) -> void:
 		var dist := to.length()
 		if dist < 7.0: wish = -to.normalized() * .8
 		if fire_t <= 0 and absf(angle_difference(yaw, face_dir(to))) < .12:
-			fire_t = D.weapons[wkey].rate * 1.8 + randf() * .1; g.ally_shoot(self, tgt)
+			fire_t = D.weapons[wkey].rate * 1.8 + randf() * .1; g.ally_shoot(self, tgt); rig.kick = 1.0
 	if wish == Vector3.ZERO:
 		var goal: Vector3 = (pl.global_position + offset) if pl else global_position
 		var to := goal - global_position; to.y = 0

@@ -36,7 +36,7 @@ static func gun(key: String) -> Node3D:
 
 class Rig extends Node3D:
 	var body: Node3D; var upper: Node3D; var head: Node3D; var legL: Node3D; var legR: Node3D; var armL: Node3D; var armR: Node3D; var hand: Node3D
-	var stagger := 0.0; var phase := randf() * 6.0; var zombie := false; var dead_t := 0.0; var kick := 0.0; var gun_node: Node3D; var gun_key := ""
+	var reloading := false; var stagger := 0.0; var phase := randf() * 6.0; var zombie := false; var dead_t := 0.0; var kick := 0.0; var gun_node: Node3D; var gun_key := ""
 	func set_gun(key: String) -> void:
 		if gun_key == key: return
 		gun_key = key
@@ -118,6 +118,7 @@ class Surv extends Rig:
 	var bid := {}
 	var rq := {}
 	var gbas := {}
+	var reload_t := 0.0
 	const HEIGHT_UNITS := 65.3
 	func setup(tint: Color) -> void:
 		var ps: PackedScene = load("res://assets/rochelle.glb"); inst = ps.instantiate()
@@ -198,11 +199,17 @@ class Surv extends Rig:
 			var p := pitch
 			if gun_key == "machete" and kick > 0: add_rot("R_UpperArm", [[X, kick * 1.5], [Vector3.UP, -kick * .6]]); add_rot("Spine1", [[Vector3.UP, kick * .5]])
 			add_rot("R_UpperArm", [[X, -p * .85]]); add_rot("L_UpperArm", [[X, -p * .85]])
+			if gun_key != "machete" and gun_key != "":
+				if kick > 0: add_rot("R_UpperArm", [[X, kick * .22]]); add_rot("L_UpperArm", [[X, kick * .18]]); add_rot("Spine2", [[X, kick * .05]])   # retroceso del disparo
+				if reloading:
+					reload_t += dt; var rk := sin(minf(reload_t * 2.2, PI))
+					add_rot("L_UpperArm", [[X, .55 * rk]]); add_rot("L_Forearm", [[X, -.9 * rk]]); add_rot("Spine1", [[X, .12 * rk]]); add_rot("Head1", [[X, .2 * rk]])
+				else: reload_t = 0.0
 			add_rot("Spine1", [[X, -p * .15 - kick * .05]]); add_rot("Spine2", [[X, -p * .15]]); add_rot("Neck1", [[X, -p * .15]]); add_rot("Head1", [[X, -p * .25]])
 			if gun_node:
 				var hi := find("R_Hand")
 				var hand_local: Vector3 = to_local((sk.global_transform * sk.get_bone_global_pose(hi)).origin)
-				gun_node.position = hand_local + Vector3(0, .02, -.02); gun_node.rotation = Vector3(pitch, yaw_off * .0, 0); gun_node.visible = true
+				gun_node.position = hand_local + Vector3(0, .02, -.02); gun_node.rotation = Vector3(pitch + (.5 * sin(minf(reload_t * 2.2, PI)) if reloading else 0.0), yaw_off * .0, 0); gun_node.visible = true
 		else:
 			dead_t += dt; var e := minf(1.0, dead_t / .6); var ee := 1.0 - (1.0 - e) * (1.0 - e)
 			body.rotation.x = ee * (PI / 2 - .05); body.position.y = ee * .13

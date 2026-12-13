@@ -317,7 +317,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_8: Ctl.slot = 8
 			KEY_G: Ctl.grenade = true
 			KEY_Q: Ctl.cycle = 1
-			KEY_R: Ctl.reload = true
+			KEY_R: Ctl.reload_req = true
 			KEY_V: tps = not tps
 			KEY_B: hud.toggle_shop()
 			KEY_ESCAPE: hud.toggle_pause()
