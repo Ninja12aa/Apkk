@@ -47,6 +47,10 @@ una sala privada. Los huecos libres los ocupan bots (4 por equipo siempre).
 - Anti-wallhack básico: el servidor solo envía enemigos vistos por algún compañero (línea de visión).
 - Reconexión: al desconectar, un bot toma el control; con el `token` se recupera el personaje (60 s).
 
+## Cámara y arsenal
+- **Tercera persona** (por defecto, tecla V / botón CÁMARA para alternar con primera persona): cámara sobre el hombro que no atraviesa paredes; el disparo sale hacia el punto exacto de la mira. Con el francotirador apuntando pasa a mira en primera persona.
+- **Arsenal libre** (por defecto): Rifle, Subfusil, Escopeta, Pistola y Francotirador siempre en el inventario, cambiables al vuelo con 1-5, Q, rueda o tocando la barra de armas (cada una con su propia munición). Alternativa "Con compra" en el menú (economía clásica, con los subfusiles Vortex y PDW).
+
 ## Armas
 Pistola P9, Fusil AR-7, Subfusiles K-9 / Vortex V-9 (cadencia altísima) / PDW-90 (50 balas, penetra armadura), Escopeta M-12 (9 perdigones), Francotirador V-50 (mira x3.5).
 Táctil: al tocar FUEGO se activa la mira (opción). Asistencia de puntería (Off/Baja/Media/Alta): fricción y atracción suave hacia enemigos visibles al disparar; solo mueve tu vista, el servidor valida cada disparo igual.

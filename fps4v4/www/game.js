@@ -2,17 +2,17 @@
 import * as THREE from './three.module.js';
 import { createWorldMaterials } from './pbr.js';
 import { tex, texBox, skyDome, buildCharacter, animateChar, createFX, buildViewmodel, updateViewmodel } from './assets.js';
-import { DT, WEAPONS, WEAPON_LIST, MAP, ARMOR_COST, P, stepPlayer, lineClear } from './shared/sim.js';
-import { Match } from './shared/match.js';
+import { DT, WEAPONS, WEAPON_LIST, MAP, ARMOR_COST, P, stepPlayer, lineClear, rayMap } from './shared/sim.js';
+import { Match, FREE_KEYS } from './shared/match.js';
 
 const $ = id => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const cfg = JSON.parse(localStorage.getItem('fps4v4') || '{}');
-for (const k of ['name', 'server', 'room', 'diff', 'quality', 'assist', 'fireads']) if (cfg[k]) $(k).value = cfg[k];
+for (const k of ['name', 'server', 'room', 'diff', 'quality', 'assist', 'fireads', 'camera', 'loadout']) if (cfg[k]) $(k).value = cfg[k];
 if (cfg.sens) $('sens').value = cfg.sens;
 if (!$('server').value && location.protocol.startsWith('http') && location.hostname !== 'localhost' && !location.hostname.endsWith('.localhost') && location.port) $('server').value = location.host;
 if (!cfg.assist) $('assist').value = isTouch ? 'mid' : 'off';
-const save = () => localStorage.setItem('fps4v4', JSON.stringify(Object.fromEntries(['name', 'server', 'room', 'diff', 'quality', 'sens', 'assist', 'fireads'].map(k => [k, $(k).value]))));
+const save = () => localStorage.setItem('fps4v4', JSON.stringify(Object.fromEntries(['name', 'server', 'room', 'diff', 'quality', 'sens', 'assist', 'fireads', 'camera', 'loadout'].map(k => [k, $(k).value]))));
 
 // ---------- Render ----------
 const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true });
@@ -121,7 +121,12 @@ const view = { yaw: 0, pitch: 0, recoil: 0 };
 const keys = {}, btn = { fire: false, ads: false, use: false, jump: false, crouch: false, sprint: false };
 let reloadFlag = false, swFlag = 0;
 const srvNow = () => S.srvT + (performance.now() - S.recvT) / 1000;
-const curKey = () => !S.you ? 'pistol' : (S.you.cur === 1 && S.you.primary ? S.you.primary : 'pistol');
+const curKey = () => !S.you ? 'pistol' : WEAPON_LIST[S.you.wk] || 'pistol';
+S.tps = $('camera').value !== 'fps'; S.free = true;
+// Barra de armas: libre = las 5 en orden fijo; con compra = pistola + arma comprada
+const hotKeys = () => S.free ? FREE_KEYS : [(S.you && S.you.primary) || null, 'pistol'].filter(Boolean);
+const selectSlot = n => { const k = hotKeys()[n]; if (k) swFlag = WEAPON_LIST.indexOf(k) + 1; };
+const cycleWeapon = d => { const h = hotKeys(), i = h.indexOf(curKey()); selectSlot(((i < 0 ? 0 : i) + d + h.length) % h.length); };
 
 class WSLink {
   constructor(url, onmsg, onclose) { this.ws = new WebSocket(url); this.ws.onmessage = e => onmsg(JSON.parse(e.data)); this.ws.onclose = onclose; this.ws.onerror = () => { }; }
@@ -131,9 +136,9 @@ class WSLink {
 }
 class LocalLink { // servidor local con el MISMO código de partida (entrenamiento offline)
   constructor(onmsg, name, difficulty) {
-    this.m = new Match({ difficulty }); this.h = this.m.addPlayer(name, false, 0); this.m.fillBots(); this.m.round = 0; this.m.startRound(true);
+    this.m = new Match({ difficulty, loadout: $('loadout').value }); this.h = this.m.addPlayer(name, false, 0); this.m.fillBots(); this.m.round = 0; this.m.startRound(true);
     this.onmsg = onmsg; this.acc = 0; this.last = performance.now(); this.iv = setInterval(() => this.run(), 8);
-    setTimeout(() => { onmsg({ t: 'welcome', id: this.h.id, token: '', room: 'LOCAL', st: this.m.time }); onmsg(this.m.roster()); }, 0);
+    setTimeout(() => { onmsg({ t: 'welcome', id: this.h.id, token: '', room: 'LOCAL', free: this.m.free, st: this.m.time }); onmsg(this.m.roster()); }, 0);
   }
   run() {
     const now = performance.now(); this.acc += Math.min(250, now - this.last); this.last = now;
@@ -159,7 +164,7 @@ function connect2(mode) {
   const room = $('room').value.trim();
   let opened = false;
   S.link = new WSLink(url, onmsg, () => { if (!opened) $('status').textContent = 'No se pudo conectar a ' + url; else if (S.started) { showMsg('Conexión perdida', 5000); backToMenu(); $('status').textContent = 'Conexión perdida'; } });
-  S.link.onopen = () => { opened = true; S.link.send({ t: 'join', name, room: room || undefined, difficulty: $('diff').value, token: S.token }); };
+  S.link.onopen = () => { opened = true; S.link.send({ t: 'join', name, room: room || undefined, difficulty: $('diff').value, loadout: $('loadout').value, token: S.token }); };
 }
 function backToMenu() {
   if (S.link) S.link.close(); S.link = null; S.started = false; S.init = false; $('menu').style.display = 'flex'; $('hud').style.display = 'none'; $('touch').style.display = 'none'; $('zone').style.display = 'none';
@@ -168,7 +173,7 @@ function backToMenu() {
 
 // ---------- Mensajes del servidor ----------
 function onMsg(m) {
-  if (m.t === 'welcome') { S.myId = m.id; S.token = m.token; S.started = true; $('menu').style.display = 'none'; $('hud').style.display = 'block'; $('status').textContent = ''; if (isTouch) { $('touch').style.display = 'block'; $('zone').style.display = 'block'; try { document.documentElement.requestFullscreen(); } catch (e) { } } else renderer.domElement.requestPointerLock(); showMsg('Sala ' + m.room, 2500); lastT = performance.now(); }
+  if (m.t === 'welcome') { S.free = m.free !== false; S.myId = m.id; S.token = m.token; S.started = true; $('menu').style.display = 'none'; $('hud').style.display = 'block'; $('status').textContent = ''; if (isTouch) { $('touch').style.display = 'block'; $('zone').style.display = 'block'; try { document.documentElement.requestFullscreen(); } catch (e) { } } else renderer.domElement.requestPointerLock(); showMsg('Sala ' + m.room, 2500); lastT = performance.now(); }
   else if (m.t === 'roster') { S.roster.clear(); for (const r of m.pl) S.roster.set(r.id, r); S.hist = m.hist || []; const r = S.roster.get(S.myId); if (r) S.mySquad = r.squad; }
   else if (m.t === 'snap') onSnap(m);
   else if (m.t === 'error') { $('status').textContent = m.msg; }
@@ -212,8 +217,9 @@ function handleEvent(e) {
     const wi = e.w, from = new THREE.Vector3(...e.o), pl = S.players.get(e.id);
     if (e.id === myId) { vmState.kick = 1; vmState.flash = .06; view.recoil += (WEAPONS[WEAPON_LIST[wi]].recoil * 6); S.shotT = performance.now(); sound(null, { ...GUNSND[wi], vol: GUNSND[wi].vol * .8 }); if (isTouch) try { navigator.vibrate(12); } catch (x) { } }
     else { if (pl) { pl.av.kick = 1; pl.av.flashT = .06; } sound(from, GUNSND[wi]); }
-    const dirv = e.id === myId ? new THREE.Vector3(0, -.12, -.6).applyQuaternion(camera.quaternion) : new THREE.Vector3(0, -.2, 0);
+    const dirv = e.id === myId && !(S.tps && tpsOn()) ? new THREE.Vector3(0, -.12, -.6).applyQuaternion(camera.quaternion) : new THREE.Vector3(0, -.2, 0);
     const start = from.clone().add(dirv);
+    if (e.id === myId) { selfAv.kick = 1; selfAv.flashT = .06; }
     for (const t of e.t) { const end = new THREE.Vector3(...t); const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([start, end]), new THREE.LineBasicMaterial({ color: 0xffe08a, transparent: true })); scene.add(line); tracers.push({ line, t: .07 }); }
   } else if (e.e === 'imp') { const n = impactNormal(new THREE.Vector3(...e.p)); fx.burst(new THREE.Vector3(...e.p), n, 0xffd27a, 4, 4); fx.burst(new THREE.Vector3(...e.p), n, 0x999999, 3, 2); fx.decal(new THREE.Vector3(...e.p), n); sound(new THREE.Vector3(...e.p), { dur: .1, noise: .6, vol: .25, lp: 3000, hp: 800 }); }
   else if (e.e === 'hit') {
@@ -259,9 +265,9 @@ addEventListener('keydown', e => {
   if (!S.started || e.target.tagName === 'INPUT') return;
   keys[e.code] = true;
   if (e.code === 'KeyR') reloadFlag = true;
-  if (e.code === 'Digit1' && !$('buy').style.display.includes('flex')) swFlag = 1;
-  if (e.code === 'Digit2' && !$('buy').style.display.includes('flex')) swFlag = 2;
-  if (e.code === 'KeyQ') swFlag = S.you && S.you.cur === 1 ? 2 : 1;
+  if (e.code.startsWith('Digit') && $('buy').style.display !== 'flex') selectSlot(+e.code.slice(5) - 1);
+  if (e.code === 'KeyQ') cycleWeapon(1);
+  if (e.code === 'KeyV') { S.tps = !S.tps; $('camera').value = S.tps ? 'tps' : 'fps'; save(); }
   if (e.code === 'KeyB') toggleBuy();
   if (e.code === 'Tab') { e.preventDefault(); showScore(true); }
   if ($('buy').style.display === 'flex') { const n = +e.key; if (n >= 1 && n <= BUY.length) buyItem(BUY[n - 1][0]); }
@@ -270,7 +276,7 @@ addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Tab') sho
 addEventListener('mousedown', e => { if (!document.pointerLockElement) return; if (e.button === 0) btn.fire = true; if (e.button === 2) btn.ads = true; });
 addEventListener('mouseup', e => { if (e.button === 0) btn.fire = false; if (e.button === 2) btn.ads = false; });
 addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('wheel', e => { if (S.started) swFlag = S.you && S.you.cur === 1 ? 2 : 1; });
+addEventListener('wheel', e => { if (S.started) cycleWeapon(e.deltaY > 0 ? 1 : -1); });
 addEventListener('mousemove', e => {
   if (document.pointerLockElement !== renderer.domElement) return;
   const k = $('sens').value / 80 * .0022 * (adsOn() && scoped() ? .35 : 1) * lookScale;
@@ -317,9 +323,30 @@ if (isTouch) {
   const hold = (id, k, toggle) => { const el = $(id); el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); audio(); if (toggle) { btn[k] = !btn[k]; el.classList.toggle('on', btn[k]); } else { btn[k] = true; el.classList.add('on'); } }, { passive: false }); if (!toggle) { const u = e => { e.preventDefault(); btn[k] = false; el.classList.remove('on'); }; el.addEventListener('touchend', u); el.addEventListener('touchcancel', u); } };
   const tap = (id, f) => $(id).addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); f(); }, { passive: false });
   hold('bFire', 'fire'); hold('bJump', 'jump'); hold('bUse', 'use'); hold('bAds', 'ads', true); hold('bCrouch', 'crouch', true); hold('bRun', 'sprint', true);
-  tap('bReload', () => reloadFlag = true); tap('bSwap', () => swFlag = S.you && S.you.cur === 1 ? 2 : 1); tap('bBuy', toggleBuy);
+  tap('bReload', () => reloadFlag = true); tap('bSwap', () => cycleWeapon(1)); tap('bCam', () => { S.tps = !S.tps; $('camera').value = S.tps ? 'tps' : 'fps'; save(); }); tap('bBuy', toggleBuy);
 }
 
+// ---------- Cámara en tercera persona (sobre el hombro) ----------
+const tpsOn = () => S.tps && !(adsOn() && scoped()); // con francotirador apuntando se usa la mira en primera persona
+function camRig() {
+  const m = S.me, eh = S.eyeH || P.eyeStand, pv = { x: m.x, y: m.y + eh, z: m.z };
+  const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+  const fwd = { x: -sy * cp, y: sp, z: -cy * cp }, right = { x: cy, y: 0, z: -sy };
+  const ads = adsOn(), dist = ads ? 1.7 : 3.3, side = ads ? .45 : .7, up = .18;
+  let ox = right.x * side - fwd.x * dist, oy = up - fwd.y * dist, oz = right.z * side - fwd.z * dist;
+  const len = Math.hypot(ox, oy, oz), dx = ox / len, dy = oy / len, dz = oz / len;
+  const hit = rayMap(pv.x, pv.y, pv.z, dx, dy, dz, len).t, t = Math.min(len, Math.max(.45, hit - .3)); // la cámara no atraviesa paredes
+  return { pos: { x: pv.x + dx * t, y: pv.y + dy * t, z: pv.z + dz * t }, fwd, pv };
+}
+// Punto al que apunta el centro de la pantalla -> yaw/pitch del disparo desde los ojos del personaje
+function tpsAim() {
+  const { pos, fwd, pv } = camRig();
+  const far = rayMap(pos.x, pos.y, pos.z, fwd.x, fwd.y, fwd.z, 200).t;
+  let px = pos.x + fwd.x * far, py = pos.y + fwd.y * far, pz = pos.z + fwd.z * far;
+  if (Math.hypot(px - pv.x, py - pv.y, pz - pv.z) < 1.5) { px = pv.x + fwd.x * 40; py = pv.y + fwd.y * 40; pz = pv.z + fwd.z * 40; }
+  const dx = px - pv.x, dy = py - pv.y, dz = pz - pv.z;
+  return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) };
+}
 // ---------- Bucle de entrada fijo (30 Hz) y predicción ----------
 // Al tocar FUEGO en pantalla táctil se activa la mira (ADS) automáticamente
 const adsOn = () => btn.ads || (isTouch && $('fireads').value === 'yes' && btn.fire);
@@ -329,7 +356,7 @@ const ASSIST = { off: 0, low: .45, mid: 1, high: 1.8 };
 function aimAssist(dt, alive) {
   lookScale = 1; const st = ASSIST[$('assist').value] || 0; if (!st || !alive || S.ph === 'buy') return;
   const W = WEAPONS[curKey()], firing = btn.fire || adsOn();
-  const ex = camera.position.x, ey = camera.position.y, ez = camera.position.z;
+  const ex = S.me.x, ey = S.me.y + (S.eyeH || P.eyeStand), ez = S.me.z;
   const cone = (.045 + (adsOn() ? .02 : 0) + (W.scope ? .02 : 0)) * st, range = W.range;
   let best = null, bd = 1e9;
   for (const p of S.players.values()) {
@@ -355,10 +382,15 @@ function readMove() {
 }
 function stepInput() {
   const mine = S.players.get(S.myId); if (!mine || !S.init) return;
-  const [f, s] = readMove();
+  let [f, s] = readMove(), yaw = view.yaw, pitch = view.pitch;
   const typing = false;
+  if (mine.alive && tpsOn()) { // en 3ª persona el personaje mira al punto de la mira; el movimiento sigue la cámara
+    const a = tpsAim(), wx = -Math.sin(view.yaw) * f + Math.cos(view.yaw) * s, wz = -Math.cos(view.yaw) * f - Math.sin(view.yaw) * s;
+    f = -Math.sin(a.yaw) * wx - Math.cos(a.yaw) * wz; s = Math.cos(a.yaw) * wx - Math.sin(a.yaw) * wz; yaw = a.yaw; pitch = a.pitch;
+  }
+  S.aimYaw = yaw; S.aimPitch = pitch;
   const inp = {
-    seq: ++S.seq, f, s, yaw: view.yaw, pitch: view.pitch, jump: !!(keys.Space || btn.jump), crouch: !!(keys.ControlLeft || keys.KeyC || btn.crouch), sprint: !!(keys.ShiftLeft || btn.sprint),
+    seq: ++S.seq, f, s, yaw, pitch, jump: !!(keys.Space || btn.jump), crouch: !!(keys.ControlLeft || keys.KeyC || btn.crouch), sprint: !!(keys.ShiftLeft || btn.sprint),
     fire: btn.fire && !typing && $('buy').style.display !== 'flex', ads: adsOn(), use: !!(keys.KeyE || btn.use), reload: reloadFlag, sw: swFlag, vt: srvNow() - 0.1,
   };
   reloadFlag = false; swFlag = 0;
@@ -384,6 +416,7 @@ function drawMini() {
 }
 
 // ---------- Bucle de render ----------
+let selfChar = null; const selfAv = { vel: { x: 0, z: 0 }, onGround: true, crouch: false, pitch: 0, reloadT: 0, w: { reload: 1 }, wi: 0, alive: true, kick: 0, flashT: 0, deadT: 0 };
 const _v = new THREE.Vector3(); let lastT = performance.now(), lastHud = 0;
 function angLerp(a, b, k) { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; }
 function frame(t) {
@@ -419,7 +452,9 @@ function update(dt, t) {
     const m = S.me; S.eyeH = (S.eyeH || P.eyeStand) + ((m.crouch ? P.eyeCrouch : P.eyeStand) - (S.eyeH || P.eyeStand)) * Math.min(1, 14 * dt);
     eye = _v.set(m.x, m.y + S.eyeH, m.z);
     if (m.onGround && Math.hypot(m.vx, m.vz) > 4.5 && !m.crouch) { S.stepD = (S.stepD || 0) + Math.hypot(m.vx, m.vz) * dt; if (S.stepD > 2.1) { S.stepD = 0; sound(null, { dur: .07, noise: .4, vol: .08, lp: 900, hp: 150 }); } }
-    camera.position.copy(eye); camera.rotation.set(view.pitch + view.recoil * .5, view.yaw, 0);
+    if (tpsOn()) { const rg = camRig(); camera.position.set(rg.pos.x, rg.pos.y, rg.pos.z); }
+    else camera.position.copy(eye);
+    camera.rotation.set(view.pitch + view.recoil * .5, view.yaw, 0);
   } else {
     const allies = [...S.players.values()].filter(p => p.alive && p.squad === S.mySquad && p.id !== S.myId && p.char);
     const tgt = allies[S.spectate % (allies.length || 1)];
@@ -429,13 +464,22 @@ function update(dt, t) {
   view.recoil *= Math.pow(.0005, dt);
   if (shake > 0) { camera.position.x += (Math.random() - .5) * shake * .3; camera.position.y += (Math.random() - .5) * shake * .3; shake = Math.max(0, shake - dt * 1.2); }
   // zoom / ADS
-  const W = WEAPONS[curKey()], zoomT = alive && adsOn() ? 75 / W.zoom : 75;
+  const W = WEAPONS[curKey()], tps = alive && tpsOn(), zoomT = alive && adsOn() ? 75 / (tps ? 1 + (W.zoom - 1) * .45 : W.zoom) : 75;
   if (Math.abs(camera.fov - zoomT) > .1) { camera.fov += (zoomT - camera.fov) * Math.min(1, 14 * dt); camera.updateProjectionMatrix(); }
   const isScoped = alive && adsOn() && W.scope && camera.fov < 35; $('scope').style.display = isScoped ? 'block' : 'none'; $('cross').style.display = isScoped ? 'none' : 'block';
   // modelo en primera persona
   const y = S.you || {};
-  const meV = { vel: { x: S.me.vx, z: S.me.vz }, onGround: S.me.onGround, reloadT: y.reload || 0, w: WEAPONS[curKey()], wi: WEAPON_LIST.indexOf(curKey()), alive, ads: adsOn(), scoped: isScoped };
+  const meV = { vel: { x: S.me.vx, z: S.me.vz }, onGround: S.me.onGround, reloadT: y.reload || 0, w: WEAPONS[curKey()], wi: WEAPON_LIST.indexOf(curKey()), alive, ads: adsOn(), scoped: isScoped || tps };
   updateViewmodel(vmRig, meV, t / 1000, dt, vmState);
+  // personaje propio visible en tercera persona (misma animación que los demás)
+  if (!selfChar) { selfChar = buildCharacter(0, null); scene.add(selfChar.root); }
+  selfChar.root.visible = !!tps;
+  if (tps) {
+    const m = S.me; selfChar.root.position.set(m.x, m.y, m.z); selfChar.root.rotation.y = S.aimYaw ?? view.yaw;
+    selfAv.vel.x = m.vx; selfAv.vel.z = m.vz; selfAv.onGround = m.onGround; selfAv.crouch = m.crouch; selfAv.pitch = S.aimPitch ?? view.pitch; selfAv.alive = true;
+    selfAv.wi = S.you ? S.you.wk : 0; selfAv.reloadT = y.reload > 0 ? .5 : 0; selfAv.w.reload = 1; selfAv.kick = Math.max(0, selfAv.kick - dt * 7);
+    animateChar(selfChar, selfAv, dt); selfAv.flashT = Math.max(0, selfAv.flashT - dt);
+  }
   fx.update(dt); dome.position.copy(camera.position); setListener();
   for (let i = tracers.length - 1; i >= 0; i--) { const tr = tracers[i]; tr.t -= dt; tr.line.material.opacity = Math.max(0, tr.t / .07); if (tr.t <= 0) { scene.remove(tr.line); tr.line.geometry.dispose(); tracers.splice(i, 1); } }
   // bomba
@@ -451,6 +495,8 @@ function hud(mine, alive) {
   $('timer').textContent = bm.st === 'planted' ? '💣 ' + Math.max(0, bm.t).toFixed(1) : fmt(S.pt);
   $('phase').textContent = (S.ph === 'buy' ? 'COMPRA' : S.ph === 'live' ? 'RONDA ' + S.rd : S.ph === 'post' ? 'FIN DE RONDA' : 'PARTIDA TERMINADA') + ' · ' + (atk ? 'ATACAS' : 'DEFIENDES');
   if (S.ph === 'ended') { const w = S.snap.winner; $('msg').textContent = w < 0 ? 'EMPATE' : w === S.mySquad ? '¡VICTORIA!' : 'DERROTA'; }
+  const hk = hotKeys(), inv = new Map((y.inv || []).map(a => [a[0], a])), hs = hk.map((k, i) => { const wi = WEAPON_LIST.indexOf(k), a = inv.get(wi); return `<div class="slot ${k === curKey() ? 'cur' : ''} ${a ? '' : 'empty'}" data-i="${i}"><b>${i + 1}</b>${WEAPONS[k].name.split(' ')[0]}<br>${a ? a[1] + '/' + a[2] : '-'}</div>`; }).join('');
+  if (hs !== S.hotHtml) { S.hotHtml = hs; $('hotbar').innerHTML = hs; for (const el of $('hotbar').children) { el.onclick = () => selectSlot(+el.dataset.i); el.ontouchstart = ev => { ev.preventDefault(); ev.stopPropagation(); selectSlot(+el.dataset.i); }; } }
   $('vitals').textContent = `❤ ${mine ? mine.hp : 0}   🛡 ${y.armor || 0}`;
   const k = curKey(), W = WEAPONS[k];
   $('wname').textContent = W.name + (y.reload > 0 ? ' · recargando' : ''); $('ammo').textContent = `${y.mag ?? 0} / ${y.res ?? 0}`; $('money').textContent = '$' + (y.money || 0);

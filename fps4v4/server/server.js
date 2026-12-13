@@ -24,8 +24,8 @@ const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 4096 });
 
 // ---------- Salas ----------
 const rooms = new Map(); // code -> {code, match, clients:Map(id->ws), priv}
-function makeRoom(code, priv, difficulty = 'normal') {
-  const match = new Match({ difficulty }); match.fillBots(); match.round = 0; match.startRound(true);
+function makeRoom(code, priv, difficulty = 'normal', loadout = 'free') {
+  const match = new Match({ difficulty, loadout }); match.fillBots(); match.round = 0; match.startRound(true);
   const r = { code, priv, match, clients: new Map(), lastActive: Date.now() }; rooms.set(code, r); return r;
 }
 function quickRoom() {
@@ -48,7 +48,7 @@ wss.on('connection', ws => {
         for (const rr of rooms.values()) for (const p of rr.match.players.values()) if (p.token === m.token && !p.bot) { r = rr; ws.ctx = { r, p }; p.connected = true; p.ai = null; rr.clients.set(p.id, ws); }
       }
       if (!ws.ctx) {
-        if (m.room && /^[A-Za-z0-9]{3,8}$/.test(m.room)) { const c = m.room.toUpperCase(); r = rooms.get(c) || makeRoom(c, true, ['easy', 'normal', 'hard'].includes(m.difficulty) ? m.difficulty : 'normal'); }
+        if (m.room && /^[A-Za-z0-9]{3,8}$/.test(m.room)) { const c = m.room.toUpperCase(); r = rooms.get(c) || makeRoom(c, true, ['easy', 'normal', 'hard'].includes(m.difficulty) ? m.difficulty : 'normal', m.loadout === 'buy' ? 'buy' : 'free'); }
         else r = quickRoom();
         if (humansIn(r) >= 8) return send(ws, { t: 'error', msg: 'Sala llena' });
         const mt = r.match, c = [0, 0]; for (const p of mt.players.values()) if (!p.bot) c[p.squad]++;
@@ -58,7 +58,7 @@ wss.on('connection', ws => {
         r.clients.set(p.id, ws); ws.ctx = { r, p };
       }
       const { r: rr, p } = ws.ctx;
-      send(ws, { t: 'welcome', id: p.id, token: p.token, room: rr.code, tick: TICK, st: rr.match.time });
+      send(ws, { t: 'welcome', id: p.id, token: p.token, room: rr.code, free: rr.match.free, tick: TICK, st: rr.match.time });
       send(ws, rr.match.roster());
       return;
     }

@@ -18,6 +18,9 @@
   #squad div{display:flex;gap:6px;align-items:center;margin:1px 0}#squad i{display:block;height:5px;background:#4c4;border-radius:2px}
   #feed{position:absolute;top:60px;right:10px;text-align:right;font-size:14px;text-shadow:0 0 3px #000}
   #feed div{background:rgba(0,0,0,.4);padding:2px 8px;margin:2px 0;border-radius:4px;display:block}
+  #hotbar{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+  .slot{pointer-events:auto;min-width:74px;padding:4px 8px;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.25);border-radius:6px;text-align:center;font-size:12px;line-height:1.25}
+  .slot b{display:block;font-size:11px;opacity:.8}.slot.cur{border-color:#ffd24a;background:rgba(255,210,74,.2)}.slot.empty{opacity:.35}
   #vitals{position:absolute;bottom:16px;left:18px;font-size:32px;font-weight:800;text-shadow:0 0 5px #000}
   #wep{position:absolute;bottom:16px;right:18px;text-align:right;text-shadow:0 0 5px #000}
   #wname{font-size:14px;opacity:.85;display:block}#ammo{font-size:34px;font-weight:800}#money{font-size:16px;color:#7fe07f;display:block}
@@ -67,6 +70,7 @@
   <div class="tb" id="bReload" style="right:96px;bottom:200px">RECARG.</div>
   <div class="tb" id="bUse" style="right:24px;bottom:214px">USAR</div>
   <div class="tb" id="bSwap" style="right:170px;bottom:194px">ARMA</div>
+  <div class="tb" id="bCam" style="left:230px;bottom:20px;width:52px;height:52px">CÁMARA</div>
   <div class="tb" id="bBuy" style="left:160px;bottom:20px">COMPRAR</div>
   <div class="tb" id="bRun" style="left:20px;bottom:150px;width:52px;height:52px">CORRER</div>
 </div>
@@ -75,6 +79,7 @@
   <div id="top"><span class="a" id="s0">0</span><div id="mid"><div id="timer">0:00</div><div id="phase"></div></div><span class="b" id="s1">0</span></div>
   <canvas id="mini" width="150" height="122"></canvas>
   <div id="squad"></div><div id="feed"></div>
+  <div id="hotbar"></div>
   <div id="vitals"></div>
   <div id="wep"><span id="wname"></span><span id="ammo"></span><span id="money"></span></div>
   <div id="msg"></div><div id="bombmsg"></div>
@@ -92,11 +97,13 @@
   <label>Calidad gráfica</label><select id="quality"><option value="low">Baja</option><option value="mid" selected>Media</option><option value="high">Alta</option></select>
   <label>Asistencia de puntería</label><select id="assist"><option value="off">Desactivada</option><option value="low">Baja</option><option value="mid">Media</option><option value="high">Alta</option></select>
   <label>Apuntar (mira) al tocar el botón de fuego — táctil</label><select id="fireads"><option value="yes" selected>Sí</option><option value="no">No</option></select>
+  <label>Cámara</label><select id="camera"><option value="tps" selected>Tercera persona</option><option value="fps">Primera persona</option></select>
+  <label>Armas</label><select id="loadout"><option value="free" selected>Arsenal libre: rifle, subfusil, escopeta, pistola y francotirador (cámbialas al vuelo)</option><option value="buy">Con compra (economía)</option></select>
   <label>Sensibilidad</label><input id="sens" type="range" min="20" max="200" value="80">
   <div><button id="bQuick">Partida online</button><button class="alt" id="bPractice">Entrenamiento (offline)</button></div>
   <div id="status"></div>
   <div class="help">PC: WASD mover · ratón apuntar · clic disparar · clic der. apuntar (ADS) · Shift correr · Ctrl/C agacharse · Espacio saltar · R recargar · E usar (plantar/desactivar) · B comprar · 1/2/Q armas · Tab marcador<br>
-  Móvil: joystick izq. mover, arrastrar a la derecha apuntar, botones en pantalla.</div>
+  Cámara: V cambia 3ª/1ª persona · armas: 1-5 / Q / rueda.<br>Móvil: joystick izq. mover, arrastrar a la derecha apuntar, botones en pantalla.</div>
 </div></div>
 <script type="module" src="game.js"></script>
 </body>

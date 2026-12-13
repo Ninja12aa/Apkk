@@ -2,6 +2,7 @@
 // La usa el servidor dedicado y también el modo entrenamiento offline.
 import { DT, WEAPONS, WEAPON_LIST, ARMOR_COST, MAP, P, stepPlayer, rayBox, rayMap, lineClear, hitZones, heightOf, eyeY, clamp, findPath } from './sim.js';
 
+export const FREE_KEYS = ['rifle', 'smg', 'shotgun', 'pistol', 'sniper']; // orden de la barra de armas
 export const RULES = {
   buyTime: 10, roundTime: 100, postTime: 5, plantTime: 3.2, defuseTime: 5, bombTime: 35,
   halfRounds: 6, winRounds: 7, startMoney: 800, maxMoney: 9000, winBonus: 3000, lossBase: 1400, lossStep: 500, plantBonus: 300,
@@ -18,6 +19,7 @@ const dir = (yaw, pitch) => [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), 
 export class Match {
   constructor(opts = {}) {
     this.difficulty = opts.difficulty || 'normal';
+    this.free = opts.loadout !== 'buy';   // arsenal libre: las 5 armas siempre disponibles y cambiables
     this.players = new Map(); this.nextId = 1;
     this.time = 0; this.tick = 0; this.events = [];
     this.history = [];           // historial de rondas
@@ -34,7 +36,7 @@ export class Match {
       id: this.nextId++, name, bot, squad, token: Math.random().toString(36).slice(2),
       x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, onGround: true, crouch: false,
       hp: 100, armor: 0, alive: false, money: RULES.startMoney, kills: 0, deaths: 0, assists: 0, score: 0,
-      primary: null, cur: 2, ammo: {}, cool: 0, reloadT: 0, equipT: 0, spreadAdd: 0, fireHeld: false,
+      primary: null, wkey: 'pistol', ammo: {}, cool: 0, reloadT: 0, equipT: 0, spreadAdd: 0, fireHeld: false,
       useT: 0, queue: [], lastIn: null, ack: 0, hist: [], dmgBy: new Map(), connected: true, lastSeen: 0,
     };
     p.ammo.pistol = { mag: WEAPONS.pistol.mag, res: WEAPONS.pistol.reserve };
@@ -78,19 +80,28 @@ export class Match {
     const sp = MAP.spawns[side][idx];
     // los que sobrevivieron conservan equipo; los muertos vuelven con pistola
     const keep = p.alive && !p.respawnFlag;
-    if (!keep) { p.primary = null; p.armor = 0; p.ammo = { pistol: { mag: WEAPONS.pistol.mag, res: WEAPONS.pistol.reserve } }; }
-    for (const k of Object.keys(p.ammo)) { p.ammo[k].mag = WEAPONS[k].mag; p.ammo[k].res = WEAPONS[k].reserve; }
+    if (this.free) {
+      p.primary = null; if (!keep) p.armor = 0; p.ammo = {};
+      for (const k of FREE_KEYS) p.ammo[k] = { mag: WEAPONS[k].mag, res: WEAPONS[k].reserve };
+      if (p.bot || !keep || !FREE_KEYS.includes(p.wkey)) p.wkey = p.bot ? FREE_KEYS[Math.floor(Math.random() * 5)] : 'rifle';
+    } else {
+      if (!keep) { p.primary = null; p.armor = 0; p.ammo = { pistol: { mag: WEAPONS.pistol.mag, res: WEAPONS.pistol.reserve } }; }
+      for (const k of Object.keys(p.ammo)) { p.ammo[k].mag = WEAPONS[k].mag; p.ammo[k].res = WEAPONS[k].reserve; }
+      p.wkey = p.primary || 'pistol';
+    }
     p.x = sp[0]; p.z = sp[1]; p.y = 0; p.vx = p.vy = p.vz = 0; p.yaw = side === 0 ? -Math.PI / 2 : Math.PI / 2; p.pitch = 0;
-    p.hp = 100; p.alive = true; p.cur = p.primary ? 1 : 2; p.cool = .5; p.reloadT = 0; p.useT = 0; p.spreadAdd = 0; p.dmgBy.clear(); p.hist.length = 0; p.crouch = false; p.respawnFlag = false;
+    p.hp = 100; p.alive = true; p.cool = .5; p.reloadT = 0; p.useT = 0; p.spreadAdd = 0; p.dmgBy.clear(); p.hist.length = 0; p.crouch = false; p.respawnFlag = false;
     if (p.bot) { p.ai.path = []; p.ai.target = null; }
   }
-  weaponKey(p) { return p.cur === 1 && p.primary ? p.primary : 'pistol'; }
+  weaponKey(p) { return p.wkey; }
+  owns(p, k) { return !!p.ammo[k] && (this.free ? FREE_KEYS.includes(k) : (k === 'pistol' || p.primary === k)); }
 
   buy(p, item) {
     if (this.phase !== 'buy' || !p.alive) return false;
     if (item === 'armor') { if (p.money < ARMOR_COST || p.armor >= 100) return false; p.money -= ARMOR_COST; p.armor = 100; return true; }
+    if (this.free) return false;
     const w = WEAPONS[item]; if (!w || w.slot !== 1 || p.money < w.cost) return false;
-    p.money -= w.cost; p.primary = item; p.ammo[item] = { mag: w.mag, res: w.reserve }; p.cur = 1; return true;
+    p.money -= w.cost; p.primary = item; p.ammo[item] = { mag: w.mag, res: w.reserve }; p.wkey = item; return true;
   }
 
   // ---------- Entrada de jugadores ----------
@@ -99,7 +110,7 @@ export class Match {
     const i = {
       seq: raw.seq | 0, f: clamp(raw.f, -1, 1), s: clamp(raw.s, -1, 1), yaw: clamp(raw.yaw, -1e4, 1e4), pitch: clamp(raw.pitch, -1.55, 1.55),
       jump: !!raw.jump, crouch: !!raw.crouch, sprint: !!raw.sprint, fire: !!raw.fire, ads: !!raw.ads, use: !!raw.use, reload: !!raw.reload,
-      sw: raw.sw === 1 || raw.sw === 2 ? raw.sw : 0, vt: clamp(raw.vt, 0, 1e9),
+      sw: Number.isInteger(raw.sw) && raw.sw >= 1 && raw.sw <= WEAPON_LIST.length ? raw.sw : 0, vt: clamp(raw.vt, 0, 1e9),
     };
     if (i.seq <= (p.qseq || 0)) return;
     p.qseq = i.seq; if (p.queue.length < 8) p.queue.push(i);
@@ -131,7 +142,7 @@ export class Match {
     p.yaw = inp.yaw; p.pitch = inp.pitch;
     stepPlayer(p, inp, DT, w.speed, frozen);
     p.cool -= DT; p.equipT -= DT; p.spreadAdd = Math.max(0, p.spreadAdd - DT * .05);
-    if (inp.sw && inp.sw !== p.cur && (inp.sw === 2 || p.primary)) { p.cur = inp.sw; p.cool = .35; p.reloadT = 0; }
+    if (inp.sw) { const k = WEAPON_LIST[inp.sw - 1]; if (k && k !== p.wkey && this.owns(p, k)) { p.wkey = k; p.cool = .35; p.reloadT = 0; p.fireHeld = true; } }
     const key = this.weaponKey(p), W = WEAPONS[key], a = p.ammo[key];
     if (p.reloadT > 0) { p.reloadT -= DT; if (p.reloadT <= 0) { const need = W.mag - a.mag, take = Math.min(need, a.res); a.mag += take; a.res -= take; } }
     if (inp.reload && p.reloadT <= 0 && a.mag < W.mag && a.res > 0) p.reloadT = W.reload;
@@ -365,7 +376,6 @@ export class Match {
     // atasco
     ai.stuckT += DT; if (ai.stuckT > .6) { if (Math.hypot(p.x - ai.lastPos[0], p.z - ai.lastPos[1]) < .25 && (Math.abs(mx) + Math.abs(mz) > .1) && !inp.use) { inp.jump = true; ai.strafe *= -1; ai.repath = 0; } ai.lastPos = [p.x, p.z]; ai.stuckT = 0; }
     if (p.ammo[key] && p.ammo[key].mag < W.mag * .3 && !best) inp.reload = true;
-    if (!p.primary && p.cur === 1) inp.sw = 2; else if (p.primary && p.cur !== 1) inp.sw = 1;
     return inp;
   }
 
@@ -387,7 +397,7 @@ export class Match {
     };
     if (me) {
       const key = this.weaponKey(me), a = me.ammo[key] || { mag: 0, res: 0 };
-      s.ack = me.ack; s.you = { id: me.id, vx: me.vx, vy: me.vy, vz: me.vz, mag: a.mag, res: a.res, money: me.money, armor: Math.round(me.armor), cur: me.cur, primary: me.primary, reload: me.reloadT, use: me.useT, spread: me.spreadAdd };
+      s.ack = me.ack; s.you = { id: me.id, vx: me.vx, vy: me.vy, vz: me.vz, mag: a.mag, res: a.res, money: me.money, armor: Math.round(me.armor), wk: WEAPON_LIST.indexOf(me.wkey), primary: me.primary, inv: Object.keys(me.ammo).filter(k => this.owns(me, k)).map(k => [WEAPON_LIST.indexOf(k), me.ammo[k].mag, me.ammo[k].res]), reload: me.reloadT, use: me.useT, spread: me.spreadAdd };
     }
     return s;
   }
