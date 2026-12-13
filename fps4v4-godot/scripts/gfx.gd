@@ -1,0 +1,93 @@
+class_name Gfx
+# Modelos procedurales (cajas con materiales PBR) para soldados, zombis y armas, con animación.
+
+static func mat(c: Color, rough := 0.8, metal := 0.0, emis := Color.BLACK) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new(); m.albedo_color = c; m.roughness = rough; m.metallic = metal
+	if emis != Color.BLACK: m.emission_enabled = true; m.emission = emis
+	return m
+static func box(parent: Node3D, size: Vector3, m: Material, pos := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = size; mi.mesh = b; mi.material_override = m; mi.position = pos; parent.add_child(mi); return mi
+
+static func gun(key: String) -> Node3D:
+	var g := Node3D.new(); var dark := mat(Color("#1c1d20"), .5, .7); var acc := mat(Color("#3a3d44"), .6, .5)
+	match key:
+		"pistol": box(g, Vector3(.06, .1, .22), dark, Vector3(0, 0, -.11)); box(g, Vector3(.05, .12, .06), acc, Vector3(0, -.09, -.03))
+		"rifle":
+			box(g, Vector3(.07, .1, .62), dark, Vector3(0, 0, -.3)); box(g, Vector3(.05, .05, .35), acc, Vector3(0, .02, -.75))
+			box(g, Vector3(.06, .2, .09), acc, Vector3(0, -.14, -.28)); box(g, Vector3(.06, .09, .22), dark, Vector3(0, -.01, .08))
+		"smg": box(g, Vector3(.07, .12, .42), dark, Vector3(0, 0, -.2)); box(g, Vector3(.04, .04, .2), acc, Vector3(0, .02, -.5)); box(g, Vector3(.05, .22, .07), acc, Vector3(0, -.15, -.2))
+		"shotgun": box(g, Vector3(.07, .1, .7), dark, Vector3(0, 0, -.3)); box(g, Vector3(.08, .07, .35), mat(Color("#6b4a26")), Vector3(0, -.05, -.45)); box(g, Vector3(.06, .1, .25), mat(Color("#6b4a26")), Vector3(0, -.02, .15))
+		"sniper": box(g, Vector3(.07, .1, .95), dark, Vector3(0, 0, -.4)); box(g, Vector3(.06, .06, .4), acc, Vector3(0, .01, -1.05)); box(g, Vector3(.07, .08, .3), mat(Color("#14151a")), Vector3(0, .1, -.4)); box(g, Vector3(.07, .1, .3), dark, Vector3(0, -.02, .2))
+	var mf := Node3D.new(); mf.name = "muzzle"; mf.position = Vector3(0, .02, -.95 if key == "sniper" else (-.9 if key == "rifle" else -.6)); g.add_child(mf)
+	return g
+
+class Rig extends Node3D:
+	var body: Node3D; var upper: Node3D; var head: Node3D; var legL: Node3D; var legR: Node3D; var armL: Node3D; var armR: Node3D; var hand: Node3D
+	var phase := randf() * 6.0; var zombie := false; var dead_t := 0.0; var kick := 0.0; var gun_node: Node3D; var gun_key := ""
+	func set_gun(key: String) -> void:
+		if gun_key == key: return
+		gun_key = key
+		if gun_node: gun_node.queue_free()
+		gun_node = null
+		if key == "" or hand == null: return
+		gun_node = Gfx.gun(key); hand.add_child(gun_node)
+	func muzzle_pos() -> Vector3:
+		if gun_node: return (gun_node.get_node("muzzle") as Node3D).global_position
+		return global_position + Vector3(0, 1.4, 0)
+	func animate(vel: Vector3, alive: bool, crouch: bool, dt: float, pitch := 0.0) -> void:
+		kick = maxf(0.0, kick - dt * (2.5 if zombie else 7.0))
+		var sp := Vector2(vel.x, vel.z).length(); var amp := minf(1.0, sp / (3.0 if zombie else 5.0))
+		phase += dt * (2.0 + sp * (1.3 if zombie else 1.7)); var s := sin(phase)
+		if alive:
+			dead_t = 0.0; body.rotation.x = 0; body.position.y = 0
+			legL.rotation.x = s * .7 * amp; legR.rotation.x = -s * .7 * amp
+			if zombie:
+				upper.position.y = .92 + absf(cos(phase)) * .04 * amp; upper.rotation = Vector3(-.22 - kick * .4, s * .15 * amp, s * .1 * amp)
+				head.rotation = Vector3(.25 + sin(phase * .5) * .08, 0, sin(phase * .7) * .12)
+				var reach := PI / 2 - .1 + sin(phase * 1.3) * .12 - kick * 1.1
+				armL.rotation = Vector3(reach, .12, 0); armR.rotation = Vector3(reach + sin(phase) * .1, -.12, 0)
+			else:
+				body.position.y = -.5 * float(crouch) * 0.6
+				upper.rotation = Vector3(-pitch * .3 + kick * .05, s * .06 * amp, 0); head.rotation.x = pitch * .6
+				armR.rotation = Vector3(PI / 2 + pitch * .6 + kick * .15, -.05, 0); armL.rotation = Vector3(PI / 2 - .1 + pitch * .6, .55, 0)
+				if crouch: legL.rotation.x = -.9; legR.rotation.x = -.9
+		else:
+			dead_t += dt; var e := minf(1.0, dead_t / .6); var ee := 1.0 - (1.0 - e) * (1.0 - e)
+			body.rotation.x = ee * (PI / 2 - .05); body.position.y = ee * .13
+			armL.rotation = Vector3(PI / 2 + ee * 1.2, -.3, 0); armR.rotation = Vector3(PI / 2 + ee * 1.5, .4, 0)
+
+static func _limb(parent: Node3D, pos: Vector3, size: Vector3, m: Material, off: float) -> Node3D:
+	var j := Node3D.new(); j.position = pos; parent.add_child(j); box(j, size, m, Vector3(0, off, 0)); return j
+
+static func soldier(tint: Color) -> Rig:
+	var r := Rig.new(); r.body = Node3D.new(); r.add_child(r.body)
+	var skin := mat(Color("#d9a982"), .7); var cloth := mat(tint, .85); var dark := mat(Color("#222428"), .9); var helm := mat(tint.darkened(.3), .6)
+	r.legL = _limb(r.body, Vector3(-.12, .85, 0), Vector3(.2, .85, .22), dark, -.42); r.legR = _limb(r.body, Vector3(.12, .85, 0), Vector3(.2, .85, .22), dark, -.42)
+	r.upper = Node3D.new(); r.upper.position = Vector3(0, .85, 0); r.body.add_child(r.upper)
+	box(r.upper, Vector3(.5, .62, .28), cloth, Vector3(0, .31, 0)); box(r.upper, Vector3(.52, .14, .3), mat(Color("#2d2f33")), Vector3(0, .12, 0))
+	r.head = Node3D.new(); r.head.position = Vector3(0, .66, 0); r.upper.add_child(r.head)
+	box(r.head, Vector3(.24, .26, .24), skin, Vector3(0, .13, 0)); box(r.head, Vector3(.27, .12, .27), helm, Vector3(0, .26, 0))
+	box(r.head, Vector3(.2, .05, .02), mat(Color("#101010")), Vector3(0, .15, -.125))
+	r.armL = _limb(r.upper, Vector3(-.34, .55, 0), Vector3(.15, .6, .15), cloth, -.25); r.armR = _limb(r.upper, Vector3(.34, .55, 0), Vector3(.15, .6, .15), cloth, -.25)
+	r.hand = Node3D.new(); r.hand.position = Vector3(0, -.55, -.02); r.armR.add_child(r.hand); r.hand.rotation.x = -PI / 2
+	return r
+
+static func zombie(type: int) -> Rig:
+	var z: Dictionary = D.ZT[type]; var sc: float = z.scale
+	var r := Rig.new(); r.zombie = true; r.scale = Vector3.ONE * sc; r.body = Node3D.new(); r.add_child(r.body)
+	var tone: Color = [Color("#7a9a5a"), Color("#8fa860"), Color("#5f8a58"), Color("#6a7a4a")][type - 1]
+	var skin := mat(tone.lightened(.12), .85, 0, tone * .12); var shirt := mat([Color("#4a4034"), Color("#5a3a3a"), Color("#33404a"), Color("#2a2228")][type - 1], .95); var pants := mat(Color("#2e2b26"), .95)
+	var bulk := 1.35 if type == 3 else 1.0
+	r.legL = _limb(r.body, Vector3(-.12 * bulk, .85, 0), Vector3(.2 * bulk, .85, .22), pants, -.42); r.legR = _limb(r.body, Vector3(.12 * bulk, .85, 0), Vector3(.2 * bulk, .85, .22), pants, -.42)
+	r.upper = Node3D.new(); r.upper.position = Vector3(0, .92, 0); r.body.add_child(r.upper)
+	box(r.upper, Vector3(.5 * bulk, .62, .28 * bulk), shirt, Vector3(0, .31, 0))
+	r.head = Node3D.new(); r.head.position = Vector3(0, .72, 0); r.upper.add_child(r.head)
+	box(r.head, Vector3(.24, .26, .24), skin, Vector3(0, .13, 0))
+	box(r.head, Vector3(.05, .05, .02), mat(Color("#ffe040"), .3, 0, Color("#ffd000")), Vector3(-.06, .16, -.125)); box(r.head, Vector3(.05, .05, .02), mat(Color("#ffe040"), .3, 0, Color("#ffd000")), Vector3(.06, .16, -.125))
+	box(r.head, Vector3(.14, .04, .02), mat(Color("#2a0a0a")), Vector3(0, .06, -.125))
+	if type == 3: box(r.upper, Vector3(.62, .14, .36), skin, Vector3(0, .62, 0))
+	if type == 4:
+		for sx in [-1, 1]:
+			var c := MeshInstance3D.new(); var cm := CylinderMesh.new(); cm.top_radius = 0.0; cm.bottom_radius = .07; cm.height = .3; c.mesh = cm; c.material_override = skin; c.position = Vector3(sx * .3, .75, 0); r.upper.add_child(c)
+	r.armL = _limb(r.upper, Vector3(-.34 * bulk, .55, 0), Vector3(.15, .6, .15), skin, -.25); r.armR = _limb(r.upper, Vector3(.34 * bulk, .55, 0), Vector3(.15, .6, .15), skin, -.25)
+	return r
