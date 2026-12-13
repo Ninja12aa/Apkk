@@ -12,7 +12,7 @@ var think_t := 0.0
 var kills := 0
 
 func init(n: String, tint: Color, w: String, ang: float) -> void:
-	pname = n; wkey = w; setup_body(); rig = Gfx.soldier(tint); add_child(rig); rig.set_gun(w); max_hp = 100; hp = 100; armor = 50
+	pname = n; wkey = w; setup_body(); rig = Gfx.survivor(tint.lightened(.55)); add_child(rig); rig.set_gun(w); max_hp = 100; hp = 100; armor = 50
 	offset = Vector3(cos(ang), 0, sin(ang)) * 3.2; add_to_group("humans")
 
 func take_hit(d: float, _head: bool, _by: Actor, _pos: Vector3) -> void:

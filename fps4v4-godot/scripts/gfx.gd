@@ -91,3 +91,77 @@ static func zombie(type: int) -> Rig:
 			var c := MeshInstance3D.new(); var cm := CylinderMesh.new(); cm.top_radius = 0.0; cm.bottom_radius = .07; cm.height = .3; c.mesh = cm; c.material_override = skin; c.position = Vector3(sx * .3, .75, 0); r.upper.add_child(c)
 	r.armL = _limb(r.upper, Vector3(-.34 * bulk, .55, 0), Vector3(.15, .6, .15), skin, -.25); r.armR = _limb(r.upper, Vector3(.34 * bulk, .55, 0), Vector3(.15, .6, .15), skin, -.25)
 	return r
+
+# ---------- Superviviente con modelo 3D riggeado (Rochelle, glb) animado por código ----------
+class Surv extends Rig:
+	var sk: Skeleton3D
+	var inst: Node3D
+	var M := Basis.IDENTITY
+	var bid := {}
+	var rq := {}
+	var gbas := {}
+	const HEIGHT_UNITS := 65.3
+	func setup(tint: Color) -> void:
+		var ps: PackedScene = load("res://assets/rochelle.glb"); inst = ps.instantiate()
+		body = Node3D.new(); add_child(body)
+		var holder := Node3D.new(); holder.scale = Vector3.ONE * (1.8 / HEIGHT_UNITS); holder.rotation.y = PI; body.add_child(holder); holder.add_child(inst)
+		sk = inst.find_children("*", "Skeleton3D", true, false)[0]
+		var n: Node = sk; var t := Transform3D.IDENTITY
+		while n != inst and n != null:
+			if n is Node3D: t = (n as Node3D).transform * t
+			n = n.get_parent()
+		M = t.basis.orthonormalized()
+		for i in sk.get_bone_count():
+			var bn := sk.get_bone_name(i); bid[bn] = i
+			rq[i] = sk.get_bone_rest(i).basis.get_rotation_quaternion(); gbas[i] = sk.get_bone_global_rest(i).basis.orthonormalized()
+		for mi in inst.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			for s in m.mesh.get_surface_count():
+				var mat := m.get_active_material(s)
+				if mat is StandardMaterial3D:
+					var d := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D; d.albedo_color = tint; m.set_surface_override_material(s, d)
+		upper = Node3D.new(); head = Node3D.new(); legL = Node3D.new(); legR = Node3D.new(); armL = Node3D.new(); armR = Node3D.new()
+	func find(part: String) -> int:
+		for k in bid: if String(k).contains(part): return bid[k]
+		return -1
+	func rot(part: String, axes: Array) -> void:   # axes: [[eje_modelo, ángulo], ...]
+		var i := find(part)
+		if i < 0: return
+		var q := Quaternion.IDENTITY
+		for a in axes:
+			var al: Vector3 = ((gbas[i] as Basis).inverse() * (M.inverse() * (a[0] as Vector3))).normalized()
+			q = q * Quaternion(al, a[1])
+		sk.set_bone_pose_rotation(i, (rq[i] as Quaternion) * q)
+	func set_gun(key: String) -> void:
+		if gun_key == key: return
+		gun_key = key
+		if gun_node: gun_node.queue_free()
+		gun_node = null
+		if key == "": return
+		gun_node = Gfx.gun(key); add_child(gun_node)
+	func animate(vel: Vector3, alive: bool, crouch: bool, dt: float, pitch := 0.0) -> void:
+		kick = maxf(0.0, kick - dt * 7.0)
+		var sp := Vector2(vel.x, vel.z).length(); var amp := minf(1.0, sp / 5.0)
+		phase += dt * (2.0 + sp * 1.5); var s := sin(phase)
+		var X := Vector3.RIGHT; var Y := Vector3.UP
+		if alive:
+			dead_t = 0.0; body.rotation.x = 0; body.position.y = -.42 if crouch else 0.0
+			var th := -1.0 if crouch else 0.0
+			rot("R_Thigh", [[X, th - s * .75 * amp]]); rot("L_Thigh", [[X, th + s * .75 * amp]])
+			rot("R_Calf", [[X, (1.8 if crouch else 0.0) + maxf(0.0, -sin(phase + .9)) * 1.0 * amp]]); rot("L_Calf", [[X, (1.8 if crouch else 0.0) + maxf(0.0, sin(phase + .9)) * 1.0 * amp]])
+			var p := pitch
+			rot("R_UpperArm", [[X, -(1.25 + p * .8 - kick * .08)], [Y, .5]]); rot("R_Forearm", [[X, -.45]])
+			rot("L_UpperArm", [[X, -(1.15 + p * .8)], [Y, -.75]]); rot("L_Forearm", [[X, -.7]])
+			rot("Spine1", [[X, -p * .18 - kick * .05], [Y, s * .05 * amp]]); rot("Spine2", [[X, -p * .18]])
+			rot("Neck1", [[X, -p * .2]]); rot("Head1", [[X, -p * .45]])
+			if gun_node:
+				var hi := find("R_Hand")
+				var hand_local: Vector3 = to_local((sk.global_transform * sk.get_bone_global_pose(hi)).origin)
+				gun_node.position = hand_local + Vector3(0, .02, .02); gun_node.rotation = Vector3(pitch, 0, 0); gun_node.visible = true
+		else:
+			dead_t += dt; var e := minf(1.0, dead_t / .6); var ee := 1.0 - (1.0 - e) * (1.0 - e)
+			body.rotation.x = ee * (PI / 2 - .05); body.position.y = ee * .13
+			if gun_node: gun_node.visible = false
+
+static func survivor(tint: Color) -> Rig:
+	var r := Surv.new(); r.setup(tint); return r

@@ -15,3 +15,7 @@ Móvil: joystick izquierdo, arrastrar a la derecha para girar, botones en pantal
 Probado (headless con xvfb + render por software): carga, mapa con texturas/sombras, aliados, zombis de los 4 tipos, oleadas hasta la 20, fin de partida, HUD, capas táctiles dibujadas, exportación e firma del APK.
 NO probado: dispositivo Android real (rendimiento, controles táctiles reales), audio real.
 NO incluido respecto a la versión web: multijugador online (el servidor Node usa otro protocolo), modo Bomba 4v4, texturas 4K, modelos riggeados.
+
+## Créditos
+Personaje jugable/aliados: **«Rochelle - L4D2»** de xXarchiXx — https://sketchfab.com/3d-models/rochelle-l4d2-ec3e562b5cb24f368d3029122cebc4b0 — licencia CC BY 4.0 (se debe mantener esta atribución). El personaje original pertenece a Valve; revisa si te sirve para un uso público/comercial.
+El .glb no trae animaciones: caminar, apuntar, agacharse y morir se animan por código sobre los huesos (`scripts/gfx.gd`, clase `Surv`).

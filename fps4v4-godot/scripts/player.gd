@@ -15,7 +15,7 @@ var step_d := 0.0
 var jump_vel := 0.0
 
 func init(n: String) -> void:
-	pname = n; setup_body(); rig = Gfx.soldier(Color("#2d4f9e")); add_child(rig); add_to_group("humans")
+	pname = n; setup_body(); rig = Gfx.survivor(Color.WHITE); add_child(rig); add_to_group("humans")
 	refill(); rig.set_gun(wkey); armor = 0
 
 func refill() -> void:

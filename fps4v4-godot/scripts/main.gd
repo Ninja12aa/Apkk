@@ -27,6 +27,7 @@ func _menu() -> void:
 	assist_cb = CheckBox.new(); assist_cb.text = "Asistencia de puntería"; assist_cb.button_pressed = true; vb.add_child(assist_cb)
 	fireads_cb = CheckBox.new(); fireads_cb.text = "Al disparar (táctil) se activa la mira"; fireads_cb.button_pressed = true; vb.add_child(fireads_cb)
 	var b := Button.new(); b.text = "JUGAR"; b.custom_minimum_size = Vector2(0, 64); b.add_theme_font_size_override("font_size", 28); b.pressed.connect(_play); vb.add_child(b)
+	var cr := Label.new(); cr.text = "Modelo 3D: «Rochelle - L4D2» por xXarchiXx (Sketchfab), licencia CC BY 4.0"; cr.add_theme_font_size_override("font_size", 12); cr.modulate = Color(1, 1, 1, .55); vb.add_child(cr)
 	var h := Label.new(); h.text = "PC: WASD mover · ratón apuntar/disparar · clic der. mira · 1-5 / Q / rueda armas · R recargar · V cámara · B tienda · Esc pausa\nMóvil: joystick izquierdo, arrastra a la derecha para girar, botones en pantalla."; h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.add_theme_font_size_override("font_size", 13); h.modulate = Color(1, 1, 1, .7); vb.add_child(h)
 
 func _row(label: String, ctl: Control) -> Control:
