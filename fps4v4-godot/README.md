@@ -19,3 +19,6 @@ NO incluido respecto a la versión web: multijugador online (el servidor Node us
 ## Créditos
 Personaje jugable/aliados: **«Rochelle - L4D2»** de xXarchiXx — https://sketchfab.com/3d-models/rochelle-l4d2-ec3e562b5cb24f368d3029122cebc4b0 — licencia CC BY 4.0 (se debe mantener esta atribución). El personaje original pertenece a Valve; revisa si te sirve para un uso público/comercial.
 El .glb no trae animaciones: caminar, apuntar, agacharse y morir se animan por código sobre los huesos (`scripts/gfx.gd`, clase `Surv`).
+
+## Animaciones
+Pack «Pistol Starter 27A» (MocapOnline / Motus Digital, esqueleto MotusMan_v55): idle, caminar, trotar, agachado, salto. Se retargetearon al esqueleto Valve de Rochelle con `tools/bake_anims.gd` (método de dirección de huesos + deltas) y se guardaron en `assets/survivor_anims.res`. Los FBX originales NO se incluyen en el repo (`src_anims/` está ignorado); revisa la licencia del pack antes de publicar. Mirar arriba/abajo, retroceso y marcha lateral se resuelven por código encima de las animaciones.

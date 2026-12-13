@@ -139,25 +139,51 @@ class Surv extends Rig:
 		gun_node = null
 		if key == "": return
 		gun_node = Gfx.gun(key); add_child(gun_node)
+	var ap: AnimationPlayer
+	var cur := ""
+	var yaw_off := 0.0
+	func _ensure_ap() -> void:
+		if ap != null: return
+		ap = AnimationPlayer.new(); inst.add_child(ap); ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		ap.add_animation_library("", load("res://assets/survivor_anims.res"))
+	func add_rot(part: String, axes: Array) -> void:   # rotación adicional sobre la pose animada
+		var i := find(part)
+		if i < 0: return
+		var q := Quaternion.IDENTITY
+		for a in axes:
+			var al: Vector3 = ((gbas[i] as Basis).inverse() * (M.inverse() * (a[0] as Vector3))).normalized()
+			q = q * Quaternion(al, a[1])
+		sk.set_bone_pose_rotation(i, sk.get_bone_pose_rotation(i) * q)
 	func animate(vel: Vector3, alive: bool, crouch: bool, dt: float, pitch := 0.0) -> void:
 		kick = maxf(0.0, kick - dt * 7.0)
-		var sp := Vector2(vel.x, vel.z).length(); var amp := minf(1.0, sp / 5.0)
-		phase += dt * (2.0 + sp * 1.5); var s := sin(phase)
-		var X := Vector3.RIGHT; var Y := Vector3.UP
+		_ensure_ap()
+		var X := Vector3.RIGHT
 		if alive:
-			dead_t = 0.0; body.rotation.x = 0; body.position.y = -.42 if crouch else 0.0
-			var th := -1.0 if crouch else 0.0
-			rot("R_Thigh", [[X, th - s * .75 * amp]]); rot("L_Thigh", [[X, th + s * .75 * amp]])
-			rot("R_Calf", [[X, (1.8 if crouch else 0.0) + maxf(0.0, -sin(phase + .9)) * 1.0 * amp]]); rot("L_Calf", [[X, (1.8 if crouch else 0.0) + maxf(0.0, sin(phase + .9)) * 1.0 * amp]])
+			dead_t = 0.0; body.rotation.x = 0; body.position.y = 0.0
+			var lv := global_transform.basis.inverse() * vel
+			var sp := Vector2(lv.x, lv.z).length(); var fwd := -lv.z; var right := lv.x
+			var air := absf(vel.y) > 2.0
+			var clip := "idle"; var spd := 1.0
+			var off := 0.0
+			if sp > .5:
+				var a := atan2(right, fwd)          # 0 = hacia delante
+				var back := absf(a) > PI * .5
+				off = a - signf(a) * PI if back else a
+				off = clampf(off, -1.1, 1.1)
+				spd = (-1.0 if back else 1.0) * clampf(sp / (3.2 if crouch else 6.0), .5, 1.5)
+				clip = "crouch_walk" if crouch else ("walk" if sp < 4.6 else "jog")
+			else: clip = "crouch_idle" if crouch else "idle"
+			if air: clip = "jump_air"; spd = 1.0; off = 0.0
+			if clip != cur: cur = clip; ap.play(clip, .18)
+			ap.speed_scale = spd; ap.advance(dt)
+			yaw_off = lerp_angle(yaw_off, off, minf(1.0, dt * 10.0)); (body.get_child(0) as Node3D).rotation.y = PI + yaw_off
 			var p := pitch
-			rot("R_UpperArm", [[X, -(1.25 + p * .8 - kick * .08)], [Y, .5]]); rot("R_Forearm", [[X, -.45]])
-			rot("L_UpperArm", [[X, -(1.15 + p * .8)], [Y, -.75]]); rot("L_Forearm", [[X, -.7]])
-			rot("Spine1", [[X, -p * .18 - kick * .05], [Y, s * .05 * amp]]); rot("Spine2", [[X, -p * .18]])
-			rot("Neck1", [[X, -p * .2]]); rot("Head1", [[X, -p * .45]])
+			add_rot("R_UpperArm", [[X, -p * .85]]); add_rot("L_UpperArm", [[X, -p * .85]])
+			add_rot("Spine1", [[X, -p * .15 - kick * .05]]); add_rot("Spine2", [[X, -p * .15]]); add_rot("Neck1", [[X, -p * .15]]); add_rot("Head1", [[X, -p * .25]])
 			if gun_node:
 				var hi := find("R_Hand")
 				var hand_local: Vector3 = to_local((sk.global_transform * sk.get_bone_global_pose(hi)).origin)
-				gun_node.position = hand_local + Vector3(0, .02, .02); gun_node.rotation = Vector3(pitch, 0, 0); gun_node.visible = true
+				gun_node.position = hand_local + Vector3(0, .02, -.02); gun_node.rotation = Vector3(pitch, yaw_off * .0, 0); gun_node.visible = true
 		else:
 			dead_t += dt; var e := minf(1.0, dead_t / .6); var ee := 1.0 - (1.0 - e) * (1.0 - e)
 			body.rotation.x = ee * (PI / 2 - .05); body.position.y = ee * .13
