@@ -1,0 +1,6 @@
+{
+  "appId": "com.apkk.fps4v4",
+  "appName": "FPS 4v4",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
