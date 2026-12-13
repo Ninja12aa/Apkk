@@ -106,27 +106,28 @@ class VideoEncoder private constructor(
         }
 
         /**
-         * Picks the best combination the device can really encode, in this order:
-         * requested fps at native size -> same fps with the other codec -> same fps at
-         * smaller sizes -> lower fps. Frame rate is preserved before resolution is.
+         * Frame rate is FORCED to 120 fps: it is never lowered. If the encoder does not report
+         * support for 120 fps at the screen size, the resolution is reduced (never the fps).
+         * A second, lenient pass ignores the reported rate limit and lets the codec try anyway.
          */
         fun create(cfg: RecConfig, srcW: Int, srcH: Int): VideoEncoder {
+            val fps = RecConfig.FPS
             val mimes = if (cfg.hevc) listOf(MediaFormat.MIMETYPE_VIDEO_HEVC, MediaFormat.MIMETYPE_VIDEO_AVC)
             else listOf(MediaFormat.MIMETYPE_VIDEO_AVC, MediaFormat.MIMETYPE_VIDEO_HEVC)
 
             val short = min(srcW, srcH)
             val first = min(short, cfg.shortSideLimit)
-            val limits = listOf(first) + listOf(1440, 1080, 720).filter { it < first }
-            val fpsList = (listOf(cfg.fps) + FPS_FALLBACK.filter { it < cfg.fps }).distinct()
+            val limits = listOf(first) + listOf(1440, 1080, 720, 540).filter { it < first }
 
             var lastError: Exception? = null
-            for (fps in fpsList) for (limit in limits) for (mime in mimes) {
+            for (strict in listOf(true, false)) for (limit in limits) for (mime in mimes) {
                 val enc = findEncoder(mime) ?: continue
                 val caps = enc.getCapabilitiesForType(mime).videoCapabilities ?: continue
                 val s = min(1.0, limit.toDouble() / short)
                 val w = align((srcW * s).roundToInt(), caps.widthAlignment.coerceAtLeast(2))
                 val h = align((srcH * s).roundToInt(), caps.heightAlignment.coerceAtLeast(2))
-                if (!caps.isSizeSupported(w, h) || !caps.areSizeAndRateSupported(w, h, fps.toDouble())) continue
+                if (!caps.isSizeSupported(w, h)) continue
+                if (strict && !caps.areSizeAndRateSupported(w, h, fps.toDouble())) continue
 
                 val wanted = (w.toLong() * h * fps * cfg.bitsPerPixel).toLong()
                 val bitrate = min(wanted, caps.bitrateRange.upper.toLong()).coerceAtLeast(caps.bitrateRange.lower.toLong()).toInt()
@@ -135,10 +136,8 @@ class VideoEncoder private constructor(
                         .isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR))
                 } catch (e: Exception) { lastError = e }
             }
-            throw IllegalStateException("No supported encoder configuration" + (lastError?.let { ": ${it.message}" } ?: ""))
+            throw IllegalStateException("Este teléfono no puede codificar 120 fps" + (lastError?.let { ": ${it.message}" } ?: ""))
         }
-
-        private val FPS_FALLBACK = listOf(120, 90, 60, 30)
 
         private fun build(enc: MediaCodecInfo, mime: String, w: Int, h: Int, fps: Int, bitrate: Int, vbr: Boolean): VideoEncoder {
             fun format(withProfile: Boolean) = MediaFormat.createVideoFormat(mime, w, h).apply {
@@ -150,6 +149,9 @@ class VideoEncoder private constructor(
                     if (vbr) MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR else MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
                 setInteger(MediaFormat.KEY_PRIORITY, 0)            // real-time
                 setInteger(MediaFormat.KEY_OPERATING_RATE, fps)
+                // Force a constant 120 fps stream: if the screen delivers no new frame within one
+                // 120 fps interval (static screen or a 60 Hz display) the previous frame is repeated.
+                setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 1_000_000L / fps)
                 if (withProfile) {
                     if (mime == MediaFormat.MIMETYPE_VIDEO_HEVC)
                         setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.HEVCProfileMain)

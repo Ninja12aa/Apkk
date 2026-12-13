@@ -5,151 +5,185 @@ import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.graphics.Color
-import android.media.MediaCodecList
-import android.media.MediaFormat
 import android.media.projection.MediaProjectionManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.Gravity
 import android.view.View
-import android.widget.ArrayAdapter
-import android.widget.Button
+import android.view.WindowInsets
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.Spinner
 import android.widget.TextView
 
 class MainActivity : Activity() {
-    private lateinit var fps: Spinner
-    private lateinit var codec: Spinner
-    private lateinit var quality: Spinner
-    private lateinit var audio: Spinner
-    private lateinit var scale: Spinner
-    private lateinit var orient: Spinner
-    private lateinit var button: Button
-    private lateinit var status: TextView
+    private lateinit var home: HomePage
+    private lateinit var gallery: GalleryPage
+    private lateinit var settings: SettingsPage
+    private lateinit var pages: List<View>
+    private lateinit var pageHost: FrameLayout
+    private lateinit var content: LinearLayout
+    private lateinit var indicator: View
+    private lateinit var navItems: List<Pair<ImageView, TextView>>
+    private var current = -1
     private var recording = false
+    private var paused = false
+    private var revealed = false
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             val state = i.getStringExtra("state")
             val msg = i.getStringExtra("msg") ?: ""
             recording = state == RecorderService.STATE_RECORDING || state == RecorderService.STATE_PAUSED
-            status.text = when (state) {
-                RecorderService.STATE_RECORDING -> "● Recording\n$msg"
-                RecorderService.STATE_PAUSED -> "⏸ Paused"
-                RecorderService.STATE_SAVED -> "✔ $msg"
-                else -> "✖ $msg"
+            paused = state == RecorderService.STATE_PAUSED
+            when (state) {
+                RecorderService.STATE_RECORDING -> home.setState(true, false, msg)
+                RecorderService.STATE_PAUSED -> home.setState(true, true, null)
+                RecorderService.STATE_SAVED -> { home.setState(false, false, msg); gallery.refresh() }
+                else -> home.setState(false, false, msg, isError = true)
             }
-            refreshButton()
         }
     }
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        val dp = resources.displayMetrics.density
-        fun px(v: Int) = (v * dp).toInt()
+        if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        else @Suppress("DEPRECATION") { window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION }
+        preferHighRefresh()
 
-        val root = LinearLayout(this).apply {
+        home = HomePage(this) { toggle() }
+        gallery = GalleryPage(this)
+        settings = SettingsPage(this) { home.refreshChips() }
+        pages = listOf(home.view, gallery.view, settings.view)
+
+        val root = FrameLayout(this)
+        root.addView(FuturisticBackground(this), FrameLayout.LayoutParams(-1, -1))
+
+        pageHost = FrameLayout(this)
+        content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(20), px(32), px(20), px(20))
-            setBackgroundColor(Color.parseColor("#111418"))
+            addView(pageHost, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(buildNav(), LinearLayout.LayoutParams(-1, UI.dpi(this@MainActivity, 68)).apply {
+                val m = UI.dpi(this@MainActivity, 16); setMargins(m, UI.dpi(this@MainActivity, 8), m, UI.dpi(this@MainActivity, 12))
+            })
+            alpha = 0f
         }
-        fun label(t: String) = TextView(this).apply {
-            text = t; setTextColor(Color.parseColor("#9AA4B2")); textSize = 12f
-            setPadding(0, px(14), 0, 0)
-        }
-        fun spinner(items: List<String>) = Spinner(this).apply {
-            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, items)
-        }
-
-        root.addView(TextView(this).apply {
-            text = "Screen Recorder"; setTextColor(Color.WHITE); textSize = 26f
-        })
-        root.addView(TextView(this).apply {
-            text = capabilityText(); setTextColor(Color.parseColor("#9AA4B2")); textSize = 13f
-            setPadding(0, px(6), 0, px(6))
-        })
-
-        fps = spinner(RecConfig.FPS_OPTIONS.map { "$it fps" })
-        codec = spinner(listOf("HEVC (H.265) – best quality per bit", "H.264 – most compatible"))
-        quality = spinner(listOf("Maximum", "High", "Medium"))
-        scale = spinner(listOf("Native (full screen resolution)", "Max 1440p", "Max 1080p"))
-        orient = spinner(listOf("Portrait", "Landscape"))
-        audio = spinner(listOf("No audio", "Microphone", "Internal audio (apps/games)"))
-        for ((t, s) in listOf("Frame rate" to fps, "Codec" to codec, "Quality" to quality, "Resolution" to scale,
-            "Orientation (fixed for the whole recording)" to orient, "Audio" to audio)) {
-            root.addView(label(t)); root.addView(s)
+        root.addView(content, FrameLayout.LayoutParams(-1, -1))
+        root.setOnApplyWindowInsetsListener { _, ins ->
+            val top: Int; val bottom: Int
+            if (Build.VERSION.SDK_INT >= 30) { val s = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()); top = s.top; bottom = s.bottom }
+            else @Suppress("DEPRECATION") { top = ins.systemWindowInsetTop; bottom = ins.systemWindowInsetBottom }
+            content.setPadding(0, top, 0, bottom)
+            ins
         }
 
-        val cfg = RecConfig.load(this)
-        fps.setSelection(RecConfig.FPS_OPTIONS.indexOf(cfg.fps).coerceAtLeast(0))
-        codec.setSelection(if (cfg.hevc) 0 else 1)
-        quality.setSelection(cfg.quality)
-        scale.setSelection(cfg.scale)
-        orient.setSelection(if (cfg.landscape) 1 else 0)
-        audio.setSelection(cfg.audio)
+        if (b == null) {
+            root.addView(SplashView(this, onReveal = { reveal() }, onDone = { root.removeView(root.getChildAt(root.childCount - 1)) }),
+                FrameLayout.LayoutParams(-1, -1))
+        } else reveal(animate = false)
 
-        button = Button(this).apply {
-            setOnClickListener { if (recording) startService(RecorderService.stopIntent(this@MainActivity)) else begin() }
-        }
-        root.addView(button, LinearLayout.LayoutParams(-1, px(56)).apply { topMargin = px(24) })
-
-        status = TextView(this).apply {
-            setTextColor(Color.WHITE); textSize = 14f; gravity = Gravity.START
-            setPadding(0, px(16), 0, 0)
-            text = "Ready. Files are saved to Movies/ScreenRecorder.\nOn Android 14+ choose \"Entire screen\" in the system prompt so any app can be recorded."
-        }
-        root.addView(status)
-        root.addView(TextView(this).apply {
-            text = "Note: the recording can only reach 120 fps if the screen itself is running at 120 Hz " +
-                "(enable the high/smooth refresh rate in Android display settings; some apps and games lock to 60 Hz)."
-            setTextColor(Color.parseColor("#6B7686")); textSize = 12f; setPadding(0, px(20), 0, 0)
-        })
-        setContentView(ScrollView(this).apply { setBackgroundColor(Color.parseColor("#111418")); addView(root) })
-        refreshButton()
+        setContentView(root)
+        show(0, animate = false)
+        home.refreshChips()
+        home.setState(RecorderService.isRecording, false, null)
+        recording = RecorderService.isRecording
     }
 
-    private fun refreshButton() {
-        button.text = if (recording) "Stop recording" else "Start recording"
+    /** Content slides up and fades in as the splash dissolves. */
+    private fun reveal(animate: Boolean = true) {
+        if (revealed) return
+        revealed = true
+        if (!animate) { content.alpha = 1f; return }
+        content.translationY = UI.dp(this, 40f)
+        content.animate().alpha(1f).translationY(0f).setDuration(700).setInterpolator(DecelerateInterpolator(2f)).start()
     }
 
-    @Suppress("DEPRECATION")
-    private fun capabilityText(): String {
-        val d = windowManager.defaultDisplay
-        val maxHz = d.supportedModes.maxOfOrNull { it.refreshRate } ?: d.refreshRate
-        fun hw(mime: String) = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any {
-            it.isEncoder && it.isHardwareAccelerated && it.supportedTypes.any { t -> t.equals(mime, true) }
+    // ---------- navigation ----------
+    private fun buildNav(): View {
+        val c = this
+        val specs = listOf(R.drawable.ic_videocam to "Grabar", R.drawable.ic_video_library to "Galería", R.drawable.ic_settings to "Ajustes")
+        val bar = FrameLayout(c).apply { background = UI.glass(c, 34, 0x6600E5FF, 0x22101830) }
+        indicator = View(c).apply { background = UI.neon(c, 28, 0x5500E5FF, 0x557C4DFF) }
+        bar.addView(indicator)
+        val row = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL }
+        val items = ArrayList<Pair<ImageView, TextView>>()
+        for ((i, s) in specs.withIndex()) {
+            val img = UI.icon(c, s.first, 24, UI.MUTED)
+            val lbl = UI.text(c, s.second, 11f, UI.MUTED)
+            row.addView(LinearLayout(c).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                addView(img); addView(lbl)
+                setOnClickListener { show(i) }
+            }, LinearLayout.LayoutParams(0, -1, 1f))
+            items += img to lbl
         }
-        return "Display: ${"%.0f".format(maxHz)} Hz max · HW encoders: " +
-            listOfNotNull(
-                "HEVC".takeIf { hw(MediaFormat.MIMETYPE_VIDEO_HEVC) },
-                "H.264".takeIf { hw(MediaFormat.MIMETYPE_VIDEO_AVC) },
-            ).joinToString().ifEmpty { "none" }
+        navItems = items
+        bar.addView(row, FrameLayout.LayoutParams(-1, -1))
+        bar.addOnLayoutChangeListener { _, l, _, r, _, _, _, _, _ ->
+            val w = (r - l) / 3
+            val m = UI.dpi(c, 6)
+            indicator.layoutParams = FrameLayout.LayoutParams(w - 2 * m, UI.dpi(c, 68) - 2 * m).apply { setMargins(m, m, 0, 0) }
+            indicator.translationX = (current.coerceAtLeast(0) * w).toFloat()
+        }
+        return bar
+    }
+
+    private fun show(index: Int, animate: Boolean = true) {
+        if (index == current) return
+        val old = current
+        current = index
+        val next = pages[index]
+        if (index == 1) gallery.refresh()
+        if (index == 2) settings.build()
+        if (index == 0) home.refreshChips()
+
+        navItems.forEachIndexed { i, (img, lbl) ->
+            val col = if (i == index) UI.CYAN else UI.MUTED
+            img.setColorFilter(col); lbl.setTextColor(col)
+            img.animate().scaleX(if (i == index) 1.2f else 1f).scaleY(if (i == index) 1.2f else 1f).setDuration(220).start()
+        }
+        val w = (indicator.parent as View).width / 3
+        if (animate && w > 0) indicator.animate().translationX((index * w).toFloat()).setDuration(380).setInterpolator(OvershootInterpolator(1.1f)).start()
+        else indicator.translationX = (index * w).toFloat()
+
+        val dir = if (index > old) 1 else -1
+        if (old >= 0 && animate) {
+            val prev = pages[old]
+            prev.animate().cancel()
+            prev.animate().alpha(0f).translationX(-dir * UI.dp(this, 40f)).setDuration(180).withEndAction {
+                pageHost.removeView(prev); prev.alpha = 1f; prev.translationX = 0f
+            }.start()
+        } else if (old >= 0) pageHost.removeView(pages[old])
+        next.animate().cancel()
+        (next.parent as? android.view.ViewGroup)?.removeView(next)
+        pageHost.addView(next, FrameLayout.LayoutParams(-1, -1))
+        if (animate) {
+            next.alpha = 0f; next.translationX = dir * UI.dp(this, 40f)
+            next.animate().alpha(1f).translationX(0f).setDuration(300).setStartDelay(120).setInterpolator(DecelerateInterpolator(2f)).start()
+        }
+    }
+
+    // ---------- recording flow ----------
+    private fun toggle() {
+        if (recording || RecorderService.isRecording) startService(RecorderService.stopIntent(this)) else begin()
     }
 
     private fun begin() {
-        val c = RecConfig(
-            fps = RecConfig.FPS_OPTIONS[fps.selectedItemPosition],
-            hevc = codec.selectedItemPosition == 0,
-            quality = quality.selectedItemPosition,
-            audio = audio.selectedItemPosition,
-            scale = scale.selectedItemPosition,
-            landscape = orient.selectedItemPosition == 1,
-        )
-        RecConfig.save(this, c)
+        val cfg = RecConfig.load(this)
 
-        if (!android.provider.Settings.canDrawOverlays(this)) {
-            status.text = "Allow 'Display over other apps' so the floating controls can appear, then press Start again."
-            startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:$packageName")))
+        if (!Settings.canDrawOverlays(this)) {
+            home.setState(false, false, "Activa «Mostrar sobre otras apps» para los controles flotantes y vuelve a tocar el botón.", true)
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             return
         }
-
         val need = ArrayList<String>()
-        if (c.audio != 0 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+        if (cfg.audio != 0 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
             need += Manifest.permission.RECORD_AUDIO
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             need += Manifest.permission.POST_NOTIFICATIONS
@@ -160,37 +194,47 @@ class MainActivity : Activity() {
         if (code != REQ_PERM) return
         val micDenied = perms.indices.any { perms[it] == Manifest.permission.RECORD_AUDIO && results[it] != PackageManager.PERMISSION_GRANTED }
         if (micDenied) {
-            audio.setSelection(0)
-            status.text = "Microphone permission denied – recording without audio."
+            RecConfig.save(this, RecConfig.load(this).copy(audio = 0))
+            home.refreshChips()
+            home.setState(false, false, "Permiso de micrófono denegado: se grabará sin audio.")
         }
         askCapture()
     }
 
     private fun askCapture() {
-        val mpm = getSystemService(MediaProjectionManager::class.java)
-        startActivityForResult(mpm.createScreenCaptureIntent(), REQ_CAPTURE)
+        startActivityForResult(getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent(), REQ_CAPTURE)
     }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(req: Int, res: Int, data: Intent?) {
         if (req != REQ_CAPTURE) return
-        if (res != RESULT_OK || data == null) { status.text = "Screen capture permission was not granted."; return }
-        // Re-save in case audio was downgraded after a denied permission.
-        val saved = RecConfig.load(this)
-        RecConfig.save(this, saved.copy(audio = audio.selectedItemPosition))
+        if (res != RESULT_OK || data == null) { home.setState(false, false, "No se concedió el permiso de captura de pantalla.", true); return }
         startForegroundService(
             Intent(this, RecorderService::class.java).setAction(RecorderService.ACTION_START)
                 .putExtra(RecorderService.EXTRA_CODE, res).putExtra(RecorderService.EXTRA_DATA, data)
         )
-        status.text = "Starting…"
-        moveTaskToBack(true) // go to the app you want to record; use the floating bubble to control
+        moveTaskToBack(true) // ve a la app que quieras grabar; usa la burbuja flotante
+    }
+
+    /** Ask the system to run this window at the highest refresh rate of the current resolution. */
+    @Suppress("DEPRECATION")
+    private fun preferHighRefresh() {
+        try {
+            val d = windowManager.defaultDisplay
+            val cur = d.mode
+            val best = d.supportedModes.filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
+                .maxByOrNull { it.refreshRate } ?: return
+            window.attributes = window.attributes.also { it.preferredDisplayModeId = best.modeId }
+        } catch (_: Exception) {}
     }
 
     override fun onStart() {
         super.onStart()
-        val f = IntentFilter(RecorderService.ACTION_STATE)
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED)
-        else registerReceiver(receiver, f)
+        val f = android.content.IntentFilter(RecorderService.ACTION_STATE)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED) else registerReceiver(receiver, f)
+        recording = RecorderService.isRecording
+        if (!recording && home.let { true }) home.setState(false, false, null)
+        else if (recording) home.setState(true, paused, null)
     }
 
     override fun onStop() {

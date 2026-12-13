@@ -36,6 +36,7 @@ class RecorderService : Service() {
     private var pfd: ParcelFileDescriptor? = null
     private var uri: Uri? = null
     private var recording = false
+        set(v) { field = v; isRecording = v }
     private var stopping = false
     private var paused = false
     private var controls: FloatingControls? = null
@@ -62,7 +63,7 @@ class RecorderService : Service() {
         if (paused) { pauseStartMs = now; video?.pause(); audio?.paused = true }
         else { pausedMs += now - pauseStartMs; video?.resume(); audio?.paused = false }
         controls?.update(elapsedMs() / 1000, paused)
-        notify(notification(if (paused) "Paused" else "Recording ${video?.label}"))
+        notify(notification(if (paused) "En pausa" else "Grabando ${video?.label}"))
         broadcast(if (paused) STATE_PAUSED else STATE_RECORDING, video?.label ?: "")
     }
 
@@ -81,11 +82,11 @@ class RecorderService : Service() {
         val cfg = RecConfig.load(this)
         val code = intent.getIntExtra(EXTRA_CODE, 0)
         val data: Intent? = intent.getParcelableExtra(EXTRA_DATA)
-        if (data == null) { fail("Missing screen-capture permission"); return }
+        if (data == null) { fail("Falta el permiso de captura de pantalla"); return }
 
         var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
         if (cfg.audio == AudioCapture.MIC) types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-        startForeground(NOTIF_ID, notification("Starting…"), types)
+        startForeground(NOTIF_ID, notification("Iniciando…"), types)
 
         try {
             val mpm = getSystemService(MediaProjectionManager::class.java)
@@ -113,9 +114,9 @@ class RecorderService : Service() {
                 put(MediaStore.Video.Media.IS_PENDING, 1)
             }
             val u = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
-                ?: throw IllegalStateException("Cannot create output file")
+                ?: throw IllegalStateException("No se pudo crear el archivo")
             uri = u
-            val p = contentResolver.openFileDescriptor(u, "rw") ?: throw IllegalStateException("Cannot open output file")
+            val p = contentResolver.openFileDescriptor(u, "rw") ?: throw IllegalStateException("No se pudo abrir el archivo")
             pfd = p
 
             val m = Mux(p.fileDescriptor, if (audio != null) 2 else 1)
@@ -123,7 +124,7 @@ class RecorderService : Service() {
             val startUs = System.nanoTime() / 1000
             enc.start(m)
             vdisplay = proj.createVirtualDisplay(
-                "ScreenRecorder", enc.width, enc.height, dm.densityDpi,
+                "GrabarPantalla", enc.width, enc.height, dm.densityDpi,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, enc.surface, null, main
             )
             audio?.start(m, startUs)
@@ -134,7 +135,7 @@ class RecorderService : Service() {
                 controls = FloatingControls(this, { togglePause() }, { stopRecording() }).also { it.show() }
             }
             main.post(ticker)
-            notify(notification("Recording ${enc.label}"))
+            notify(notification("Grabando ${enc.label}"))
             broadcast(STATE_RECORDING, enc.label)
         } catch (e: Exception) {
             cleanup(deleteFile = true)
@@ -147,7 +148,7 @@ class RecorderService : Service() {
         stopping = true
         recording = false
         controls?.hide(); controls = null
-        notify(notification("Saving…"))
+        notify(notification("Guardando…"))
         thread(name = "finalize") {
             val enc = video
             val seconds = (enc?.lastPtsUs ?: 0) / 1e6
@@ -156,8 +157,8 @@ class RecorderService : Service() {
             main.post {
                 broadcast(
                     if (ok) STATE_SAVED else STATE_ERROR,
-                    if (ok) "Saved to Movies/ScreenRecorder\n${enc?.label}\nAverage ${"%.1f".format(avg)} fps over ${"%.1f".format(seconds)} s"
-                    else "Recording was empty and was discarded"
+                    if (ok) "Guardado en Movies/ScreenRecorder\n${enc?.label}\nPromedio ${"%.1f".format(avg)} fps en ${"%.1f".format(seconds)} s"
+                    else "La grabación estaba vacía y se descartó"
                 )
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
@@ -206,7 +207,7 @@ class RecorderService : Service() {
 
     private fun notification(text: String): Notification {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Recording", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Grabación", NotificationManager.IMPORTANCE_LOW))
         val stop = PendingIntent.getService(
             this, 0, Intent(this, RecorderService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -220,19 +221,20 @@ class RecorderService : Service() {
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("Screen Recorder")
+            .setContentTitle("Grabar Pantalla")
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)
             .setUsesChronometer(!paused)
-            .addAction(Notification.Action.Builder(null, if (paused) "Resume" else "Pause", pause).build())
-            .addAction(Notification.Action.Builder(null, "Stop", stop).build())
+            .addAction(Notification.Action.Builder(null, if (paused) "Reanudar" else "Pausar", pause).build())
+            .addAction(Notification.Action.Builder(null, "Detener", stop).build())
             .build()
     }
 
     companion object {
         const val ACTION_START = "com.apkk.screenrec.START"
         const val ACTION_STOP = "com.apkk.screenrec.STOP"
+        @Volatile var isRecording = false
         const val ACTION_PAUSE = "com.apkk.screenrec.PAUSE"
         const val STATE_PAUSED = "paused"
         const val ACTION_STATE = "com.apkk.screenrec.STATE"

@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import kotlin.math.abs
@@ -25,16 +26,16 @@ class FloatingControls(
     private fun pill(color: Int) = GradientDrawable().apply { setColor(color); cornerRadius = px(24).toFloat() }
 
     private val timer = TextView(ctx).apply {
-        setTextColor(Color.WHITE); textSize = 15f; text = "● 00:00"
+        setTextColor(Color.WHITE); textSize = 15f; text = "00:00"
         setPadding(px(14), px(8), px(14), px(8)); background = pill(Color.parseColor("#E6111418"))
     }
-    private fun button(label: String, click: () -> Unit) = TextView(ctx).apply {
-        text = label; setTextColor(Color.WHITE); textSize = 18f; gravity = Gravity.CENTER
+    private fun button(res: Int, tint: Int, click: () -> Unit) = ImageView(ctx).apply {
+        setImageResource(res); setColorFilter(tint); setPadding(px(9), px(9), px(9), px(9))
         background = pill(Color.parseColor("#E6111418")); visibility = View.GONE
         setOnClickListener { click() }
     }
-    private val pauseBtn = button("⏸") { onTogglePause() }
-    private val stopBtn = button("⏹") { onStop() }
+    private val pauseBtn = button(R.drawable.ic_pause, 0xFF00E5FF.toInt()) { onTogglePause() }
+    private val stopBtn = button(R.drawable.ic_stop, 0xFFFF2D95.toInt()) { onStop() }
 
     private val root = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -83,7 +84,11 @@ class FloatingControls(
     fun update(seconds: Long, paused: Boolean) {
         this.paused = paused
         val t = "%02d:%02d".format(seconds / 60, seconds % 60).let { if (seconds >= 3600) "%d:%s".format(seconds / 3600, "%02d:%02d".format(seconds / 60 % 60, seconds % 60)) else it }
-        timer.text = (if (paused) "⏸ " else "● ") + t
-        pauseBtn.text = if (paused) "▶" else "⏸"
+        timer.text = t
+        timer.setTextColor(if (paused) 0xFFFFB300.toInt() else Color.WHITE)
+        timer.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_fiber_manual_record, 0, 0, 0)
+        timer.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(if (paused) 0xFFFFB300.toInt() else 0xFFFF2D95.toInt())
+        timer.compoundDrawablePadding = px(4)
+        pauseBtn.setImageResource(if (paused) R.drawable.ic_play_arrow else R.drawable.ic_pause)
     }
 }
