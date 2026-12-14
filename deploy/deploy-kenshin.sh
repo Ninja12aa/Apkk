@@ -1,32 +1,23 @@
 #!/usr/bin/env bash
-# Uso (en el VPS, como root):  bash deploy-kenshin.sh kenshin-web.zip
-# Publica el sitio en /var/www/kenshin SIN tocar tu otro sitio (Kioto Pelis).
+# En el VPS, como root:  bash deploy-kenshin.sh kenshin-web.zip
+# Publica /var/www/kenshin con un nombre NUEVO, sin tocar tu otro sitio (Kioto Pelis).
 set -euo pipefail
-ZIP="${1:-kenshin-web.zip}"
-DEST=/var/www/kenshin
-mkdir -p "$DEST"
+ZIP="${1:-kenshin-web.zip}"; DEST=/var/www/kenshin; NAME=kenshin.147-182-214-102.sslip.io
 command -v unzip >/dev/null || { apt-get update -y && apt-get install -y unzip; }
-unzip -oq "$ZIP" -d "$DEST"
-chown -R www-data:www-data "$DEST" 2>/dev/null || true
+mkdir -p "$DEST"; unzip -oq "$ZIP" -d "$DEST"
+# permisos mínimos: archivos solo lectura, dueño root
+find "$DEST" -type d -exec chmod 755 {} \; ; find "$DEST" -type f -exec chmod 644 {} \;
+chown -R root:root "$DEST"
 echo "Archivos en $DEST"
-echo
-echo "Ahora configura tu servidor web para servir $DEST con un nombre NUEVO, por ejemplo:"
-echo "  kenshin.147-182-214-102.sslip.io"
-echo
-echo "--- nginx (/etc/nginx/sites-available/kenshin) ---"
-cat <<'NGINX'
-server {
-    listen 80;
-    server_name kenshin.147-182-214-102.sslip.io;
-    root /var/www/kenshin;
-    index index.html;
-    types { model/gltf-binary glb; }
-    gzip on; gzip_types text/css application/javascript;
-    location / { try_files $uri $uri/ =404; }
-}
-NGINX
-echo "  ln -s /etc/nginx/sites-available/kenshin /etc/nginx/sites-enabled/ && nginx -t && systemctl reload nginx"
-echo "  certbot --nginx -d kenshin.147-182-214-102.sslip.io   # HTTPS"
-echo
-echo "--- o Caddy (HTTPS automático), en el Caddyfile ---"
-echo "kenshin.147-182-214-102.sslip.io { root * /var/www/kenshin; file_server }"
+if command -v nginx >/dev/null; then
+  cp -n kenshin-limits.conf /etc/nginx/conf.d/kenshin-limits.conf
+  cp nginx-kenshin.conf /etc/nginx/sites-available/kenshin
+  ln -sf /etc/nginx/sites-available/kenshin /etc/nginx/sites-enabled/kenshin
+  if nginx -t; then systemctl reload nginx; echo "nginx recargado. Para HTTPS: certbot --nginx -d $NAME"
+  else echo "nginx -t falló: no recargué nada. Revisa el error de arriba."; rm -f /etc/nginx/sites-enabled/kenshin; fi
+elif command -v caddy >/dev/null; then
+  echo "Usas Caddy: agrega el contenido de Caddyfile.kenshin a tu Caddyfile y ejecuta: systemctl reload caddy"
+else
+  echo "No detecté nginx ni Caddy. Instala uno (apt install nginx) y vuelve a ejecutar."
+fi
+echo "Link: https://$NAME"

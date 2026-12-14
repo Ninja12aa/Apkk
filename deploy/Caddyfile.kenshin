@@ -1,0 +1,21 @@
+# Añade este bloque a tu Caddyfile (HTTPS automático con Let's Encrypt)
+kenshin.147-182-214-102.sslip.io {
+    root * /var/www/kenshin
+    file_server
+    encode gzip
+    @bad not method GET HEAD
+    respond @bad 405
+    @hidden path_regexp hidden ^/\.(?!well-known)
+    respond @hidden 404
+    header {
+        Content-Security-Policy "default-src 'none'; script-src 'self' 'sha256-kQvfkhXWSfZg9XP6nk6ENzR2KAyx3ZanVeMXlckJiJ8='; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests"
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()"
+        Cross-Origin-Opener-Policy "same-origin"
+        Cross-Origin-Resource-Policy "same-origin"
+        -Server
+    }
+}
