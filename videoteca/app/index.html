@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Mi Videoteca</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<section id="setup">
+  <h1>Mi Videoteca</h1>
+  <p>Direccion del servidor (el que muestra servidor.py):</p>
+  <input id="addr" type="text" value="http://192.168.1.10:8000">
+  <button id="connect" class="btn">Conectar</button>
+  <p id="msg"></p>
+</section>
+<section id="home" hidden>
+  <header><h1>Mi Videoteca</h1><button id="change" class="btn small">Cambiar servidor</button></header>
+  <div id="rows"></div>
+</section>
+<section id="player" hidden>
+  <video id="v"></video>
+  <div id="bar"><div id="title"></div><div id="track"><div id="fill"></div></div><div id="time"></div></div>
+</section>
+<script src="app.js"></script>
+</body>
+</html>

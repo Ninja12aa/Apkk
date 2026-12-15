@@ -1,0 +1,11 @@
+{
+  "id": "com.yo.videoteca",
+  "version": "1.0.0",
+  "vendor": "Yo",
+  "type": "web",
+  "main": "index.html",
+  "title": "Mi Videoteca",
+  "icon": "icon.png",
+  "largeIcon": "icon.png",
+  "resolution": "1920x1080"
+}
