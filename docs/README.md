@@ -11,4 +11,5 @@ Documentación generada a partir de la decompilación (jadx 1.5.1) de `Petco_1.4
 | [05-permissions-sdks.md](05-permissions-sdks.md) | Permisos, SDK de terceros, librerías nativas |
 | [06-security-notes.md](06-security-notes.md) | Protecciones y observaciones de seguridad |
 | [08-login-tokens.md](08-login-tokens.md) | Flujo de login, tokens OAuth y persistencia |
+| [09-flows-cart-payment.md](09-flows-cart-payment.md) | Flujo de carrito, checkout y pago |
 | [07-reproduce.md](07-reproduce.md) | Cómo se reconstruyó el zip y se decompiló |
