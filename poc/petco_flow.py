@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """
-petco_flow.py — PoC del flujo completo Login -> Agregar al carrito -> Pagar,
+petco_flow.py — PoC del flujo completo:
+    Login -> Agregar al carrito -> Ver métodos de pago -> ¿tiene? -> paga / no paga
 documentado en docs/08-login-tokens.md y docs/09-flows-cart-payment.md.
+
+Después del paso 4 (consultar métodos de pago) el script se bifurca:
+  - Si el usuario tiene algún método de pago registrado -> sigue al paso 5 (pagar).
+  - Si no tiene ninguno -> se detiene ahí, no intenta pagar.
 
 Por defecto corre en modo DRY-RUN: arma cada petición HTTP (método, URL,
 headers, body) y la IMPRIME, pero no la envía. Así se puede revisar el flujo
@@ -141,6 +146,19 @@ def build_available_payments_step(hybris_url, user_id, cart_id, token):
     )
 
 
+def has_any_payment_method(response_json):
+    """Decide si el carrito/usuario tiene algún método de pago disponible a
+    partir de la respuesta de /availablePayments. La API no documenta
+    públicamente el nombre exacto del campo, así que se busca de forma
+    genérica cualquier lista no vacía en el cuerpo de la respuesta."""
+    if not isinstance(response_json, dict):
+        return bool(response_json)
+    for value in response_json.values():
+        if isinstance(value, list) and len(value) > 0:
+            return True
+    return False
+
+
 def build_place_order_step(hybris_url, user_id, cart_id, token, security_code):
     return Step(
         "5. Crear la orden (PAGO REAL)",
@@ -163,6 +181,7 @@ def main():
     ap.add_argument("--security-code", default="000", help="CVV de la tarjeta registrada (solo si llegas al paso 5 con --confirm-real-purchase)")
     ap.add_argument("--live", action="store_true", help="Envía las peticiones de verdad (login + carrito). Sin esto, solo se imprimen.")
     ap.add_argument("--confirm-real-purchase", action="store_true", help="Permite llegar al paso 5 (crear orden = PAGO REAL). Pide confirmación extra en terminal.")
+    ap.add_argument("--simulate-has-payment", action="store_true", help="Solo en dry-run (sin --live): simula que SÍ hay método de pago, para ver la rama 'paga'. Por defecto se simula que NO hay (rama 'no paga').")
     args = ap.parse_args()
 
     base_url = BASE_URLS[args.env]
@@ -210,7 +229,24 @@ def main():
     payments_step = build_available_payments_step(hybris_url, user_id, cart_id, token)
     print(payments_step.describe())
     if args.live:
-        payments_step.run()
+        resp = payments_step.run()
+        try:
+            payments_json = resp.json()
+        except ValueError:
+            payments_json = {}
+        has_payment = resp.status_code == 200 and has_any_payment_method(payments_json)
+        print(f"  -> ¿tiene método de pago registrado? {has_payment}")
+    else:
+        has_payment = args.simulate_has_payment
+        print(f"  -> (dry-run, no se llamó al servidor) simulando has_payment={has_payment};"
+              f" usa --simulate-has-payment para ver la otra rama.")
+
+    # --- Bifurcación: con método de pago -> paga; sin método -> no paga ---
+    if not has_payment:
+        print("\n[=] No tiene método de pago registrado -> NO SE PAGA. Flujo terminado aquí.")
+        return 0
+
+    print("\n[=] Sí tiene método de pago registrado -> continúa al paso 5 (pago).")
 
     # --- 5. Crear la orden (pago real) ---
     order_step = build_place_order_step(hybris_url, user_id, cart_id, token, args.security_code)
