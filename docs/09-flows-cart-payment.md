@@ -68,3 +68,53 @@ Las API keys de Adyen están pensadas para usarse **solo desde el servidor**: co
 - Flujo de carrito/checkout estándar de Hybris, sin anomalías evidentes más allá de la cantidad de medios de pago soportados.
 - Credencial de Adyen embebida en el cliente con formato de API key, no de client key (ver arriba).
 - Pendiente de verificar: si el `securityCode` (CVV) de tarjeta viaja en el `POST users/{userId}/orders` en texto plano sobre TLS o si se tokeniza antes (vía Adyen) — el código muestra ambos caminos (tokenización con Adyen para Google Pay, y un campo `securityCode` directo en el endpoint genérico de orden).
+
+## Corrección y detalle a partir de una captura real (HAR)
+
+### Elegir sucursal (pickupStore)
+
+No hay un endpoint dedicado a "elegir tienda": la selección pasa por el mismo endpoint que consulta existencias:
+
+```
+GET products/{productCode}/stock?location=&latitude={lat}&longitude={lon}&pageSize=200&fields=FULL
+```
+
+La respuesta trae `stores: [{name, displayName, geoPoint, formattedDistance, stockInfo, ...}]`, ordenado por cercanía. La app muestra esa lista; el campo `name` de la tienda elegida (p. ej. `"7138"`) es el valor que luego se manda como `pickupStore` en `POST .../carts/{cartId}/entries`.
+
+### Agregar al carrito (confirmado)
+
+```
+GET  users/{email}/carts?fields=FULL                         -> obtiene cartId existente
+POST users/{email}/carts/current/validate?fields=FULL         -> valida el carrito (sin cambios -> {"cartModifications":[]})
+GET  users/{email}/carts/{cartId}                              -> detalle
+POST users/{email}/carts/{cartId}/entries                      -> body: code, qty, pickupStore
+```
+
+### Pago (confirmado y ampliado)
+
+```
+GET  users/{email}/carts/{cartId}/availablePayments?fields=FULL&salesApp=AppAndroid_{versionCode}
+     -> {"paymentMethod":[{"code":"1","name":"card"},{"code":"2","name":"paypal"},
+         {"code":"14","name":"aplazo"},{"code":"15","name":"fintoc"},{"code":"6","name":"antad"},
+         {"code":"8","name":"bankDepositr"},{"code":"9","name":"payu"}]}
+```
+
+En la sesión capturada el usuario probó dos caminos:
+
+- **PayPal**: `POST users/{email}/carts/{cartId}/paypal` (body `fields=FULL`) devuelve una URL de aprobación de PayPal (`urlPaypal`) — no se completó.
+- **Tarjeta guardada** (el que se usó):
+  ```
+  GET users/{email}/paymentdetails?saved=true&fields=FULL   -> lista de tarjetas guardadas (id, bin enmascarado, vigencia, dirección de facturación)
+  PUT users/{email}/carts/{cartId}/paymentdetails?paymentDetailsId={id}  -> asocia esa tarjeta al carrito
+  POST users/{email}/orders   -> body: cartId, fields=FULL, securityCode, salesApp=AppAndroid_{versionCode}
+  ```
+
+**Resultado real observado**: la creación de la orden devolvió `HTTP 400`:
+```json
+{"errors":[{"message":"Pago bloqueado por Decision Manager para el carrito {cartId}","type":"PaymentAuthorizationError"}]}
+```
+Es el motor antifraude (Decision Manager, de Adyen) rechazando la autorización del lado del servidor. Confirma que **sí existe una capa de control de fraude server-side** independiente del cliente — un intento de automatizar compras (como el PoC de esta carpeta) puede toparse con este bloqueo incluso con credenciales y tarjeta válidas.
+
+### Flujo "¿tiene método de pago? -> paga / no paga"
+
+Con esta captura, la condición real y útil no es si `availablePayments` trae tipos soportados (casi siempre los trae todos), sino si el usuario **tiene una tarjeta guardada lista para usar** en `GET paymentdetails?saved=true`. El PoC `poc/petco_flow_real.py` usa esa respuesta para decidir la rama.

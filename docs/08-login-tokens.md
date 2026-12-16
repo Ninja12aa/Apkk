@@ -60,3 +60,16 @@ Es una práctica de riesgo (secreto compartido embebido en un binario público) 
 - Tokens guardados sin cifrar en el dispositivo.
 - Client secrets de OAuth embebidos en el binario de producción (valores no publicados en este documento).
 - Pendiente de verificar: si hay *certificate pinning* que mitigue intercepción en redes hostiles (no se encontró evidencia de él en el código revisado).
+
+## Corrección a partir de una captura real (HAR)
+
+Analizando un HAR de una sesión real se confirma que el flujo **efectivamente usado en producción es AppAuth + PKCE** (sección 2 de arriba), no el *password grant* directo (sección 1). Secuencia observada:
+
+1. `GET /authorizationserver/oauth/authorize?client_id=mobile_app_pkce&code_challenge=...&code_challenge_method=S256&redirect_uri=com.wallia.petco%3A%2F%2Foauth%2Fcallback&response_type=code&scope=basic%20openid%20profile%20email&state=...` — sin sesión, devuelve el formulario de login (HTML, con un token `_csrf`).
+2. `POST /authorizationserver/login` — body `username`, `password`, `_csrf`. La contraseña viaja en texto plano dentro del cuerpo del POST (protegida solo por TLS, como es estándar en un login de formulario). Responde `302`.
+3. Se repite el `GET /oauth/authorize` ya autenticado → redirige al esquema propio de la app, `com.wallia.petco://oauth/callback?code=...&state=...`.
+4. `POST /oauth/token` — body `code`, `grant_type=authorization_code`, `redirect_uri`, `code_verifier`, `client_id=mobile_app_pkce`. **No lleva `client_secret` ni cabecera `Basic`**: PKCE es para clientes públicos, el `code_verifier` cumple ese rol. Responde `access_token`, `refresh_token`, `id_token`, `scope`.
+
+El *password grant* de la sección 1 sigue existiendo en el código (`Services/a.java` método `w1`), pero no apareció en esta captura real — puede ser un flujo legado, de respaldo, o usado solo en alguna pantalla distinta a la de login normal.
+
+**Cabecera adicional observada**: cada llamada a la API (`api-p1.y.petco.com.mx`) añade `App-Version: {base64(versionCode:idClubPetco)}` y el cliente HTTP nativo se identifica con `User-Agent: mxand_petmx` (no es un user-agent de navegador). El `idClubPetco` se obtiene de `GET users/current?fields=FULL` justo después del login.
