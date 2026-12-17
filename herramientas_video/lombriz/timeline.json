@@ -1,0 +1,163 @@
+{
+ "scenes": [
+  {
+   "key": "hook",
+   "start": 0.0,
+   "dur": 10.643242630385489,
+   "sents": [
+    {
+     "text": "Imagina despertar ciega, sin patas, y rodeada de tierra.",
+     "start": 0.45,
+     "dur": 3.8551473922902493,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s0_0.wav"
+    },
+    {
+     "text": "Hoy vas a vivir como una lombriz. Y al final te dir\u00e9 si el mito m\u00e1s famoso es verdad.",
+     "start": 4.48514739229025,
+     "dur": 5.608095238095238,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s0_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "egg",
+   "start": 10.643242630385489,
+   "dur": 7.163106575963719,
+   "sents": [
+    {
+     "text": "Naces de un capullo peque\u00f1o, del tama\u00f1o de un grano de arroz.",
+     "start": 0.45,
+     "dur": 3.62750566893424,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s1_0.wav"
+    },
+    {
+     "text": "Y desde el primer d\u00eda, ya sabes cavar.",
+     "start": 4.2575056689342405,
+     "dur": 2.3556009070294786,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s1_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "body",
+   "start": 17.806349206349207,
+   "dur": 8.11857142857143,
+   "sents": [
+    {
+     "text": "No tienes ojos, pero sientes la luz con la piel.",
+     "start": 0.45,
+     "dur": 2.815056689342404,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s2_0.wav"
+    },
+    {
+     "text": "Y respiras por esa misma piel, por eso necesitas estar siempre h\u00fameda.",
+     "start": 3.445056689342404,
+     "dur": 4.123514739229025,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s2_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "hearts",
+   "start": 25.92492063492064,
+   "dur": 8.115260770975057,
+   "sents": [
+    {
+     "text": "Pero espera, hay algo m\u00e1s raro: tienes cinco corazones.",
+     "start": 0.45,
+     "dur": 3.5033333333333334,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s3_0.wav"
+    },
+    {
+     "text": "Aunque t\u00e9cnicamente son cinco pares de vasos que bombean sangre.",
+     "start": 4.133333333333334,
+     "dur": 3.4319274376417233,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s3_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "work",
+   "start": 34.040181405895694,
+   "dur": 7.7463945578231295,
+   "sents": [
+    {
+     "text": "Comes tierra y hojas muertas, todo el d\u00eda.",
+     "start": 0.45,
+     "dur": 2.5465986394557825,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s4_0.wav"
+    },
+    {
+     "text": "Y lo que dejas atr\u00e1s es oro: abono natural que alimenta a las plantas.",
+     "start": 3.176598639455783,
+     "dur": 4.019795918367347,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s4_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "danger",
+   "start": 41.786575963718825,
+   "dur": 7.0488662131519275,
+   "sents": [
+    {
+     "text": "Cuando llueve, sales a la superficie.",
+     "start": 0.45,
+     "dur": 2.1445578231292517,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s5_0.wav"
+    },
+    {
+     "text": "Y ah\u00ed te esperan los p\u00e1jaros, el sol y los pies de los humanos.",
+     "start": 2.774557823129252,
+     "dur": 3.7243083900226757,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s5_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "myth",
+   "start": 48.83544217687075,
+   "dur": 13.222380952380952,
+   "sents": [
+    {
+     "text": "Y ahora, la respuesta. Si cortan una lombriz en dos, \u00bfsalen dos?",
+     "start": 0.45,
+     "dur": 5.269546485260771,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s6_0.wav"
+    },
+    {
+     "text": "No. La parte de la cabeza puede sobrevivir y regenerar la cola, pero la otra mitad casi siempre muere.",
+     "start": 5.899546485260771,
+     "dur": 6.772834467120181,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s6_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "end",
+   "start": 62.0578231292517,
+   "dur": 11.36902494331066,
+   "sents": [
+    {
+     "text": "Sin lombrices, el suelo del mundo no ser\u00eda f\u00e9rtil.",
+     "start": 0.45,
+     "dur": 3.246167800453515,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s7_0.wav"
+    },
+    {
+     "text": "Comenta: \u00bfcu\u00e1l dato no sab\u00edas? Y si te gust\u00f3, dale like.",
+     "start": 3.876167800453515,
+     "dur": 4.544671201814059,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s7_1.wav"
+    },
+    {
+     "text": "S\u00edgueme para m\u00e1s historias incre\u00edbles.",
+     "start": 8.600839002267573,
+     "dur": 2.218185941043084,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/worm/aud/s7_2.wav"
+    }
+   ]
+  }
+ ],
+ "total": 73.42684807256236
+}
