@@ -1,0 +1,187 @@
+{
+ "scenes": [
+  {
+   "key": "hook",
+   "start": 0.0,
+   "dur": 6.973197278911565,
+   "sents": [
+    {
+     "text": "Es del tama\u00f1o de un dedo, y su veneno ha cazado monos durante siglos.",
+     "start": 0.45,
+     "dur": 4.103469387755102,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s0_0.wav"
+    },
+    {
+     "text": "As\u00ed lo usaban los cazadores.",
+     "start": 4.733469387755102,
+     "dur": 1.6897278911564626,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s0_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "where",
+   "start": 6.973197278911565,
+   "dur": 8.714172335600908,
+   "sents": [
+    {
+     "text": "Todo pasa en las selvas del Choc\u00f3, en Colombia.",
+     "start": 0.45,
+     "dur": 2.603628117913832,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s1_0.wav"
+    },
+    {
+     "text": "All\u00ed, los cazadores del pueblo Ember\u00e1 conocen a esta rana desde hace generaciones.",
+     "start": 3.2336281179138324,
+     "dur": 4.930544217687075,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s1_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "frog",
+   "start": 15.687369614512473,
+   "dur": 10.21170068027211,
+   "sents": [
+    {
+     "text": "Existen cientos de ranas venenosas, pero solo tres se usaban para cazar.",
+     "start": 0.45,
+     "dur": 4.294920634920635,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s2_0.wav"
+    },
+    {
+     "text": "La m\u00e1s peligrosa es la rana dorada.",
+     "start": 4.9249206349206345,
+     "dur": 2.0610204081632655,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s2_1.wav"
+    },
+    {
+     "text": "Su color brillante avisa: no me toques.",
+     "start": 7.1659410430839,
+     "dur": 2.4957596371882085,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s2_2.wav"
+    }
+   ]
+  },
+  {
+   "key": "venom",
+   "start": 25.899070294784583,
+   "dur": 7.591133786848073,
+   "sents": [
+    {
+     "text": "Su piel produce una toxina llamada batracotoxina.",
+     "start": 0.45,
+     "dur": 2.908548752834467,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s3_0.wav"
+    },
+    {
+     "text": "Una sola rana tiene veneno suficiente para decenas de dardos.",
+     "start": 3.5385487528344672,
+     "dur": 3.5025850340136055,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s3_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "prep",
+   "start": 33.490204081632655,
+   "dur": 9.545192743764174,
+   "sents": [
+    {
+     "text": "El cazador frota la punta del dardo en la espalda de la rana.",
+     "start": 0.45,
+     "dur": 3.109750566893424,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s4_0.wav"
+    },
+    {
+     "text": "A veces la acerca al fuego para que suelte m\u00e1s veneno.",
+     "start": 3.7397505668934246,
+     "dur": 2.825215419501134,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s4_1.wav"
+    },
+    {
+     "text": "Y el dardo queda listo por mucho tiempo.",
+     "start": 6.744965986394559,
+     "dur": 2.2502267573696146,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s4_2.wav"
+    }
+   ]
+  },
+  {
+   "key": "hunt",
+   "start": 43.03539682539683,
+   "dur": 10.22061224489796,
+   "sents": [
+    {
+     "text": "Luego lo mete en la cerbatana, un tubo largo de madera.",
+     "start": 0.45,
+     "dur": 3.1315419501133785,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s5_0.wav"
+    },
+    {
+     "text": "Un soplido fuerte, y el dardo vuela sin hacer ruido.",
+     "start": 3.761541950113379,
+     "dur": 3.148344671201814,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s5_1.wav"
+    },
+    {
+     "text": "El animal queda paralizado en pocos minutos.",
+     "start": 7.089886621315193,
+     "dur": 2.5807256235827665,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s5_2.wav"
+    }
+   ]
+  },
+  {
+   "key": "secret",
+   "start": 53.256009070294795,
+   "dur": 10.828707482993199,
+   "sents": [
+    {
+     "text": "Lo m\u00e1s raro: las ranas no fabrican el veneno solas.",
+     "start": 0.45,
+     "dur": 3.3410884353741497,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s6_0.wav"
+    },
+    {
+     "text": "Lo sacan de los insectos que comen en la selva.",
+     "start": 3.97108843537415,
+     "dur": 2.438684807256236,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s6_1.wav"
+    },
+    {
+     "text": "Por eso, las ranas criadas en cautiverio no son venenosas.",
+     "start": 6.589773242630386,
+     "dur": 3.6889342403628116,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s6_2.wav"
+    }
+   ]
+  },
+  {
+   "key": "end",
+   "start": 64.08471655328799,
+   "dur": 9.3587074829932,
+   "sents": [
+    {
+     "text": "Hoy, estas ranas est\u00e1n en peligro por la deforestaci\u00f3n.",
+     "start": 0.45,
+     "dur": 3.3206802721088438,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s7_0.wav"
+    },
+    {
+     "text": "Un animal min\u00fasculo, con un poder enorme.",
+     "start": 3.950680272108844,
+     "dur": 2.4598412698412697,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s7_1.wav"
+    },
+    {
+     "text": "S\u00edgueme para m\u00e1s historias incre\u00edbles.",
+     "start": 6.590521541950114,
+     "dur": 2.218185941043084,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/frog/aud/s7_2.wav"
+    }
+   ]
+  }
+ ],
+ "total": 73.44342403628119
+}
