@@ -1,0 +1,157 @@
+{
+ "scenes": [
+  {
+   "key": "hook",
+   "start": 0.0,
+   "dur": 9.562902494331066,
+   "sents": [
+    {
+     "text": "\u00bfSab\u00edas que los dinosaurios dominaron la Tierra durante 165 millones de a\u00f1os?",
+     "start": 0.45,
+     "dur": 5.02859410430839,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s0_0.wav"
+    },
+    {
+     "text": "Hoy te cuento su historia, \u00a1en un minuto!",
+     "start": 6.6906349206349205,
+     "dur": 2.3216326530612243,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s0_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "trias",
+   "start": 9.562902494331066,
+   "dur": 9.226757369614514,
+   "sents": [
+    {
+     "text": "Todo empez\u00f3 hace 230 millones de a\u00f1os, en el Tri\u00e1sico.",
+     "start": 0.45,
+     "dur": 3.7897278911564625,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s1_0.wav"
+    },
+    {
+     "text": "Eran peque\u00f1os, veloces, y corr\u00edan sobre dos patas.",
+     "start": 5.046961451247165,
+     "dur": 3.5403401360544215,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s1_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "juras",
+   "start": 18.78965986394558,
+   "dur": 9.1140589569161,
+   "sents": [
+    {
+     "text": "Despu\u00e9s lleg\u00f3 el Jur\u00e1sico: \u00a1la era de los gigantes!",
+     "start": 0.45,
+     "dur": 3.036825396825397,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s2_0.wav"
+    },
+    {
+     "text": "Algunos med\u00edan m\u00e1s de 30 metros, y pesaban como diez elefantes.",
+     "start": 4.209092970521542,
+     "dur": 4.123809523809523,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s2_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "creta",
+   "start": 27.90371882086168,
+   "dur": 12.397981859410432,
+   "sents": [
+    {
+     "text": "En el Cret\u00e1cico apareci\u00f3 el rey: el Tiranosaurio Rex, con una mordida capaz de triturar huesos.",
+     "start": 0.45,
+     "dur": 5.818662131519274,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s3_0.wav"
+    },
+    {
+     "text": "Y dato loco: \u00a1el Rex vivi\u00f3 m\u00e1s cerca de nosotros, que del Estegosaurio!",
+     "start": 7.081927437641723,
+     "dur": 4.554988662131519,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s3_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "ptero",
+   "start": 40.30170068027211,
+   "dur": 7.174285714285715,
+   "sents": [
+    {
+     "text": "Mientras tanto, en el cielo volaban los pterosaurios.",
+     "start": 0.45,
+     "dur": 3.1767120181405897,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s4_0.wav"
+    },
+    {
+     "text": "Pero ojo: \u00a1ellos no eran dinosaurios!",
+     "start": 4.143514739229025,
+     "dur": 2.427755102040816,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s4_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "aster",
+   "start": 47.47598639455783,
+   "dur": 11.027551020408165,
+   "sents": [
+    {
+     "text": "Hasta que, hace 66 millones de a\u00f1os, un asteroide de 10 kil\u00f3metros choc\u00f3 contra la Tierra.",
+     "start": 0.45,
+     "dur": 5.984104308390022,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s5_0.wav"
+    },
+    {
+     "text": "El cielo se oscureci\u00f3, y el mundo cambi\u00f3 para siempre.",
+     "start": 7.253628117913832,
+     "dur": 3.137777777777778,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s5_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "birds",
+   "start": 58.50353741496599,
+   "dur": 7.8769387755102045,
+   "sents": [
+    {
+     "text": "\u00bfY los dinosaurios? Sobrevivieron... \u00a1como aves!",
+     "start": 0.45,
+     "dur": 3.6936961451247163,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s6_0.wav"
+    },
+    {
+     "text": "S\u00ed: esa gallina de tu patio es un dinosaurio.",
+     "start": 4.19875283446712,
+     "dur": 2.79421768707483,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s6_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "cta",
+   "start": 66.3804761904762,
+   "dur": 7.444852607709751,
+   "sents": [
+    {
+     "text": "As\u00ed que, en realidad, los dinosaurios nunca se fueron.",
+     "start": 0.45,
+     "dur": 3.436122448979592,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s7_0.wav"
+    },
+    {
+     "text": "S\u00edgueme para m\u00e1s historias incre\u00edbles.",
+     "start": 4.251972789115646,
+     "dur": 2.211950113378685,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/dino/audJ/s7_1.wav"
+    }
+   ]
+  }
+ ],
+ "total": 73.82532879818595
+}
