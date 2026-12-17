@@ -1,0 +1,145 @@
+{
+ "scenes": [
+  {
+   "key": "hook",
+   "start": 0.0,
+   "dur": 7.397006802721089,
+   "sents": [
+    {
+     "text": "\u00bfC\u00f3mo ser\u00eda tu vida si nacieras siendo un mosquito?",
+     "start": 0.45,
+     "dur": 2.618004535147392,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s0_0.wav"
+    },
+    {
+     "text": "Spoiler: corta, peligrosa, y con much\u00edsima sed.",
+     "start": 3.2480045351473925,
+     "dur": 3.599002267573696,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s0_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "egg",
+   "start": 7.397006802721089,
+   "dur": 6.846938775510204,
+   "sents": [
+    {
+     "text": "Todo empieza en un charco, dentro de un huevo diminuto.",
+     "start": 0.45,
+     "dur": 3.092426303854875,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s1_0.wav"
+    },
+    {
+     "text": "Tu mam\u00e1 te dej\u00f3 flotando en el agua, y se fue.",
+     "start": 3.7224263038548755,
+     "dur": 2.574512471655329,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s1_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "larva",
+   "start": 14.243945578231294,
+   "dur": 7.5731292517006805,
+   "sents": [
+    {
+     "text": "Eres una larva. Vives de cabeza, respiras por un tubito, y comes algas durante una semana.",
+     "start": 0.45,
+     "dur": 6.5731292517006805,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s2_0.wav"
+    }
+   ]
+  },
+  {
+   "key": "pupa",
+   "start": 21.817074829931975,
+   "dur": 5.110272108843537,
+   "sents": [
+    {
+     "text": "Luego te encierras en una pupa, y dos d\u00edas despu\u00e9s... \u00a1sales volando!",
+     "start": 0.45,
+     "dur": 4.110272108843537,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s3_0.wav"
+    }
+   ]
+  },
+  {
+   "key": "fly",
+   "start": 26.927346938775514,
+   "dur": 6.167687074829932,
+   "sents": [
+    {
+     "text": "Ahora pesas dos miligramos, y aleteas cientos de veces por segundo.",
+     "start": 0.45,
+     "dur": 4.081337868480726,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s4_0.wav"
+    },
+    {
+     "text": "Por eso zumbas.",
+     "start": 4.711337868480726,
+     "dur": 0.9063492063492063,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s4_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "bite",
+   "start": 33.09503401360545,
+   "dur": 9.251133786848072,
+   "sents": [
+    {
+     "text": "Si eres macho, vives de n\u00e9ctar.",
+     "start": 0.45,
+     "dur": 2.11312925170068,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s5_0.wav"
+    },
+    {
+     "text": "Pero si eres hembra, necesitas sangre para tus huevos, y detectas el aliento humano desde muy lejos.",
+     "start": 2.7431292517006804,
+     "dur": 5.958004535147392,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s5_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "swat",
+   "start": 42.34616780045352,
+   "dur": 4.152403628117914,
+   "sents": [
+    {
+     "text": "Pero cuidado.",
+     "start": 0.45,
+     "dur": 0.7080952380952381,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s6_0.wav"
+    },
+    {
+     "text": "Una sola palmada... y se acab\u00f3 todo.",
+     "start": 1.338095238095238,
+     "dur": 2.2643083900226757,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s6_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "end",
+   "start": 46.49857142857144,
+   "dur": 9.970861678004535,
+   "sents": [
+    {
+     "text": "Vivir\u00e1s pocas semanas. Y aun as\u00ed, los mosquitos son los animales m\u00e1s mortales para los humanos.",
+     "start": 0.45,
+     "dur": 6.572675736961451,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s7_0.wav"
+    },
+    {
+     "text": "S\u00edgueme para m\u00e1s historias incre\u00edbles.",
+     "start": 7.202675736961451,
+     "dur": 2.218185941043084,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/mosq/aud/s7_1.wav"
+    }
+   ]
+  }
+ ],
+ "total": 56.46943310657598
+}
