@@ -1,0 +1,9 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="48" height="48" rx="10" fill="#F8F8FF"/>
+<path d="M31.4839 15.5V12.4194C31.4839 11.0832 30.4007 10 29.0645 10H18.4194C17.0832 10 16 11.0832 16 12.4194V35.5806C16 36.9168 17.0832 38 18.4194 38H29.0645C30.4007 38 31.4839 36.9168 31.4839 35.5806V31.9516" stroke="#6466E9" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round"/>
+<path d="M20.8398 13H26.8882" stroke="#6466E9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="23.7419" cy="33.1613" r="1.45161" stroke="#6466E9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M33.5 28H28.5C26.5 28 26 27.5 26 25.5V24.5C26 22.5 26.5 22 28.5 22H33.5C35.5 22 36 22.5 36 24.5V25.5C36 27.5 35.5 28 33.5 28Z" stroke="#9E9FF3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 22V21C29 19.345 28.5 18 26 18C23.75 18 23 19 23 20.5" stroke="#9E9FF3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31 26.25C31.6904 26.25 32.25 25.6904 32.25 25C32.25 24.3096 31.6904 23.75 31 23.75C30.3096 23.75 29.75 24.3096 29.75 25C29.75 25.6904 30.3096 26.25 31 26.25Z" stroke="#9E9FF3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

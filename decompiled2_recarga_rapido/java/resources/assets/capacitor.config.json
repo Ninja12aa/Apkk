@@ -1,0 +1,34 @@
+{
+	"appId": "com.towerelite.recargarapido",
+	"appName": "Recarga Rapido",
+	"webDir": "www",
+	"server": {
+		"androidScheme": "https",
+		"iosScheme": "https"
+	},
+	"plugins": {
+		"Keyboard": {
+			"style": "LIGHT",
+			"resize": "native"
+		},
+		"SplashScreen": {
+			"launchAutoHide": false,
+			"splashFullScreen": false,
+			"splashImmersive": false,
+			"androidScaleType": "FIT_CENTER",
+			"backgroundColor": "#ffffff",
+			"showSplashIcon": true,
+			"androidSplashResourceName": "splash_gradient",
+			"splashMainIcon": "logo_rr_vector"
+		},
+		"PushNotifications": {
+			"presentationOptions": [
+				"badge",
+				"sound",
+				"alert"
+			]
+		}
+	},
+	"cordova": {},
+	"ios": {}
+}

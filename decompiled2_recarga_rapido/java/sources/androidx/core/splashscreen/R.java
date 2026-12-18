@@ -1,0 +1,86 @@
+package androidx.core.splashscreen;
+
+/* loaded from: classes.dex */
+public final class R {
+
+    /* loaded from: classes.dex */
+    public static final class attr {
+        public static int postSplashScreenTheme = 0x7f03038c;
+        public static int splashScreenIconSize = 0x7f0303e6;
+        public static int windowSplashScreenAnimatedIcon = 0x7f0304ed;
+        public static int windowSplashScreenAnimationDuration = 0x7f0304ee;
+        public static int windowSplashScreenBackground = 0x7f0304ef;
+        public static int windowSplashScreenIconBackgroundColor = 0x7f0304f0;
+
+        private attr() {
+        }
+    }
+
+    /* loaded from: classes.dex */
+    public static final class dimen {
+        public static int splashscreen_icon_mask_size_no_background = 0x7f0602d0;
+        public static int splashscreen_icon_mask_size_with_background = 0x7f0602d1;
+        public static int splashscreen_icon_mask_stroke_no_background = 0x7f0602d2;
+        public static int splashscreen_icon_mask_stroke_with_background = 0x7f0602d3;
+        public static int splashscreen_icon_size = 0x7f0602d4;
+        public static int splashscreen_icon_size_no_background = 0x7f0602d5;
+        public static int splashscreen_icon_size_with_background = 0x7f0602d6;
+
+        private dimen() {
+        }
+    }
+
+    /* loaded from: classes.dex */
+    public static final class drawable {
+        public static int compat_splash_screen = 0x7f0700ae;
+        public static int compat_splash_screen_no_icon_background = 0x7f0700af;
+        public static int icon_background = 0x7f0700d5;
+
+        private drawable() {
+        }
+    }
+
+    /* loaded from: classes.dex */
+    public static final class id {
+        public static int splashscreen_icon_view = 0x7f0801f1;
+
+        private id() {
+        }
+    }
+
+    /* loaded from: classes.dex */
+    public static final class integer {
+        public static int default_icon_animation_duration = 0x7f090006;
+
+        private integer() {
+        }
+    }
+
+    /* loaded from: classes.dex */
+    public static final class layout {
+        public static int splash_screen_view = 0x7f0b0088;
+
+        private layout() {
+        }
+    }
+
+    /* loaded from: classes.dex */
+    public static final class style {
+        public static int Base_Theme_SplashScreen = 0x7f110075;
+        public static int Base_Theme_SplashScreen_DayNight = 0x7f110076;
+        public static int Base_Theme_SplashScreen_Light = 0x7f110077;
+        public static int Base_v21_Theme_SplashScreen = 0x7f11011f;
+        public static int Base_v21_Theme_SplashScreen_Light = 0x7f110120;
+        public static int Base_v27_Theme_SplashScreen = 0x7f110121;
+        public static int Base_v27_Theme_SplashScreen_Light = 0x7f110122;
+        public static int Theme_SplashScreen = 0x7f110283;
+        public static int Theme_SplashScreen_Common = 0x7f110284;
+        public static int Theme_SplashScreen_IconBackground = 0x7f110285;
+
+        private style() {
+        }
+    }
+
+    private R() {
+    }
+}
