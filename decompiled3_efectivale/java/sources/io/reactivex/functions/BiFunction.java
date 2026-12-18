@@ -1,0 +1,10 @@
+package io.reactivex.functions;
+
+import io.reactivex.annotations.NonNull;
+
+/* compiled from: r8-map-id-859d84faaa3514b8cf1e1489871f37366a24b9ff03bc16cd7f9ec80d873fee4f */
+/* loaded from: classes.dex */
+public interface BiFunction<T1, T2, R> {
+    @NonNull
+    R apply(@NonNull T1 t12, @NonNull T2 t22);
+}

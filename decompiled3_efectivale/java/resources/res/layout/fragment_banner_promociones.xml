@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:id="@+id/banner_fijo"
+    android:paddingTop="8dp"
+    android:visibility="visible"
+    android:layout_width="match_parent"
+    android:layout_height="180dp">
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewpager_promociones"
+        android:clipToPadding="false"
+        android:layout_width="match_parent"
+        android:layout_height="180dp"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"/>
+    <LinearLayout
+        android:gravity="center"
+        android:layout_gravity="center_horizontal"
+        android:orientation="horizontal"
+        android:id="@+id/carousel_indicator"
+        android:paddingBottom="0dp"
+        android:layout_width="wrap_content"
+        android:layout_height="20dp"
+        android:layout_marginTop="4dp"/>
+</LinearLayout>

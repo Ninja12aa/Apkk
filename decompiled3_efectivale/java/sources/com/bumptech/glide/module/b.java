@@ -1,0 +1,12 @@
+package com.bumptech.glide.module;
+
+import android.content.Context;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.g;
+
+/* compiled from: r8-map-id-859d84faaa3514b8cf1e1489871f37366a24b9ff03bc16cd7f9ec80d873fee4f */
+/* loaded from: classes.dex */
+public abstract class b implements RegistersComponents {
+    public void b(Context context, Glide glide, g gVar) {
+    }
+}

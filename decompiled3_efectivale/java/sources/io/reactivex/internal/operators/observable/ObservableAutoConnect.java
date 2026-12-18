@@ -1,0 +1,31 @@
+package io.reactivex.internal.operators.observable;
+
+import io.reactivex.Observable;
+import io.reactivex.Observer;
+import io.reactivex.disposables.Disposable;
+import io.reactivex.functions.Consumer;
+import io.reactivex.observables.ConnectableObservable;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/* compiled from: r8-map-id-859d84faaa3514b8cf1e1489871f37366a24b9ff03bc16cd7f9ec80d873fee4f */
+/* loaded from: classes.dex */
+public final class ObservableAutoConnect<T> extends Observable<T> {
+    final AtomicInteger clients = new AtomicInteger();
+    final Consumer<? super Disposable> connection;
+    final int numberOfObservers;
+    final ConnectableObservable<? extends T> source;
+
+    public ObservableAutoConnect(ConnectableObservable<? extends T> connectableObservable, int i6, Consumer<? super Disposable> consumer) {
+        this.source = connectableObservable;
+        this.numberOfObservers = i6;
+        this.connection = consumer;
+    }
+
+    @Override // io.reactivex.Observable
+    public void subscribeActual(Observer<? super T> observer) {
+        this.source.subscribe((Observer<? super Object>) observer);
+        if (this.clients.incrementAndGet() == this.numberOfObservers) {
+            this.source.connect(this.connection);
+        }
+    }
+}

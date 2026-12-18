@@ -1,0 +1,28 @@
+package androidx.core.app;
+
+import android.content.res.Configuration;
+
+/* compiled from: r8-map-id-859d84faaa3514b8cf1e1489871f37366a24b9ff03bc16cd7f9ec80d873fee4f */
+/* loaded from: classes.dex */
+public final class g {
+
+    /* renamed from: a, reason: collision with root package name */
+    private final boolean f2661a;
+
+    /* renamed from: b, reason: collision with root package name */
+    private final Configuration f2662b;
+
+    public g(boolean z6) {
+        this.f2661a = z6;
+        this.f2662b = null;
+    }
+
+    public boolean a() {
+        return this.f2661a;
+    }
+
+    public g(boolean z6, Configuration configuration) {
+        this.f2661a = z6;
+        this.f2662b = configuration;
+    }
+}
