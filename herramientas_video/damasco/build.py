@@ -1,0 +1,165 @@
+import sys, os, json, math, subprocess, wave, random, shutil
+import numpy as np
+from PIL import Image, ImageDraw
+from lib import *
+import scenes as SC
+import overlays as OVL
+import timing
+
+WD = os.path.dirname(os.path.abspath(__file__))
+AUD = os.path.join(WD, 'aud'); os.makedirs(AUD, exist_ok=True)
+SR = 44100
+LEAD, GAP, TAIL = 0.45, 0.18, 0.55
+
+
+def sh(cmd):
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def read_wav(p):
+    with wave.open(p) as w:
+        d = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    return d
+
+
+# ------------------------------------------------------------------ audio / timeline
+# ------------------------------------------------------------------ subtitles
+def build_subs(tl):
+    chunks = []
+    for sc in tl:
+        for s in sc['sents']:
+            words = s['text'].split()
+            wt = [len(w.strip('.,;:!?¡¿')) + (3 if w[-1] in '.,;:!?…' else 0) + 1 for w in words]
+            tot = sum(wt); st = sc['start'] + s['start']; acc = 0; times = []
+            for w, x in zip(words, wt):
+                times.append(st + s['dur'] * acc / tot); acc += x
+            # group: one line, <=4 words, measured width
+            gf = font(84, 'ExtraBold')
+            grp = []; cur = []
+            for i, w in enumerate(words):
+                if cur and (len(cur) >= 4 or gf.getlength(' '.join(words[j] for j in cur + [i])) > 930):
+                    grp.append(cur); cur = []
+                cur.append(i)
+                if w[-1] in '.,;:!?…': grp.append(cur); cur = []
+            if cur:
+                if grp and len(cur) == 1 and len(grp[-1]) < 4 and gf.getlength(' '.join(words[j] for j in grp[-1] + cur)) <= 930: grp[-1] += cur
+                else: grp.append(cur)
+            for gi, g in enumerate(grp):
+                gs = times[g[0]]
+                ge = times[grp[gi + 1][0]] if gi + 1 < len(grp) else st + s['dur'] + GAP * .8
+                chunks.append(dict(words=[words[j] for j in g], wt=[times[j] for j in g], start=gs, end=ge))
+    return chunks
+
+
+SUBF = None
+def render_chunk(words, active, size=84):
+    f = font(size, 'ExtraBold')
+    lines = []; cur = []; cw = 0
+    for i, w in enumerate(words):
+        wd = f.getlength(w + ' ')
+        if cur and cw + wd > 940: lines.append(cur); cur = []; cw = 0
+        cur.append(i); cw += wd
+    lines.append(cur)
+    lh = size * 1.18
+    lay = Image.new('RGBA', (1060, int(lh * len(lines)) + 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    for li, ln in enumerate(lines):
+        tw = sum(f.getlength(words[i] + ' ') for i in ln) - f.getlength(' ')
+        x = 530 - tw / 2; y = 20 + li * lh
+        for i in ln:
+            col = (255, 226, 40) if i == active else (255, 255, 255)
+            d.text((x, y), words[i], font=f, fill=col, stroke_width=11, stroke_fill=(10, 10, 20))
+            x += f.getlength(words[i] + ' ')
+    return lay
+
+
+_subcache = {}
+def draw_subs(c, chunks, T):
+    for ch in chunks:
+        if ch['start'] <= T < ch['end']:
+            active = 0
+            for i, tt in enumerate(ch['wt']):
+                if T >= tt: active = i
+            key = (id(ch), active)
+            if key not in _subcache: _subcache[key] = render_chunk(ch['words'], active)
+            lay = _subcache[key]
+            k = ease_back((T - ch['start']) / 0.14)
+            s = 0.8 + 0.2 * min(1.0, k)
+            if s != 1:
+                lay = lay.resize((int(lay.width * s), int(lay.height * s)), Image.LANCZOS)
+            c.paste(lay, (int(540 - lay.width / 2), int(1400 - lay.height / 2)), lay)
+            return
+
+
+def chip(c, sc, t):
+    a = ease_back(t / .45)
+    if a <= 0: return
+    pill(c, 540, 230, 760, 150, (12, 12, 30), 190)
+    text(c, sc['chip'][0], 540, 205, 62, (255, 226, 60), stroke=0, scale=min(a, 1))
+    text(c, sc['chip'][1], 540, 262, 36, (255, 255, 255), stroke=0, weight='SemiBold', scale=min(a, 1))
+
+
+# ------------------------------------------------------------------ frame render
+def load_tl():
+    return json.load(open(f'{WD}/timeline.json'))
+
+
+def frame(T, tl, chunks, ctx):
+    sc = None
+    for s in tl['scenes']:
+        if s['start'] <= T < s['start'] + s['dur']: sc = s; break
+    if sc is None: sc = tl['scenes'][-1]
+    i = tl['scenes'].index(sc)
+    t = T - sc['start']
+    se = sc['sents']
+    M = timing.marks(sc['key'], se)
+    bgdir = f"{WD}/f3d/{sc['key']}"
+    fi = int(round(t * FPS)); 
+    while fi > 0 and not os.path.exists(f"{bgdir}/{fi:05d}.png"): fi -= 1
+    c = Image.open(f"{bgdir}/{fi:05d}.png").convert('RGBA').resize((W, H), Image.LANCZOS)
+    OVL.OV[sc['key']](c, t, sc['dur'], M)
+    chip(c, SC.SCENES[i], t)
+    draw_subs(c, chunks, T)
+    # progress bar
+    d = ImageDraw.Draw(c)
+    d.rectangle([0, 0, W, 14], fill=(0, 0, 0, 120))
+    d.rectangle([0, 0, int(W * T / tl['total']), 14], fill=(255, 226, 60))
+    # fade in
+    if t < 0.25:
+        ov = Image.new('RGBA', (W, H), (0, 0, 0, int(255 * (1 - t / 0.25)))); c.alpha_composite(ov)
+    return c.convert('RGB')
+
+
+def render_range(args):
+    a, b, out = args
+    tl = load_tl(); chunks = build_subs(tl['scenes'])
+    p = subprocess.Popen(['ffmpeg', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                          '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', out],
+                         stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    for f in range(a, b):
+        p.stdin.write(frame(f / FPS, tl, chunks, None).tobytes())
+    p.stdin.close(); p.wait()
+    return out
+
+
+if __name__ == '__main__':
+    mode = sys.argv[1]
+    if mode == 'audio':
+        pass
+    elif mode == 'preview':
+        tl = load_tl(); chunks = build_subs(tl['scenes'])
+        times = [float(x) for x in sys.argv[2:]]
+        ims = [frame(T, tl, chunks, None).resize((360, 640)) for T in times]
+        sheet = Image.new('RGB', (360 * len(ims), 640))
+        for i, im in enumerate(ims): sheet.paste(im, (360 * i, 0))
+        sheet.save(f'{WD}/preview.png')
+    elif mode == 'render':
+        from multiprocessing import Pool
+        tl = load_tl(); nf = int(tl['total'] * FPS)
+        N = 4; step = math.ceil(nf / N)
+        jobs = [(i * step, min(nf, (i + 1) * step), f'{WD}/part{i}.mp4') for i in range(N)]
+        with Pool(N) as pl: parts = pl.map(render_range, jobs)
+        open(f'{WD}/list.txt', 'w').write(''.join(f"file '{p}'\n" for p in parts))
+        sh(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', f'{WD}/list.txt', '-i', f'{WD}/audio.wav',
+            '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', sys.argv[2]])
+        print('done', sys.argv[2])

@@ -1,0 +1,205 @@
+{
+ "scenes": [
+  {
+   "key": "hook",
+   "start": 0.0,
+   "dur": 16.650680272108843,
+   "sents": [
+    {
+     "text": "Hace mil años... ¡una espada podía cortar un pañuelo de seda, en el aire!",
+     "start": 0.45,
+     "dur": 4.18625850340136,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s0_0.wav"
+    },
+    {
+     "text": "Y durante siglos, nadie en Europa supo cómo la hacían.",
+     "start": 4.81625850340136,
+     "dur": 3.8248526077097504,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s0_1.wav"
+    },
+    {
+     "text": "¡Hoy te voy a mostrar cómo nace una! Y al final... te diré si la leyenda más famosa es cierta.",
+     "start": 8.821111111111112,
+     "dur": 7.279569160997732,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s0_2.wav"
+    }
+   ]
+  },
+  {
+   "key": "steel",
+   "start": 16.650680272108843,
+   "dur": 10.953990929705217,
+   "sents": [
+    {
+     "text": "Todo empieza con dos tipos de acero.",
+     "start": 0.45,
+     "dur": 1.8429478458049886,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s1_0.wav"
+    },
+    {
+     "text": "Uno es duro... pero frágil. El otro es blando... pero flexible.",
+     "start": 2.4729478458049887,
+     "dur": 4.2706575963718825,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s1_1.wav"
+    },
+    {
+     "text": "Por separado, son un problema. ¡Juntos, son una obra maestra!",
+     "start": 6.923605442176871,
+     "dur": 3.480385487528345,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s1_2.wav"
+    }
+   ]
+  },
+  {
+   "key": "forge",
+   "start": 27.60467120181406,
+   "dur": 10.543197278911565,
+   "sents": [
+    {
+     "text": "Las capas se calientan a más de mil grados... hasta brillar casi amarillas.",
+     "start": 0.45,
+     "dur": 4.406145124716553,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s2_0.wav"
+    },
+    {
+     "text": "A esa temperatura, el acero se suelda... sin fundirse.",
+     "start": 5.036145124716553,
+     "dur": 4.957052154195011,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s2_1.wav"
+    }
+   ]
+  },
+  {
+   "key": "fold",
+   "start": 38.14786848072563,
+   "dur": 14.24546485260771,
+   "sents": [
+    {
+     "text": "¡Aquí viene lo increíble! El herrero golpea, estira, y dobla la barra sobre sí misma.",
+     "start": 0.45,
+     "dur": 4.734784580498866,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s3_0.wav"
+    },
+    {
+     "text": "Cada doblez duplica las capas. Cuatro... ocho... dieciséis... treinta y dos.",
+     "start": 5.364784580498866,
+     "dur": 6.106167800453515,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s3_1.wav"
+    },
+    {
+     "text": "¡Y de pronto, ya son cientos!",
+     "start": 11.650952380952381,
+     "dur": 2.0445124716553287,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s3_2.wav"
+    }
+   ]
+  },
+  {
+   "key": "twist",
+   "start": 52.39333333333334,
+   "dur": 10.497528344671203,
+   "sents": [
+    {
+     "text": "Para crear el dibujo, el herrero retuerce la barra como una soga.",
+     "start": 0.45,
+     "dur": 3.1883673469387754,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s4_0.wav"
+    },
+    {
+     "text": "Y la vuelve a aplanar. Cada giro cambia el patrón.",
+     "start": 3.8183673469387758,
+     "dur": 2.755918367346939,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s4_1.wav"
+    },
+    {
+     "text": "Es como una huella digital... no hay dos iguales.",
+     "start": 6.7542857142857144,
+     "dur": 3.1932426303854875,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s4_2.wav"
+    }
+   ]
+  },
+  {
+   "key": "quench",
+   "start": 62.89086167800454,
+   "dur": 11.367981859410431,
+   "sents": [
+    {
+     "text": "Luego se afila, y llega el momento más peligroso: el temple.",
+     "start": 0.45,
+     "dur": 4.630793650793651,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s5_0.wav"
+    },
+    {
+     "text": "Se calienta... y se enfría de golpe, en agua.",
+     "start": 5.260793650793651,
+     "dur": 2.935328798185941,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s5_1.wav"
+    },
+    {
+     "text": "Si algo falla... la hoja se rompe.",
+     "start": 8.376122448979592,
+     "dur": 2.441859410430839,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s5_2.wav"
+    }
+   ]
+  },
+  {
+   "key": "acid",
+   "start": 74.25884353741498,
+   "dur": 12.779637188208618,
+   "sents": [
+    {
+     "text": "Y ahora... el momento mágico.",
+     "start": 0.45,
+     "dur": 2.427482993197279,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s6_0.wav"
+    },
+    {
+     "text": "La hoja se baña en un ácido suave. El acero blando se oscurece primero...",
+     "start": 3.0574829931972793,
+     "dur": 3.539342403628118,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s6_1.wav"
+    },
+    {
+     "text": "¡y de pronto aparece el dibujo! Ondas, ríos, un mapa dentro del metal.",
+     "start": 6.776825396825398,
+     "dur": 5.45281179138322,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s6_2.wav"
+    }
+   ]
+  },
+  {
+   "key": "end",
+   "start": 87.0384807256236,
+   "dur": 19.697551020408163,
+   "sents": [
+    {
+     "text": "¿Y el mito? Las espadas originales venían de un acero llamado wootz, en la India, y esa técnica se perdió.",
+     "start": 0.45,
+     "dur": 6.024149659863945,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s7_0.wav"
+    },
+    {
+     "text": "Las de hoy imitan su aspecto, y son excelentes. Pero la leyenda de que cortan cualquier cosa... es exagerada.",
+     "start": 6.654149659863945,
+     "dur": 6.503492063492064,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s7_1.wav"
+    },
+    {
+     "text": "Comenta: ¿alguna vez viste una de verdad? Si te gustó, dale like.",
+     "start": 13.337641723356008,
+     "dur": 3.60702947845805,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s7_2.wav"
+    },
+    {
+     "text": "Y sígueme para más historias increíbles.",
+     "start": 17.124671201814056,
+     "dur": 2.022879818594104,
+     "wav": "/tmp/claude-0/s/265203206470/scratchpad/damasco/aud/s7_3.wav"
+    }
+   ]
+  }
+ ],
+ "total": 106.73603174603176
+}
