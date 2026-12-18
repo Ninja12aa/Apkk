@@ -1,0 +1,151 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>Colibri.App</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net10.0-android36.0</TargetFramework>
+    <TargetPlatformMinVersion>29.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="Colibri.App.appsettings.json" />
+    <Compile Remove="Colibri.App.MauiProgram.cs" />
+    <EmbeddedResource Include="Colibri.App.appsettings.json" LogicalName="Colibri.App.appsettings.json" />
+    <EmbeddedResource Include="Colibri.App.MauiProgram.cs" LogicalName="Colibri.App.MauiProgram.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.Maui.Controls">
+      <HintPath>named/Microsoft.Maui.Controls.dll</HintPath>
+    </Reference>
+    <Reference Include="Colibri.Models">
+      <HintPath>named/Colibri.Models.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Maui.Graphics">
+      <HintPath>named/Microsoft.Maui.Graphics.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Maui">
+      <HintPath>named/Microsoft.Maui.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Maui.Controls.Xaml">
+      <HintPath>named/Microsoft.Maui.Controls.Xaml.dll</HintPath>
+    </Reference>
+    <Reference Include="Broxel.Firebase.Models">
+      <HintPath>named/Broxel.Firebase.Models.dll</HintPath>
+    </Reference>
+    <Reference Include="Mono.Android">
+      <HintPath>named/Mono.Android.dll</HintPath>
+    </Reference>
+    <Reference Include="Broxel.Firebase.CloudMessaging.Maui">
+      <HintPath>named/Broxel.Firebase.CloudMessaging.Maui.dll</HintPath>
+    </Reference>
+    <Reference Include="Xamarin.AndroidX.Core">
+      <HintPath>named/Xamarin.AndroidX.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Maui.Essentials">
+      <HintPath>named/Microsoft.Maui.Essentials.dll</HintPath>
+    </Reference>
+    <Reference Include="_Microsoft.Android.Resource.Designer">
+      <HintPath>named/_Microsoft.Android.Resource.Designer.dll</HintPath>
+    </Reference>
+    <Reference Include="CommunityToolkit.Mvvm">
+      <HintPath>named/CommunityToolkit.Mvvm.dll</HintPath>
+    </Reference>
+    <Reference Include="CommunityToolkit.Maui.Core">
+      <HintPath>named/CommunityToolkit.Maui.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Colibri.ClientRest">
+      <HintPath>named/Colibri.ClientRest.dll</HintPath>
+    </Reference>
+    <Reference Include="Java.Interop">
+      <HintPath>named/Java.Interop.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>named/Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="SQLite-net">
+      <HintPath>named/SQLite-net.dll</HintPath>
+    </Reference>
+    <Reference Include="Dynatrace.MAUI.Abstraction">
+      <HintPath>named/Dynatrace.MAUI.Abstraction.dll</HintPath>
+    </Reference>
+    <Reference Include="Polly">
+      <HintPath>named/Polly.dll</HintPath>
+    </Reference>
+    <Reference Include="CommunityToolkit.Maui">
+      <HintPath>named/CommunityToolkit.Maui.dll</HintPath>
+    </Reference>
+    <Reference Include="FFImageLoading.Maui">
+      <HintPath>named/FFImageLoading.Maui.dll</HintPath>
+    </Reference>
+    <Reference Include="Xamarin.AndroidX.AppCompat">
+      <HintPath>named/Xamarin.AndroidX.AppCompat.dll</HintPath>
+    </Reference>
+    <Reference Include="IdentityModel">
+      <HintPath>named/IdentityModel.dll</HintPath>
+    </Reference>
+    <Reference Include="Polly.Core">
+      <HintPath>named/Polly.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="System.IdentityModel.Tokens.Jwt">
+      <HintPath>named/System.IdentityModel.Tokens.Jwt.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Protocols">
+      <HintPath>named/Microsoft.IdentityModel.Protocols.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect">
+      <HintPath>named/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Tokens">
+      <HintPath>named/Microsoft.IdentityModel.Tokens.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.SignalR.Client.Core">
+      <HintPath>named/Microsoft.AspNetCore.SignalR.Client.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.Http.Connections.Client">
+      <HintPath>named/Microsoft.AspNetCore.Http.Connections.Client.dll</HintPath>
+    </Reference>
+    <Reference Include="Broxel.Firebase.Analytics">
+      <HintPath>named/Broxel.Firebase.Analytics.dll</HintPath>
+    </Reference>
+    <Reference Include="Plugin.Maui.Biometric">
+      <HintPath>named/Plugin.Maui.Biometric.dll</HintPath>
+    </Reference>
+    <Reference Include="Plugin.Firebase.Crashlytics">
+      <HintPath>named/Plugin.Firebase.Crashlytics.dll</HintPath>
+    </Reference>
+    <Reference Include="Controls.UserDialogs.Maui">
+      <HintPath>named/Controls.UserDialogs.Maui.dll</HintPath>
+    </Reference>
+    <Reference Include="Broxel.Firebase.Maui">
+      <HintPath>named/Broxel.Firebase.Maui.dll</HintPath>
+    </Reference>
+    <Reference Include="Polly.Extensions.Http">
+      <HintPath>named/Polly.Extensions.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Http.Polly">
+      <HintPath>named/Microsoft.Extensions.Http.Polly.dll</HintPath>
+    </Reference>
+    <Reference Include="The49.Maui.BottomSheet">
+      <HintPath>named/The49.Maui.BottomSheet.dll</HintPath>
+    </Reference>
+    <Reference Include="Dynatrace.MAUI.Android">
+      <HintPath>named/Dynatrace.MAUI.Android.dll</HintPath>
+    </Reference>
+    <Reference Include="Dynatrace.MAUI.Native">
+      <HintPath>named/Dynatrace.MAUI.Native.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.SignalR.Client">
+      <HintPath>named/Microsoft.AspNetCore.SignalR.Client.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Maui.Controls">
+      <HintPath>named/Microsoft.Maui.Controls.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

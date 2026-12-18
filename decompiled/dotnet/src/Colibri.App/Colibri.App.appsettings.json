@@ -1,0 +1,126 @@
+﻿{
+    "ColibriConfig": {
+        "BaseUrl": "https://tengo.tengovales.com",
+        "Token": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3RlbmdvdmFsZXMuY29tIiwiZW52IjoicHJvZCIsImFwcCI6Im1vYmlsZSIsImV4cCI6IjE4MDIwMTQwNzEiLCJpYXQiOiIxNzA2Mjk2NDg0IiwianRpIjoiRTQ0RTU3ODktMjdGRS00NzZGLUFCNUQtNjBENTVEMzBGNzVGIn0.83-DUHgHf62sHYkcmFGtC8Ki5ayQx_2-oZ-AAbGvacI",
+        "TyC": "https://tengovales.com/legales/",
+        "Help": "https://tengovales.com/faqs/",
+        "IdApp": "2",
+        "SourceIntercom": "ttps://cuenta.tengovales.com/ayuda/chat",
+        "WebPortalUrl": "https://cuenta.tengovales.com/",
+        "Environment": "",
+        "AppName": "Tengo! By Broxel",
+        "AffiliatedBusinessesUrl": "https://tengovales.com/aceptacion-productos/",
+        "FaqsUrl": "https://tengovales.com/faqs/producto/",
+        "ActiveLog": "False"
+    },
+    "CryptographySecurity": {
+        "AesKey": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+        "AesIv": "4f8d2a1b9c3e7h6j"
+    },
+    "SignalRConfig": {
+        "Host": "https://messagingserver.tengovales.com/messaging-server?device-token=",
+        "Token": ""
+    },
+    "Onboarding": "https://registerboom.tengovales.com/Modular/Enrolamiento/Pre/00000000-0000-0000-0000-000000000000/b208d882-bcad-4bde-b3fa-b8d2b8ae4af6/dc07ff2c-ad80-43f2-a228-e1d5732c32a5/es#",
+    "OnboardingByProduct": {
+        "OnbByProdK285": "https://registerboom.mujeresbienestar.com/Modular/Enrolamiento/Pre/00000000-0000-0000-0000-000000000000/00DCFC27-12E5-4FBA-8CD3-4E1E45258A8D/4e07e2e1-5683-4362-b5b9-1393f2c9b396/es#",
+        "OnbByProdK191": "https://registerboom.jovenesconbienestar.com/Modular/Enrolamiento/Pre/00000000-0000-0000-0000-000000000000/3002d1ef-d515-4b95-97e4-3564164fec4f/a2dd144d-7a14-400e-b10d-b59844293ade/es#",
+        "OnbByProdK277": "https://registerboom.tengovales.com/Modular/Enrolamiento/Pre/00000000-0000-0000-0000-000000000000/b208d882-bcad-4bde-b3fa-b8d2b8ae4af6/dc07ff2c-ad80-43f2-a228-e1d5732c32a5/es#",
+        "OnbByProdBxlPay": "https://boom.broxel.com/Register/Modular/Enrolamiento/Pre/00000000-0000-0000-0000-000000000000/d3a8f065-de5d-45f5-937b-30e3edaeb5c5/1c8877dd-bde1-4ab8-a1a7-79abb5b78f56/es#index",
+        "OnbByProdUSA": "https://broxel.com/us/registrotarjetasus/",
+        "LandingBxlPay": "https://broxel.com/"
+    },
+    "OnboardingUpdateData": "",
+    "SSOConfig": {
+        "LoginV2": {
+            "Address": "https://sso.tengovales.com/InternalIdentity/connect/token",
+            "ClientId": "TengoApp",
+            "ClientSecret": "12fffc23-42c0-faeb-aa7a-b5b5c941806c",
+            "Scope": "openid profile email skoruba_identity_admin_api Transfer-api offline_access",
+            "GrantType": "password"
+        },
+        "TransferCardToCard": {
+            "GrantType": "refresh_token"
+        },
+        "RecoverPassword": "https://sso.tengovales.com/InternalIdentity/Account/ForgotPassword?app=VGVuZ29XZWI",
+        "UrlSSO": "https://sso.tengovales.com/InternalIdentity",
+        "InternalBienestarApiSSO": "https://sso.tengovales.com/InternalBienestarApiSSO/api/",
+        "TokenClient": {
+            "Address": "https://sso.tengovales.com/InternalIdentity/connect/token",
+            "ClientId": "CardUser",
+            "ClientSecret": "edd1c7b6-6e48-e5e6-24b9-286f44c97233",
+            "Scope": "CardComponent-Api",
+            "UserName": "T3ngoMovil.app@tengo.com",
+            "UserSecret": "OgMGduFK+4WHR",
+            "CustomParamsByAppForToken": {
+                "CustomApp": "TengoApp"
+            }
+        },
+        "SecureComponents": "https://rsccrdex.tengovales.com/securecomponents/"
+    },
+    "OnboardingServices": {
+        "ManagerBoom": {
+            "BaseUrl": "https://managerboom.tengovales.com",
+            "GetOTP": "Onboarding/Services/Generate/OTP",
+            "ValidateOTP": "Onboarding/Services/Validate/OTP",
+            "AttemptOTP": 3,
+            "DefaultLada": "+52"
+        }
+    },
+    "ClarificationConfig": {
+        "BackOfficeServ": {
+            "BaseUrl": "https://backofficeserv.broxel.com/",
+            "SendClarification": "CallLog/ServiceNow/SaveCall",
+            "GetTipification": "CallLog/ServiceNow/GetClarificationsTipification"
+        },
+        "ChannelInput": 10,
+        "ValidateDuplicateCharge": {
+            "Balance": "True",
+            "Description": "True",
+            "Title": "False",
+            "Date": "True",
+            "Hours": 6
+        },
+        "MinToUpdCatClarificationType": 30,
+        "ReplacementCost": "$150.00 MXN",
+        "ResolutionDaysForClarification": "30 días hábiles."
+    },
+    "AppStatus": {
+        "Url": "https://status.broxel.net//status",
+        "IdApp": "23"
+    },
+    "FFChangeStatusCardOn": "True",
+    "FFChangeNipOn": "True",
+    "FFAddCardOn": "True",
+    "FFDetailCardOn": "True",
+    "FFUpdateEmailOn": "False",
+    "FFUpdatePhoneOn": "False",
+    "FFLastDateUpdateBalanceOn": "True",
+    "FFChatIntercomOn": "True",
+    "FFTransferC2COn": "True",
+    "MinutesToNextUpdateSettings": 3,
+    "FFAppSettingsOn": "True",
+    "FFRetriesBalance": 3,
+    "FFConfirmOrUpdateData": "False",
+    "ConfigLocal": {
+        "KeySS": "PruebaKeySS",
+        "KeyDB": "PruebaKeyDB",
+        "FirebaseTokenDevice": "FirebaseTokenDevice"
+    },
+    "Assets": {
+        "UrlRepository": "https://bo-repositorio.broxel.cloud/images/colibri/cards",
+        "Extension": ".png"
+    },
+    "AppStoreConfig": {
+        "PlayStoreUrl": "market://details?id=",
+        "AppleAppId": "6471626293",
+        "AppleStoreUrl": "itms-apps://apps.apple.com/app/id"
+    },
+    "BroxelFirebase": {
+        "NotificationsBackendUrl": "https://fincloud.broxel.io/pushnotifications",
+        "ApiKey": "JsHA8lIDG2p9cFzRDJ8tAbAlPt4RID4NSq6zRvE01xPyn5A0"
+    },
+    "DefaultSettingsByKey": {
+        "WildCardTitle": "Adicionales:"
+    }
+}

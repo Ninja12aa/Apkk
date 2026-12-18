@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Broxel.Firebase.Maui</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net9.0-android35.0</TargetFramework>
+    <TargetPlatformMinVersion>21.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="Microsoft.Maui.Controls">
+      <HintPath>named/Microsoft.Maui.Controls.dll</HintPath>
+    </Reference>
+    <Reference Include="Broxel.Firebase.Models">
+      <HintPath>named/Broxel.Firebase.Models.dll</HintPath>
+    </Reference>
+    <Reference Include="Broxel.Firebase.CloudMessaging.Maui">
+      <HintPath>named/Broxel.Firebase.CloudMessaging.Maui.dll</HintPath>
+    </Reference>
+    <Reference Include="Broxel.Firebase.Api">
+      <HintPath>named/Broxel.Firebase.Api.dll</HintPath>
+    </Reference>
+    <Reference Include="Mono.Android">
+      <HintPath>named/Mono.Android.dll</HintPath>
+    </Reference>
+    <Reference Include="Xamarin.Firebase.Common">
+      <HintPath>named/Xamarin.Firebase.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Maui">
+      <HintPath>named/Microsoft.Maui.dll</HintPath>
+    </Reference>
+    <Reference Include="Broxel.Firebase.Analytics">
+      <HintPath>named/Broxel.Firebase.Analytics.dll</HintPath>
+    </Reference>
+    <Reference Include="Plugin.Firebase.Crashlytics">
+      <HintPath>named/Plugin.Firebase.Crashlytics.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Maui.Essentials">
+      <HintPath>named/Microsoft.Maui.Essentials.dll</HintPath>
+    </Reference>
+    <Reference Include="_Microsoft.Android.Resource.Designer">
+      <HintPath>named/_Microsoft.Android.Resource.Designer.dll</HintPath>
+    </Reference>
+    <Reference Include="Xamarin.Firebase.Crashlytics">
+      <HintPath>named/Xamarin.Firebase.Crashlytics.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions">
+      <HintPath>named/Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>
