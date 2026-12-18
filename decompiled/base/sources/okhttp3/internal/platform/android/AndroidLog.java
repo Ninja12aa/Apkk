@@ -1,0 +1,104 @@
+package okhttp3.internal.platform.android;
+
+import android.util.Log;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import kotlin.collections.MapsKt;
+import kotlin.jvm.internal.Intrinsics;
+import kotlin.text.StringsKt;
+import okhttp3.OkHttpClient;
+import okhttp3.internal.concurrent.TaskRunner;
+import okhttp3.internal.http2.Http2;
+
+/* compiled from: AndroidLog.kt */
+/* loaded from: classes2.dex */
+public final class AndroidLog {
+    public static final AndroidLog INSTANCE = new AndroidLog();
+    private static final CopyOnWriteArraySet configuredLoggers = new CopyOnWriteArraySet();
+    private static final Map knownLoggers;
+
+    private AndroidLog() {
+    }
+
+    static {
+        LinkedHashMap linkedHashMap = new LinkedHashMap();
+        Package r2 = OkHttpClient.class.getPackage();
+        String name = r2 != null ? r2.getName() : null;
+        if (name != null) {
+            linkedHashMap.put(name, "OkHttp");
+        }
+        String name2 = OkHttpClient.class.getName();
+        Intrinsics.checkNotNullExpressionValue(name2, "OkHttpClient::class.java.name");
+        linkedHashMap.put(name2, "okhttp.OkHttpClient");
+        String name3 = Http2.class.getName();
+        Intrinsics.checkNotNullExpressionValue(name3, "Http2::class.java.name");
+        linkedHashMap.put(name3, "okhttp.Http2");
+        String name4 = TaskRunner.class.getName();
+        Intrinsics.checkNotNullExpressionValue(name4, "TaskRunner::class.java.name");
+        linkedHashMap.put(name4, "okhttp.TaskRunner");
+        linkedHashMap.put("okhttp3.mockwebserver.MockWebServer", "okhttp.MockWebServer");
+        knownLoggers = MapsKt.toMap(linkedHashMap);
+    }
+
+    public final void androidLog$okhttp(String loggerName, int i, String message, Throwable th) {
+        int min;
+        Intrinsics.checkNotNullParameter(loggerName, "loggerName");
+        Intrinsics.checkNotNullParameter(message, "message");
+        String loggerTag = loggerTag(loggerName);
+        if (Log.isLoggable(loggerTag, i)) {
+            if (th != null) {
+                message = message + '\n' + Log.getStackTraceString(th);
+            }
+            String str = message;
+            int length = str.length();
+            int i2 = 0;
+            while (i2 < length) {
+                int indexOf$default = StringsKt.indexOf$default((CharSequence) str, '\n', i2, false, 4, (Object) null);
+                if (indexOf$default == -1) {
+                    indexOf$default = length;
+                }
+                while (true) {
+                    min = Math.min(indexOf$default, i2 + 4000);
+                    String substring = str.substring(i2, min);
+                    Intrinsics.checkNotNullExpressionValue(substring, "this as java.lang.String…ing(startIndex, endIndex)");
+                    Log.println(i, loggerTag, substring);
+                    if (min >= indexOf$default) {
+                        break;
+                    } else {
+                        i2 = min;
+                    }
+                }
+                i2 = min + 1;
+            }
+        }
+    }
+
+    private final String loggerTag(String str) {
+        String str2 = (String) knownLoggers.get(str);
+        return str2 == null ? StringsKt.take(str, 23) : str2;
+    }
+
+    public final void enable() {
+        for (Map.Entry entry : knownLoggers.entrySet()) {
+            enableLogging((String) entry.getKey(), (String) entry.getValue());
+        }
+    }
+
+    private final void enableLogging(String str, String str2) {
+        Level level;
+        Logger logger = Logger.getLogger(str);
+        if (configuredLoggers.add(logger)) {
+            logger.setUseParentHandlers(false);
+            if (Log.isLoggable(str2, 3)) {
+                level = Level.FINE;
+            } else {
+                level = Log.isLoggable(str2, 4) ? Level.INFO : Level.WARNING;
+            }
+            logger.setLevel(level);
+            logger.addHandler(AndroidLogHandler.INSTANCE);
+        }
+    }
+}

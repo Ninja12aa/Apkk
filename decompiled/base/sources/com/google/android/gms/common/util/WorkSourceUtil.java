@@ -1,0 +1,220 @@
+package com.google.android.gms.common.util;
+
+import android.content.Context;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.os.Process;
+import android.os.WorkSource;
+import android.util.Log;
+import androidx.core.content.ContextCompat;
+import com.google.android.gms.common.wrappers.Wrappers;
+import java.lang.reflect.Method;
+
+/* compiled from: com.google.android.gms:play-services-basement@@18.2.0 */
+/* loaded from: classes.dex */
+public abstract class WorkSourceUtil {
+    private static final int zza;
+    private static final Method zzb;
+    private static final Method zzc;
+    private static final Method zzd;
+    private static final Method zze;
+    private static final Method zzf;
+    private static final Method zzg;
+    private static final Method zzh;
+    private static final Method zzi;
+    private static Boolean zzj;
+
+    /* JADX WARN: Can't wrap try/catch for region: R(26:1|2|3|4|(22:55|56|7|8|9|10|11|12|13|(13:47|48|16|(10:42|43|19|(7:37|38|22|(7:28|29|30|31|32|25|26)|24|25|26)|21|22|(0)|24|25|26)|18|19|(0)|21|22|(0)|24|25|26)|15|16|(0)|18|19|(0)|21|22|(0)|24|25|26)|6|7|8|9|10|11|12|13|(0)|15|16|(0)|18|19|(0)|21|22|(0)|24|25|26) */
+    /* JADX WARN: Code restructure failed: missing block: B:52:0x0042, code lost:
+    
+        r0 = null;
+     */
+    /* JADX WARN: Code restructure failed: missing block: B:54:0x0034, code lost:
+    
+        r0 = null;
+     */
+    /* JADX WARN: Removed duplicated region for block: B:28:0x0097 A[EXC_TOP_SPLITTER, SYNTHETIC] */
+    /* JADX WARN: Removed duplicated region for block: B:37:0x0077 A[EXC_TOP_SPLITTER, SYNTHETIC] */
+    /* JADX WARN: Removed duplicated region for block: B:42:0x0061 A[EXC_TOP_SPLITTER, SYNTHETIC] */
+    /* JADX WARN: Removed duplicated region for block: B:47:0x004b A[EXC_TOP_SPLITTER, SYNTHETIC] */
+    static {
+        Method method;
+        Method method2;
+        Method method3;
+        Method method4;
+        Method method5;
+        Method method6;
+        Class cls = Integer.TYPE;
+        zza = Process.myUid();
+        try {
+            method = WorkSource.class.getMethod("add", cls);
+        } catch (Exception unused) {
+            method = null;
+        }
+        zzb = method;
+        if (PlatformVersion.isAtLeastJellyBeanMR2()) {
+            try {
+                method2 = WorkSource.class.getMethod("add", cls, String.class);
+            } catch (Exception unused2) {
+            }
+            zzc = method2;
+            Method method7 = WorkSource.class.getMethod("size", null);
+            zzd = method7;
+            Method method8 = WorkSource.class.getMethod("get", cls);
+            zze = method8;
+            if (PlatformVersion.isAtLeastJellyBeanMR2()) {
+                try {
+                    method3 = WorkSource.class.getMethod("getName", cls);
+                } catch (Exception unused3) {
+                }
+                zzf = method3;
+                if (PlatformVersion.isAtLeastP()) {
+                    try {
+                        method4 = WorkSource.class.getMethod("createWorkChain", null);
+                    } catch (Exception e) {
+                        Log.w("WorkSourceUtil", "Missing WorkChain API createWorkChain", e);
+                    }
+                    zzg = method4;
+                    if (PlatformVersion.isAtLeastP()) {
+                        try {
+                            method5 = Class.forName("android.os.WorkSource$WorkChain").getMethod("addNode", cls, String.class);
+                        } catch (Exception e2) {
+                            Log.w("WorkSourceUtil", "Missing WorkChain class", e2);
+                        }
+                        zzh = method5;
+                        if (PlatformVersion.isAtLeastP()) {
+                            try {
+                                method6 = WorkSource.class.getMethod("isEmpty", null);
+                                try {
+                                    method6.setAccessible(true);
+                                } catch (Exception unused4) {
+                                }
+                            } catch (Exception unused5) {
+                            }
+                            zzi = method6;
+                            zzj = null;
+                        }
+                        method6 = null;
+                        zzi = method6;
+                        zzj = null;
+                    }
+                    method5 = null;
+                    zzh = method5;
+                    if (PlatformVersion.isAtLeastP()) {
+                    }
+                    method6 = null;
+                    zzi = method6;
+                    zzj = null;
+                }
+                method4 = null;
+                zzg = method4;
+                if (PlatformVersion.isAtLeastP()) {
+                }
+                method5 = null;
+                zzh = method5;
+                if (PlatformVersion.isAtLeastP()) {
+                }
+                method6 = null;
+                zzi = method6;
+                zzj = null;
+            }
+            method3 = null;
+            zzf = method3;
+            if (PlatformVersion.isAtLeastP()) {
+            }
+            method4 = null;
+            zzg = method4;
+            if (PlatformVersion.isAtLeastP()) {
+            }
+            method5 = null;
+            zzh = method5;
+            if (PlatformVersion.isAtLeastP()) {
+            }
+            method6 = null;
+            zzi = method6;
+            zzj = null;
+        }
+        method2 = null;
+        zzc = method2;
+        Method method72 = WorkSource.class.getMethod("size", null);
+        zzd = method72;
+        Method method82 = WorkSource.class.getMethod("get", cls);
+        zze = method82;
+        if (PlatformVersion.isAtLeastJellyBeanMR2()) {
+        }
+        method3 = null;
+        zzf = method3;
+        if (PlatformVersion.isAtLeastP()) {
+        }
+        method4 = null;
+        zzg = method4;
+        if (PlatformVersion.isAtLeastP()) {
+        }
+        method5 = null;
+        zzh = method5;
+        if (PlatformVersion.isAtLeastP()) {
+        }
+        method6 = null;
+        zzi = method6;
+        zzj = null;
+    }
+
+    public static void add(WorkSource workSource, int i, String str) {
+        Method method = zzc;
+        if (method == null) {
+            Method method2 = zzb;
+            if (method2 != null) {
+                try {
+                    method2.invoke(workSource, Integer.valueOf(i));
+                    return;
+                } catch (Exception e) {
+                    Log.wtf("WorkSourceUtil", "Unable to assign blame through WorkSource", e);
+                    return;
+                }
+            }
+            return;
+        }
+        if (str == null) {
+            str = "";
+        }
+        try {
+            method.invoke(workSource, Integer.valueOf(i), str);
+        } catch (Exception e2) {
+            Log.wtf("WorkSourceUtil", "Unable to assign blame through WorkSource", e2);
+        }
+    }
+
+    public static WorkSource fromPackage(Context context, String str) {
+        if (context != null && context.getPackageManager() != null && str != null) {
+            try {
+                ApplicationInfo applicationInfo = Wrappers.packageManager(context).getApplicationInfo(str, 0);
+                if (applicationInfo == null) {
+                    Log.e("WorkSourceUtil", "Could not get applicationInfo from package: ".concat(str));
+                    return null;
+                }
+                int i = applicationInfo.uid;
+                WorkSource workSource = new WorkSource();
+                add(workSource, i, str);
+                return workSource;
+            } catch (PackageManager.NameNotFoundException unused) {
+                Log.e("WorkSourceUtil", "Could not find package: ".concat(str));
+            }
+        }
+        return null;
+    }
+
+    public static synchronized boolean hasWorkSourcePermission(Context context) {
+        synchronized (WorkSourceUtil.class) {
+            Boolean bool = zzj;
+            if (bool != null) {
+                return bool.booleanValue();
+            }
+            if (context == null) {
+                return false;
+            }
+            boolean z = ContextCompat.checkSelfPermission(context, "android.permission.UPDATE_DEVICE_STATS") == 0;
+            zzj = Boolean.valueOf(z);
+            return z;
+        }
+    }
+}

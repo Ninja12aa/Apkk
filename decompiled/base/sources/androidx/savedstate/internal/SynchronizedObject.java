@@ -1,0 +1,6 @@
+package androidx.savedstate.internal;
+
+/* compiled from: SynchronizedObject.jvm.kt */
+/* loaded from: classes.dex */
+public final class SynchronizedObject {
+}

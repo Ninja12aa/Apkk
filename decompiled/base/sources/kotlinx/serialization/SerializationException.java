@@ -1,0 +1,9 @@
+package kotlinx.serialization;
+
+/* compiled from: SerializationExceptions.kt */
+/* loaded from: classes2.dex */
+public class SerializationException extends IllegalArgumentException {
+    public SerializationException(String str) {
+        super(str);
+    }
+}
