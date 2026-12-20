@@ -373,8 +373,6 @@ fun AutoScreen() {
         var tri by remember { mutableStateOf(Store.tapTriple) }
         var sens by remember { mutableFloatStateOf(Store.tapSens.toFloat()) }
         var onlyHp by remember { mutableStateOf(Store.tapOnlyHp) }
-        var screenOff by remember { mutableStateOf(Store.tapScreenOff) }
-        var ignoreOn by remember { mutableStateOf(Store.tapIgnoreScreenOn) }
         val tapInfo by Hub.tapInfo.collectAsState()
         fun reload() { if (Store.serviceEnabled) FxService.send(ctx, FxService.A_RELOAD) }
         SwitchRow("Activar gestos de toque (doble / triple)", tapOn) { tapOn = it; Store.tapOn = it; reload() }
@@ -386,11 +384,10 @@ fun AutoScreen() {
             }
             OutlinedButton(onClick = { reload() }) { Text("Aplicar sensibilidad") }
             SwitchRow("Solo con auriculares conectados", onlyHp) { onlyHp = it; Store.tapOnlyHp = it }
-            SwitchRow("Ignorar mientras la pantalla está encendida", ignoreOn) { ignoreOn = it; Store.tapIgnoreScreenOn = it }
-            SwitchRow("Funcionar con pantalla apagada (gasta más batería)", screenOff) { screenOff = it; Store.tapScreenOff = it; reload() }
             Text(tapInfo, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-            Text("Da dos golpecitos secos en la parte trasera o el lateral del móvil. Si no responde, sube la sensibilidad; " +
-                "si salta al manipularlo, bájala. Funciona también con el móvil en la mano: un toque solo cuenta si destaca claramente de la vibración del momento. Si aún salta al usarlo, baja la sensibilidad o activa «Ignorar con pantalla encendida».",
+            Text("Solo funciona con la pantalla APAGADA y con el móvil en el bolsillo (sensor de proximidad tapado) o quieto, " +
+                "por ejemplo sobre una mesa. Con la pantalla encendida o moviéndolo en la mano se ignora. " +
+                "Da dos golpecitos secos; si no responde, sube la sensibilidad. Mantiene la CPU activa con la pantalla apagada, así que gasta algo de batería.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
         }
 

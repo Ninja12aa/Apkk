@@ -17,6 +17,9 @@ import android.location.LocationManager
 import android.media.AudioManager
 import android.media.audiofx.AudioEffect
 import android.os.Build
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.IBinder
 import android.os.PowerManager
@@ -62,6 +65,8 @@ class FxService : Service() {
     private val known = HashSet<String>()         // dispositivos conectados que ya procesamos
     private val lowBatNotified = HashSet<String>()
     private var taps: TapDetector? = null
+    private var near = false
+    private var proxListener: SensorEventListener? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onBind(i: Intent?): IBinder? = null
@@ -105,8 +110,9 @@ class FxService : Service() {
     override fun onDestroy() {
         try { unregisterReceiver(rx) } catch (_: Exception) {}
         try { unregisterReceiver(vendorRx) } catch (_: Exception) {}
+        try { unregisterReceiver(screenRx) } catch (_: Exception) {}
         sleepJob?.cancel()
-        taps?.stop(); wakeLock?.let { if (it.isHeld) it.release() }
+        stopTaps()
         fx.releaseAll()
         scope.cancel()
         Hub.fxStatus.value = "Servicio detenido"
@@ -131,6 +137,9 @@ class FxService : Service() {
             addCategory(BluetoothHeadset.VENDOR_SPECIFIC_HEADSET_EVENT_COMPANY_ID_CATEGORY + ".76")
         }
         ContextCompat.registerReceiver(this, vendorRx, v, ContextCompat.RECEIVER_EXPORTED)
+        ContextCompat.registerReceiver(this, screenRx,
+            IntentFilter().apply { addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON) },
+            ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     private fun dev(i: Intent): BluetoothDevice? =
@@ -250,27 +259,59 @@ class FxService : Service() {
 
     // ---------------------------------------------------------------- gestos de toque
 
+    /** Los gestos solo escuchan con la pantalla APAGADA (ver screenRx). */
     private fun applyTaps() {
-        taps?.stop(); taps = null
-        wakeLock?.let { if (it.isHeld) it.release() }; wakeLock = null
+        stopTaps()
         if (!Store.tapOn) { Hub.tapInfo.value = "Desactivado"; return }
-        val d = TapDetector(getSystemService(SensorManager::class.java)) { n -> onGesture(n) }
+        if (getSystemService(PowerManager::class.java).isInteractive) {
+            Hub.tapInfo.value = "Pantalla encendida: gestos en pausa (solo funcionan con la pantalla apagada)"
+        } else startTaps()
+    }
+
+    private fun stopTaps() {
+        taps?.stop(); taps = null
+        proxListener?.let { getSystemService(SensorManager::class.java).unregisterListener(it) }
+        proxListener = null; near = false
+        wakeLock?.let { if (it.isHeld) it.release() }; wakeLock = null
+    }
+
+    private fun startTaps() {
+        val sm = getSystemService(SensorManager::class.java)
+        val d = TapDetector(sm) { n -> onGesture(n) }
         d.threshold = 12f - Store.tapSens
         d.wantTriple = Store.tapTriple != "NONE"
-        d.quiet = 3f + 0.3f * Store.tapSens
+        d.quiet = 0.5f + 0.15f * Store.tapSens
+        d.quietPocket = 3f + 0.3f * Store.tapSens
         d.ratio = 7f - 0.4f * Store.tapSens
+        d.pocket = { near }
         if (!d.start()) { Hub.tapInfo.value = "Este teléfono no tiene acelerómetro"; return }
         taps = d
-        Hub.tapInfo.value = "Escuchando toques…"
-        if (Store.tapScreenOff) {
-            wakeLock = getSystemService(PowerManager::class.java)
-                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "btcontrol:taps").also { it.acquire() }
+        sm.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.let { s ->
+            val l = object : SensorEventListener {
+                override fun onSensorChanged(e: SensorEvent) { near = e.values[0] < minOf(5f, s.maximumRange) }
+                override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+            }
+            sm.registerListener(l, s, SensorManager.SENSOR_DELAY_NORMAL)
+            proxListener = l
+        }
+        // Necesario para que el acelerómetro siga entregando datos con la pantalla apagada
+        wakeLock = getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "btcontrol:taps").also { it.acquire() }
+        Hub.tapInfo.value = "Pantalla apagada: escuchando toques (bolsillo o móvil quieto)…"
+    }
+
+    private val screenRx = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            if (!Store.tapOn) return
+            stopTaps()
+            if (i.action == Intent.ACTION_SCREEN_OFF) startTaps()
+            else Hub.tapInfo.value = "Pantalla encendida: gestos en pausa (solo funcionan con la pantalla apagada)"
         }
     }
 
     private fun onGesture(n: Int) {
         if (Store.tapOnlyHp && Hub.devices.value.none { it.connected }) return
-        if (Store.tapIgnoreScreenOn && getSystemService(PowerManager::class.java).isInteractive) return
+        if (getSystemService(PowerManager::class.java).isInteractive) return // seguridad: solo con pantalla apagada
         val action = if (n == 2) Store.tapDouble else Store.tapTriple
         if (action == "NONE") return
         Hub.tapInfo.value = (if (n == 2) "Doble" else "Triple") + " toque → " + TapActions.label(action)

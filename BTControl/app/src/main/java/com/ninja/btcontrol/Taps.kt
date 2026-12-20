@@ -16,7 +16,9 @@ import kotlin.math.sqrt
 class TapDetector(private val sm: SensorManager, private val onGesture: (Int) -> Unit) : SensorEventListener {
     var threshold = 6f          // m/s² de salto entre muestras
     var wantTriple = false      // si no hay acción de triple toque, el doble se dispara al instante
-    var quiet = 4f              // movimiento de fondo máximo (m/s²): descarta caminar/correr/agitar
+    var quiet = 1.2f            // movimiento máximo (m/s²) con el móvil fuera del bolsillo: debe estar quieto
+    var quietPocket = 4f        // movimiento máximo en el bolsillo (el cuerpo se mueve y la tela amortigua)
+    var pocket: () -> Boolean = { false }   // true si el sensor de proximidad está tapado
     var ratio = 5f              // el golpe debe superar N veces la vibración de fondo (permite usarlo en la mano)
 
     private val handler = Handler(Looper.getMainLooper())
@@ -64,7 +66,8 @@ class TapDetector(private val sm: SensorManager, private val onGesture: (Int) ->
         val isSpike = jerk > threshold && t - lastSpikeMs >= 90
         if (isSpike) {
             lastSpikeMs = t
-            if (motion <= quiet && jerk >= ratio * bg) onTap(t)   // el golpe destaca claramente del fondo
+            val limit = if (pocket()) quietPocket else quiet
+            if (motion <= limit && jerk >= ratio * bg) onTap(t)   // quieto o en bolsillo, y el golpe destaca del fondo
             else {                                  // se confunde con el movimiento: es manipulación
                 count = 0; handler.removeCallbacksAndMessages(null)
                 if (t - lastRejectMs > 500) Hub.tapInfo.value = "Ignorado: no destaca del movimiento (golpe %.1f, fondo %.1f)".format(jerk, bg)
