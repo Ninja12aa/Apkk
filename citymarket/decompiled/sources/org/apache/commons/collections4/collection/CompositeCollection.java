@@ -1,0 +1,222 @@
+package org.apache.commons.collections4.collection;
+
+import java.io.Serializable;
+import java.lang.reflect.Array;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
+import org.apache.commons.collections4.iterators.EmptyIterator;
+import org.apache.commons.collections4.iterators.IteratorChain;
+import org.apache.commons.collections4.list.UnmodifiableList;
+
+/* loaded from: classes3.dex */
+public class CompositeCollection<E> implements Collection<E>, Serializable {
+    private static final long serialVersionUID = 8417515734108306801L;
+    private final List<Collection<E>> all = new ArrayList();
+    private CollectionMutator<E> mutator;
+
+    public interface CollectionMutator<E> extends Serializable {
+        boolean add(CompositeCollection<E> compositeCollection, List<Collection<E>> list, E e10);
+
+        boolean addAll(CompositeCollection<E> compositeCollection, List<Collection<E>> list, Collection<? extends E> collection);
+
+        boolean remove(CompositeCollection<E> compositeCollection, List<Collection<E>> list, Object obj);
+    }
+
+    public CompositeCollection() {
+    }
+
+    @Override // java.util.Collection
+    public boolean add(E e10) {
+        CollectionMutator<E> collectionMutator = this.mutator;
+        if (collectionMutator != null) {
+            return collectionMutator.add(this, this.all, e10);
+        }
+        throw new UnsupportedOperationException("add() is not supported on CompositeCollection without a CollectionMutator strategy");
+    }
+
+    @Override // java.util.Collection
+    public boolean addAll(Collection<? extends E> collection) {
+        CollectionMutator<E> collectionMutator = this.mutator;
+        if (collectionMutator != null) {
+            return collectionMutator.addAll(this, this.all, collection);
+        }
+        throw new UnsupportedOperationException("addAll() is not supported on CompositeCollection without a CollectionMutator strategy");
+    }
+
+    public void addComposited(Collection<E> collection) {
+        this.all.add(collection);
+    }
+
+    @Override // java.util.Collection
+    public void clear() {
+        Iterator<Collection<E>> it = this.all.iterator();
+        while (it.hasNext()) {
+            it.next().clear();
+        }
+    }
+
+    @Override // java.util.Collection
+    public boolean contains(Object obj) {
+        Iterator<Collection<E>> it = this.all.iterator();
+        while (it.hasNext()) {
+            if (it.next().contains(obj)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override // java.util.Collection
+    public boolean containsAll(Collection<?> collection) {
+        Iterator<?> it = collection.iterator();
+        while (it.hasNext()) {
+            if (!contains(it.next())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public List<Collection<E>> getCollections() {
+        return UnmodifiableList.unmodifiableList(this.all);
+    }
+
+    protected CollectionMutator<E> getMutator() {
+        return this.mutator;
+    }
+
+    @Override // java.util.Collection
+    public boolean isEmpty() {
+        Iterator<Collection<E>> it = this.all.iterator();
+        while (it.hasNext()) {
+            if (!it.next().isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override // java.util.Collection, java.lang.Iterable
+    public Iterator<E> iterator() {
+        if (this.all.isEmpty()) {
+            return EmptyIterator.emptyIterator();
+        }
+        IteratorChain iteratorChain = new IteratorChain();
+        Iterator<Collection<E>> it = this.all.iterator();
+        while (it.hasNext()) {
+            iteratorChain.addIterator(it.next().iterator());
+        }
+        return iteratorChain;
+    }
+
+    @Override // java.util.Collection
+    public boolean remove(Object obj) {
+        CollectionMutator<E> collectionMutator = this.mutator;
+        if (collectionMutator != null) {
+            return collectionMutator.remove(this, this.all, obj);
+        }
+        throw new UnsupportedOperationException("remove() is not supported on CompositeCollection without a CollectionMutator strategy");
+    }
+
+    @Override // java.util.Collection
+    public boolean removeAll(Collection<?> collection) {
+        boolean z10 = false;
+        if (collection.size() == 0) {
+            return false;
+        }
+        Iterator<Collection<E>> it = this.all.iterator();
+        while (it.hasNext()) {
+            z10 |= it.next().removeAll(collection);
+        }
+        return z10;
+    }
+
+    public void removeComposited(Collection<E> collection) {
+        this.all.remove(collection);
+    }
+
+    @Override // java.util.Collection
+    public boolean retainAll(Collection<?> collection) {
+        Iterator<Collection<E>> it = this.all.iterator();
+        boolean z10 = false;
+        while (it.hasNext()) {
+            z10 |= it.next().retainAll(collection);
+        }
+        return z10;
+    }
+
+    public void setMutator(CollectionMutator<E> collectionMutator) {
+        this.mutator = collectionMutator;
+    }
+
+    @Override // java.util.Collection
+    public int size() {
+        Iterator<Collection<E>> it = this.all.iterator();
+        int i10 = 0;
+        while (it.hasNext()) {
+            i10 += it.next().size();
+        }
+        return i10;
+    }
+
+    @Override // java.util.Collection
+    public Object[] toArray() {
+        Object[] objArr = new Object[size()];
+        Iterator<E> it = iterator();
+        int i10 = 0;
+        while (it.hasNext()) {
+            objArr[i10] = it.next();
+            i10++;
+        }
+        return objArr;
+    }
+
+    public Collection<E> toCollection() {
+        return new ArrayList(this);
+    }
+
+    public CompositeCollection(Collection<E> collection) {
+        addComposited(collection);
+    }
+
+    public void addComposited(Collection<E> collection, Collection<E> collection2) {
+        this.all.add(collection);
+        this.all.add(collection2);
+    }
+
+    @Override // java.util.Collection
+    public <T> T[] toArray(T[] tArr) {
+        int size = size();
+        if (tArr.length < size) {
+            tArr = (T[]) ((Object[]) Array.newInstance(tArr.getClass().getComponentType(), size));
+        }
+        Iterator<Collection<E>> it = this.all.iterator();
+        int i10 = 0;
+        while (it.hasNext()) {
+            Iterator<E> it2 = it.next().iterator();
+            while (it2.hasNext()) {
+                tArr[i10] = it2.next();
+                i10++;
+            }
+        }
+        if (tArr.length > size) {
+            tArr[size] = null;
+        }
+        return tArr;
+    }
+
+    public CompositeCollection(Collection<E> collection, Collection<E> collection2) {
+        addComposited(collection, collection2);
+    }
+
+    public void addComposited(Collection<E>... collectionArr) {
+        this.all.addAll(Arrays.asList(collectionArr));
+    }
+
+    public CompositeCollection(Collection<E>... collectionArr) {
+        addComposited(collectionArr);
+    }
+}

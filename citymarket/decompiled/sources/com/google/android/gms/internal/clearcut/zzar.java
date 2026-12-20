@@ -1,0 +1,14 @@
+package com.google.android.gms.internal.clearcut;
+
+import com.google.android.gms.internal.clearcut.zzap;
+
+/* loaded from: classes.dex */
+final class zzar implements zzck<zzap.zza.zzb> {
+    zzar() {
+    }
+
+    @Override // com.google.android.gms.internal.clearcut.zzck
+    public final /* synthetic */ zzap.zza.zzb zzb(int i10) {
+        return zzap.zza.zzb.zze(i10);
+    }
+}

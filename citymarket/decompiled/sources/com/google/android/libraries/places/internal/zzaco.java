@@ -1,0 +1,10 @@
+package com.google.android.libraries.places.internal;
+
+/* loaded from: classes2.dex */
+final class zzaco {
+    private zzaco() {
+    }
+
+    /* synthetic */ zzaco(zzacn zzacnVar) {
+    }
+}

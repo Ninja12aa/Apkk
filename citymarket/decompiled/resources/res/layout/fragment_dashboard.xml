@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.genexus.android.core.controls.GxLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:id="@+id/DashBoardMainLinearLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <ImageView
+        android:id="@+id/DashBoardHeaderImage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scaleType="fitXY"/>
+    <GridView
+        android:gravity="center"
+        android:id="@+id/DashBoardGridView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:horizontalSpacing="10dp"
+        android:verticalSpacing="10dp"
+        android:columnWidth="130dp"
+        android:numColumns="auto_fit"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"/>
+    <ListView
+        android:gravity="center"
+        android:id="@+id/DashBoardListView"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+</com.genexus.android.core.controls.GxLinearLayout>

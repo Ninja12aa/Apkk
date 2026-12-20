@@ -1,0 +1,11 @@
+{ 
+    "Resources" : [ { 
+        "Language" : "Spanish",
+        "Theme" : "AndroidLaComer",
+        "ResourceFile" : "Images_Spanish_AndroidLaComer.json"
+    }, { 
+        "Language" : "English",
+        "Theme" : "AndroidLaComer",
+        "ResourceFile" : "Images_English_AndroidLaComer.json"
+    } ]
+}

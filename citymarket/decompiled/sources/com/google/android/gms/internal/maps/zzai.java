@@ -1,0 +1,32 @@
+package com.google.android.gms.internal.maps;
+
+import android.os.IBinder;
+import android.os.IInterface;
+import android.os.Parcel;
+import com.google.android.gms.maps.model.Tile;
+
+/* loaded from: classes.dex */
+public abstract class zzai extends zzb implements zzaj {
+    public zzai() {
+        super("com.google.android.gms.maps.model.internal.ITileProviderDelegate");
+    }
+
+    public static zzaj zzc(IBinder iBinder) {
+        if (iBinder == null) {
+            return null;
+        }
+        IInterface queryLocalInterface = iBinder.queryLocalInterface("com.google.android.gms.maps.model.internal.ITileProviderDelegate");
+        return queryLocalInterface instanceof zzaj ? (zzaj) queryLocalInterface : new zzah(iBinder);
+    }
+
+    @Override // com.google.android.gms.internal.maps.zzb
+    protected final boolean zza(int i10, Parcel parcel, Parcel parcel2, int i11) {
+        if (i10 != 1) {
+            return false;
+        }
+        Tile zzb = zzb(parcel.readInt(), parcel.readInt(), parcel.readInt());
+        parcel2.writeNoException();
+        zzc.zze(parcel2, zzb);
+        return true;
+    }
+}

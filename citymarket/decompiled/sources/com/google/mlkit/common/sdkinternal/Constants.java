@@ -1,0 +1,28 @@
+package com.google.mlkit.common.sdkinternal;
+
+import androidx.annotation.RecentlyNonNull;
+import com.google.android.gms.common.annotation.KeepForSdk;
+
+@KeepForSdk
+/* loaded from: classes2.dex */
+public class Constants {
+
+    @RecentlyNonNull
+    @KeepForSdk
+    public static final String AUTOML_IMAGE_LABELING_LABELS_FILE_NAME = "labels.txt";
+
+    @RecentlyNonNull
+    @KeepForSdk
+    public static final String AUTOML_IMAGE_LABELING_MANIFEST_JSON_FILE_NAME = "manifest.json";
+
+    @RecentlyNonNull
+    @KeepForSdk
+    public static final String AUTOML_IMAGE_LABELING_MODEL_TYPE = "IMAGE_LABELING";
+
+    @RecentlyNonNull
+    @KeepForSdk
+    public static final String MODEL_FILE_NAME = "model.tflite";
+
+    private Constants() {
+    }
+}

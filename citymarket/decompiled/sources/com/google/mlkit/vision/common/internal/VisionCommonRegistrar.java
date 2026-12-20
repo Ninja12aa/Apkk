@@ -1,0 +1,22 @@
+package com.google.mlkit.vision.common.internal;
+
+import androidx.annotation.RecentlyNonNull;
+import com.google.android.gms.common.annotation.KeepForSdk;
+import com.google.android.gms.internal.mlkit_vision_common.zzp;
+import com.google.firebase.components.Component;
+import com.google.firebase.components.ComponentRegistrar;
+import com.google.firebase.components.Dependency;
+import com.google.mlkit.vision.common.internal.MultiFlavorDetectorCreator;
+import java.util.List;
+
+@KeepForSdk
+/* loaded from: classes2.dex */
+public class VisionCommonRegistrar implements ComponentRegistrar {
+    public static final /* synthetic */ int zza = 0;
+
+    @Override // com.google.firebase.components.ComponentRegistrar
+    @RecentlyNonNull
+    public final List<Component<?>> getComponents() {
+        return zzp.zzg(Component.builder(MultiFlavorDetectorCreator.class).add(Dependency.setOf(MultiFlavorDetectorCreator.Registration.class)).factory(zzd.zza).build());
+    }
+}

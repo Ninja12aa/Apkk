@@ -1,0 +1,40 @@
+package com.lacomerapp;
+
+/* loaded from: classes3.dex */
+final class i extends m6.e implements m6.q {
+    i() {
+    }
+
+    @Override // m6.m
+    public m6.b[] a() {
+        return new m6.b[]{new m6.k("P00DB2", "SELECT [ServicioId], [ServicioBaseURL], [ServicioHost], [ServicioName], [ServicioPort], [ServicioSecure], [ServicioTimeOut] FROM [Servicios] WHERE [ServicioId] = ? ORDER BY [ServicioId] ", false, 16, false, this, 1, 1, true)};
+    }
+
+    @Override // m6.q
+    public void b(int i10, m6.o oVar, Object[] objArr) {
+        if (i10 != 0) {
+            return;
+        }
+        ((String[]) objArr[0])[0] = oVar.g(1);
+        ((String[]) objArr[1])[0] = oVar.g(2);
+        ((boolean[]) objArr[2])[0] = oVar.wasNull();
+        ((String[]) objArr[3])[0] = oVar.g(3);
+        ((boolean[]) objArr[4])[0] = oVar.wasNull();
+        ((String[]) objArr[5])[0] = oVar.g(4);
+        ((boolean[]) objArr[6])[0] = oVar.wasNull();
+        ((int[]) objArr[7])[0] = oVar.getInt(5);
+        ((boolean[]) objArr[8])[0] = oVar.wasNull();
+        ((byte[]) objArr[9])[0] = oVar.getByte(6);
+        ((boolean[]) objArr[10])[0] = oVar.wasNull();
+        ((short[]) objArr[11])[0] = oVar.getShort(7);
+        ((boolean[]) objArr[12])[0] = oVar.wasNull();
+    }
+
+    @Override // m6.q
+    public void f(int i10, m6.p pVar, Object[] objArr) {
+        if (i10 != 0) {
+            return;
+        }
+        pVar.i(1, (String) objArr[0], 40, false);
+    }
+}

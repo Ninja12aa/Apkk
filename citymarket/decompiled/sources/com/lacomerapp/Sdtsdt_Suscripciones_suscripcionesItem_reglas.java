@@ -1,0 +1,264 @@
+package com.lacomerapp;
+
+import com.genexus.android.websockets.WebSocketClient;
+import h2.d0;
+import h2.f0;
+import h2.u0;
+import java.math.BigDecimal;
+import java.util.HashMap;
+
+/* loaded from: classes3.dex */
+public final class Sdtsdt_Suscripciones_suscripcionesItem_reglas extends com.genexus.xml.c {
+
+    /* renamed from: l, reason: collision with root package name */
+    private static HashMap f16804l = new HashMap();
+
+    /* renamed from: a, reason: collision with root package name */
+    protected byte f16805a;
+
+    /* renamed from: b, reason: collision with root package name */
+    protected byte f16806b;
+
+    /* renamed from: c, reason: collision with root package name */
+    protected short f16807c;
+
+    /* renamed from: d, reason: collision with root package name */
+    protected short f16808d;
+
+    /* renamed from: e, reason: collision with root package name */
+    protected short f16809e;
+
+    /* renamed from: f, reason: collision with root package name */
+    protected BigDecimal f16810f;
+
+    /* renamed from: g, reason: collision with root package name */
+    protected String f16811g;
+
+    /* renamed from: h, reason: collision with root package name */
+    protected boolean f16812h;
+
+    /* renamed from: i, reason: collision with root package name */
+    protected boolean f16813i;
+
+    /* renamed from: j, reason: collision with root package name */
+    protected boolean f16814j;
+
+    /* renamed from: k, reason: collision with root package name */
+    protected Sdtsdt_Suscripciones_suscripcionesItem_reglas_acumuladoMensual f16815k;
+
+    public Sdtsdt_Suscripciones_suscripcionesItem_reglas() {
+        this(new u0(Sdtsdt_Suscripciones_suscripcionesItem_reglas.class));
+    }
+
+    @Override // com.genexus.xml.c
+    public String getJsonMap(String str) {
+        return (String) f16804l.get(str);
+    }
+
+    public Sdtsdt_Suscripciones_suscripcionesItem_reglas_acumuladoMensual getgxTv_Sdtsdt_Suscripciones_suscripcionesItem_reglas_Acumuladomensual() {
+        if (this.f16815k == null) {
+            this.f16815k = new Sdtsdt_Suscripciones_suscripcionesItem_reglas_acumuladoMensual(this.remoteHandle, this.context);
+        }
+        this.f16806b = (byte) 0;
+        this.f16805a = (byte) 0;
+        return this.f16815k;
+    }
+
+    public boolean getgxTv_Sdtsdt_Suscripciones_suscripcionesItem_reglas_Acumuladomensual_IsNull() {
+        return this.f16815k == null;
+    }
+
+    public byte getgxTv_Sdtsdt_Suscripciones_suscripcionesItem_reglas_Acumuladomensual_N() {
+        return this.f16806b;
+    }
+
+    public short getgxTv_Sdtsdt_Suscripciones_suscripcionesItem_reglas_Maxpedidosmes() {
+        return this.f16807c;
+    }
+
+    public BigDecimal getgxTv_Sdtsdt_Suscripciones_suscripcionesItem_reglas_Montominimopedido() {
+        return this.f16810f;
+    }
+
+    public boolean getgxTv_Sdtsdt_Suscripciones_suscripcionesItem_reglas_Requieremonedero() {
+        return this.f16812h;
+    }
+
+    public long getnumericvalue(String str) {
+        if (d0.notNumeric(str)) {
+            this.f16814j = true;
+        }
+        return d0.lval(str);
+    }
+
+    @Override // com.genexus.xml.c
+    public void initialize() {
+        this.f16805a = (byte) 1;
+        this.f16806b = (byte) 1;
+        this.f16810f = h2.k.f28513a;
+        this.f16811g = "";
+    }
+
+    @Override // com.genexus.xml.c
+    public short readxml(com.genexus.xml.j jVar, String str) {
+        this.f16814j = false;
+        this.f16811g = jVar.i0();
+        if (jVar.g0() != 0) {
+            return (short) 1;
+        }
+        short t02 = jVar.t0();
+        this.f16809e = (short) 0;
+        while (true) {
+            if ((d0.strcmp(jVar.i0(), this.f16811g) != 0 || jVar.k0() == 1) && t02 > 0) {
+                this.f16808d = (short) 0;
+                this.f16813i = false;
+                if (d0.strcmp2(jVar.h0(), "requiereMonedero")) {
+                    this.f16812h = d0.strcmp(jVar.m0(), "true") == 0 || d0.strcmp(jVar.m0(), WebSocketClient.PROPERTY_STATUS_VALUE_CONNECTED) == 0;
+                    this.f16813i = true;
+                    if (t02 > 0) {
+                        this.f16808d = (short) 1;
+                    }
+                    t02 = jVar.t0();
+                }
+                if (d0.strcmp2(jVar.h0(), "acumuladoMensual")) {
+                    if (this.f16815k == null) {
+                        this.f16815k = new Sdtsdt_Suscripciones_suscripcionesItem_reglas_acumuladoMensual(this.remoteHandle, this.context);
+                    }
+                    short readxml = this.f16815k.readxml(jVar, "acumuladoMensual");
+                    this.f16813i = true;
+                    if (readxml > 0) {
+                        this.f16808d = (short) 1;
+                    }
+                    t02 = jVar.t0();
+                }
+                if (d0.strcmp2(jVar.h0(), "maxPedidosMes")) {
+                    this.f16807c = (short) getnumericvalue(jVar.m0());
+                    this.f16813i = true;
+                    if (t02 > 0) {
+                        this.f16808d = (short) 1;
+                    }
+                    t02 = jVar.t0();
+                }
+                if (d0.strcmp2(jVar.h0(), "montoMinimoPedido")) {
+                    this.f16810f = h2.k.f(jVar.m0());
+                    this.f16813i = true;
+                    if (t02 > 0) {
+                        this.f16808d = (short) 1;
+                    }
+                    t02 = jVar.t0();
+                }
+                if (!this.f16813i) {
+                    this.f16808d = (short) 1;
+                    t02 = jVar.t0();
+                }
+                this.f16809e = (short) (this.f16809e + 1);
+                if (this.f16808d == 0 || this.f16814j) {
+                    StringBuilder sb2 = new StringBuilder();
+                    f0 f0Var = this.context.f30175b;
+                    sb2.append(f0Var.f28486n);
+                    sb2.append("Error reading ");
+                    sb2.append(this.f16811g);
+                    sb2.append(d0.newLine());
+                    f0Var.f28486n = sb2.toString();
+                    StringBuilder sb3 = new StringBuilder();
+                    f0 f0Var2 = this.context.f30175b;
+                    sb3.append(f0Var2.f28486n);
+                    sb3.append("Message: ");
+                    sb3.append(jVar.v0());
+                    f0Var2.f28486n = sb3.toString();
+                    t02 = (short) (this.f16809e * (-1));
+                }
+            }
+        }
+        return t02;
+    }
+
+    public void setgxTv_Sdtsdt_Suscripciones_suscripcionesItem_reglas_Acumuladomensual(Sdtsdt_Suscripciones_suscripcionesItem_reglas_acumuladoMensual sdtsdt_Suscripciones_suscripcionesItem_reglas_acumuladoMensual) {
+        this.f16806b = (byte) 0;
+        this.f16805a = (byte) 0;
+        this.f16815k = sdtsdt_Suscripciones_suscripcionesItem_reglas_acumuladoMensual;
+    }
+
+    public void setgxTv_Sdtsdt_Suscripciones_suscripcionesItem_reglas_Acumuladomensual_SetNull() {
+        this.f16806b = (byte) 1;
+        this.f16815k = null;
+    }
+
+    public void setgxTv_Sdtsdt_Suscripciones_suscripcionesItem_reglas_Maxpedidosmes(short s10) {
+        this.f16805a = (byte) 0;
+        this.f16807c = s10;
+    }
+
+    public void setgxTv_Sdtsdt_Suscripciones_suscripcionesItem_reglas_Montominimopedido(BigDecimal bigDecimal) {
+        this.f16805a = (byte) 0;
+        this.f16810f = bigDecimal;
+    }
+
+    public void setgxTv_Sdtsdt_Suscripciones_suscripcionesItem_reglas_Requieremonedero(boolean z10) {
+        this.f16805a = (byte) 0;
+        this.f16812h = z10;
+    }
+
+    @Override // com.genexus.xml.c
+    public void tojson() {
+        tojson(true);
+    }
+
+    public void writexml(com.genexus.xml.k kVar, String str, String str2) {
+        writexml(kVar, str, str2, true);
+    }
+
+    public Sdtsdt_Suscripciones_suscripcionesItem_reglas(int i10, u0 u0Var) {
+        super(i10, u0Var, "Sdtsdt_Suscripciones_suscripcionesItem_reglas");
+        this.f16815k = null;
+    }
+
+    public void tojson(boolean z10) {
+        tojson(z10, true);
+    }
+
+    @Override // com.genexus.xml.c
+    public void writexml(com.genexus.xml.k kVar, String str, String str2, boolean z10) {
+        if (d0.strcmp("", str) == 0) {
+            str = "sdt_Suscripciones.suscripcionesItem.reglas";
+        }
+        kVar.y(str);
+        if (d0.strcmp(d0.left(str2, 10), "[*:nosend]") != 0) {
+            kVar.p("xmlns", str2);
+        } else {
+            str2 = d0.right(str2, d0.len(str2) - 10);
+        }
+        kVar.s("requiereMonedero", d0.booltostr(this.f16812h));
+        if (d0.strcmp(str2, "LaComerApp_PerfHorario") != 0) {
+            kVar.p("xmlns", "LaComerApp_PerfHorario");
+        }
+        if (this.f16815k != null) {
+            this.f16815k.writexml(kVar, "acumuladoMensual", d0.strcmp(str2, "LaComerApp_PerfHorario") == 0 ? "[*:nosend]LaComerApp_PerfHorario" : "LaComerApp_PerfHorario");
+        }
+        kVar.s("maxPedidosMes", d0.trim(d0.str(this.f16807c, 4, 0)));
+        if (d0.strcmp(str2, "LaComerApp_PerfHorario") != 0) {
+            kVar.p("xmlns", "LaComerApp_PerfHorario");
+        }
+        kVar.s("montoMinimoPedido", d0.trim(d0.strNoRound(this.f16810f, 10, 2)));
+        if (d0.strcmp(str2, "LaComerApp_PerfHorario") != 0) {
+            kVar.p("xmlns", "LaComerApp_PerfHorario");
+        }
+        kVar.t();
+    }
+
+    public Sdtsdt_Suscripciones_suscripcionesItem_reglas(u0 u0Var) {
+        super(u0Var, "Sdtsdt_Suscripciones_suscripcionesItem_reglas");
+        this.f16815k = null;
+    }
+
+    @Override // com.genexus.xml.c
+    public void tojson(boolean z10, boolean z11) {
+        AddObjectProperty("requiereMonedero", Boolean.valueOf(this.f16812h), false, false);
+        Sdtsdt_Suscripciones_suscripcionesItem_reglas_acumuladoMensual sdtsdt_Suscripciones_suscripcionesItem_reglas_acumuladoMensual = this.f16815k;
+        if (sdtsdt_Suscripciones_suscripcionesItem_reglas_acumuladoMensual != null) {
+            AddObjectProperty("acumuladoMensual", sdtsdt_Suscripciones_suscripcionesItem_reglas_acumuladoMensual, false, false);
+        }
+        AddObjectProperty("maxPedidosMes", Short.valueOf(this.f16807c), false, false);
+        AddObjectProperty("montoMinimoPedido", this.f16810f, false, false);
+    }
+}

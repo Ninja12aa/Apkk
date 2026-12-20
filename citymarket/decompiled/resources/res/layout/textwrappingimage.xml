@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout
+        android:orientation="horizontal"
+        android:id="@+id/linerLayoutMain"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <com.genexus.android.core.controls.GxImageViewStatic
+            android:id="@+id/textImage"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginEnd="2dp"/>
+        <LinearLayout
+            android:orientation="vertical"
+            android:id="@+id/linearLayoutTexts"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+            <com.genexus.android.core.controls.GxTextView
+                android:gravity="top"
+                android:id="@+id/textTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:layout_marginTop="1dp"
+                android:text=""
+                android:singleLine="false"
+                android:layout_weight="1"/>
+            <com.genexus.android.core.controls.GxTextView
+                android:layout_gravity="bottom"
+                android:id="@+id/textSubTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=""/>
+        </LinearLayout>
+    </LinearLayout>
+</merge>

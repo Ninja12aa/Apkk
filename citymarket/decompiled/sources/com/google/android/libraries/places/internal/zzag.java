@@ -1,0 +1,24 @@
+package com.google.android.libraries.places.internal;
+
+/* loaded from: classes2.dex */
+public final class zzag extends zzadh implements zzaes {
+    /* JADX WARN: Illegal instructions before constructor call */
+    /*
+        Code decompiled incorrectly, please refer to instructions dump.
+    */
+    private zzag() {
+        super(r0);
+        zzah zzahVar;
+        zzahVar = zzah.zzb;
+    }
+
+    /* JADX WARN: Illegal instructions before constructor call */
+    /*
+        Code decompiled incorrectly, please refer to instructions dump.
+    */
+    /* synthetic */ zzag(zzaf zzafVar) {
+        super(r1);
+        zzah zzahVar;
+        zzahVar = zzah.zzb;
+    }
+}

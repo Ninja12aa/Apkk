@@ -1,0 +1,4 @@
+{
+
+"GxObject":{"ObjectType":"BusinessComponent","Name":"BACK_TC_PROPIEDAD","idConnectivitySupport":"idInherit","Structure":{"Levels":[{"Name":"Dvback_tc_propiedad","ParentLevel":"","LevelName":"BACK_TC_PROPIEDAD","Description":"BACK_TC_PROPIEDAD","Attributes":[{"Name":"ID_PROPIEDAD","Caption":"ID_PROPIEDAD","default":"","IsKey":"true","ReadOnly":"false","AttributeType":"svchar","Description":"ID_PROPIEDAD","Length":"25","Decimals":"0","Signed":"false","AllowDBNulls":"false","InternalName":"ID_PROPIEDAD","InputPicture":"","Type":"xs:string"},{"Name":"VALOR","Caption":"VALOR","default":"","IsKey":"false","ReadOnly":"false","AttributeType":"svchar","Description":"VALOR","Length":"255","Decimals":"0","Signed":"false","AllowDBNulls":"false","InternalName":"VALOR","DescriptionAtt":"true","InputPicture":"","Type":"xs:string"}]}]},"Relations":{"ManyToOne":{"references":[]}}}
+}
