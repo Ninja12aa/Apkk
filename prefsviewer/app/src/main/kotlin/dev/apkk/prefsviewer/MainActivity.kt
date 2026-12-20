@@ -66,7 +66,7 @@ class MainActivity : Activity() {
                     mode = PrefsReader.modeFor(this, a.pkg, a.dataDir)
                     val files = PrefsReader.listFiles(this, a.pkg, a.dataDir, mode)
                     val msg = if (mode == Mode.NONE)
-                        "Sin acceso: ${a.pkg} no incluye PrefsDebugProvider y el dispositivo no tiene root"
+                        "Sin acceso (sin root): agrega PrefsDebugProvider al build debug de ${a.pkg} (ver snippets/) y reinstálala; authority esperada: ${PrefsReader.authority(a.pkg)}"
                     else "${a.label} · acceso: $mode · ${files.size} archivos"
                     runOnUiThread { level = 1; show(files.map { it to "" }, msg) }
                 }
