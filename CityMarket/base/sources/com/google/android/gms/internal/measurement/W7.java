@@ -1,0 +1,13 @@
+package com.google.android.gms.internal.measurement;
+
+/* JADX INFO: compiled from: com.google.android.gms:play-services-measurement@@24.0.0 */
+/* JADX INFO: loaded from: classes.dex */
+public final class W7 extends J1 implements InterfaceC1823q2 {
+    private W7() {
+        throw null;
+    }
+
+    public /* synthetic */ W7(byte[] bArr) {
+        super(X7.zzg);
+    }
+}

@@ -1,0 +1,24 @@
+package J5;
+
+/* JADX INFO: compiled from: com.google.mlkit:vision-common@@17.3.0 */
+/* JADX INFO: loaded from: classes.dex */
+public final class Y1 implements G7.d {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public static final Y1 f3511a = new Y1();
+
+    static {
+        G7.c.b bVar = new G7.c.b("identifiedLanguage");
+        C0704d c0704d = new C0704d();
+        c0704d.f3536a = 1;
+        Dc.a.n(c0704d, bVar);
+    }
+
+    private Y1() {
+    }
+
+    @Override // G7.a
+    public final /* bridge */ /* synthetic */ void encode(Object obj, G7.e eVar) {
+        throw null;
+    }
+}

@@ -1,0 +1,157 @@
+package J5;
+
+/* JADX INFO: compiled from: com.google.mlkit:vision-common@@17.3.0 */
+/* JADX INFO: loaded from: classes.dex */
+public final class H2 implements H7.a {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public static final H2 f3460a = new H2();
+
+    private H2() {
+    }
+
+    @Override // H7.a
+    public final void configure(H7.b bVar) {
+        bVar.registerEncoder(C0841y3.class, C0792q1.f3678a);
+        bVar.registerEncoder(D4.class, C0828w2.f3761a);
+        bVar.registerEncoder(C0847z3.class, C0797r1.f3733a);
+        bVar.registerEncoder(D3.class, C0809t1.f3748a);
+        bVar.registerEncoder(B3.class, C0803s1.f3744a);
+        bVar.registerEncoder(C3.class, C0815u1.f3754a);
+        bVar.registerEncoder(C0694b3.class, S0.f3492a);
+        bVar.registerEncoder(C0687a3.class, R0.f3489a);
+        bVar.registerEncoder(C0782o3.class, C0748j1.f3572a);
+        bVar.registerEncoder(C0830w4.class, C0781o2.f3624a);
+        bVar.registerEncoder(Z2.class, Q0.f3487a);
+        bVar.registerEncoder(Y2.class, P0.f3485a);
+        bVar.registerEncoder(M3.class, F1.f3449a);
+        bVar.registerEncoder(X4.class, C0706d1.f3539a);
+        bVar.registerEncoder(C0764l3.class, C0727g1.f3552a);
+        bVar.registerEncoder(C0750j3.class, C0699c1.f3534a);
+        bVar.registerEncoder(N3.class, G1.f3455a);
+        bVar.registerEncoder(C0812t4.class, C0763l2.f3595a);
+        bVar.registerEncoder(C0818u4.class, C0769m2.f3603a);
+        bVar.registerEncoder(C0806s4.class, C0756k2.f3581a);
+        bVar.registerEncoder(H3.class, A1.f3398a);
+        bVar.registerEncoder(W4.class, C0838y0.f3790a);
+        bVar.registerEncoder(I3.class, B1.f3416a);
+        bVar.registerEncoder(V3.class, O1.f3484a);
+        bVar.registerEncoder(Y3.class, R1.f3490a);
+        bVar.registerEncoder(X3.class, Q1.f3488a);
+        bVar.registerEncoder(W3.class, P1.f3486a);
+        bVar.registerEncoder(C0744i4.class, C0686a2.f3517a);
+        bVar.registerEncoder(C0751j4.class, C0693b2.f3526a);
+        bVar.registerEncoder(C0765l4.class, C0707d2.f3540a);
+        bVar.registerEncoder(C0758k4.class, C0700c2.f3535a);
+        bVar.registerEncoder(G3.class, C0845z1.f3798a);
+        bVar.registerEncoder(C0771m4.class, C0714e2.f3544a);
+        bVar.registerEncoder(C0777n4.class, C0721f2.f3550a);
+        bVar.registerEncoder(C0783o4.class, C0728g2.f3553a);
+        bVar.registerEncoder(C0789p4.class, C0735h2.f3557a);
+        bVar.registerEncoder(C0800r4.class, C0742i2.f3569a);
+        bVar.registerEncoder(C0795q4.class, C0749j2.f3573a);
+        bVar.registerEncoder(C0737h4.class, W1.f3505a);
+        bVar.registerEncoder(C0817u3.class, C0780o1.f3623a);
+        bVar.registerEncoder(C0723f4.class, Y1.f3511a);
+        bVar.registerEncoder(C0716e4.class, X1.f3508a);
+        bVar.registerEncoder(C0730g4.class, Z1.f3514a);
+        bVar.registerEncoder(C0824v4.class, C0775n2.f3610a);
+        bVar.registerEncoder(J4.class, D2.f3429a);
+        bVar.registerEncoder(N2.class, E0.f3444a);
+        bVar.registerEncoder(L2.class, C0.f3421a);
+        bVar.registerEncoder(K2.class, B0.f3415a);
+        bVar.registerEncoder(M2.class, D0.f3427a);
+        bVar.registerEncoder(P2.class, G0.f3454a);
+        bVar.registerEncoder(O2.class, F0.f3448a);
+        bVar.registerEncoder(Q2.class, H0.f3458a);
+        bVar.registerEncoder(R2.class, I0.f3464a);
+        bVar.registerEncoder(S2.class, J0.f3468a);
+        bVar.registerEncoder(T2.class, K0.f3473a);
+        bVar.registerEncoder(U2.class, L0.f3477a);
+        bVar.registerEncoder(O.class, C0814u0.f3753a);
+        bVar.registerEncoder(Q.class, C0826w0.f3759a);
+        bVar.registerEncoder(P.class, C0820v0.f3756a);
+        bVar.registerEncoder(C0805s3.class, C0768m1.f3602a);
+        bVar.registerEncoder(C0701c3.class, T0.f3495a);
+        bVar.registerEncoder(C0784p.class, T.f3494a);
+        bVar.registerEncoder(C0778o.class, U.f3497a);
+        bVar.registerEncoder(C0736h3.class, Z0.f3513a);
+        bVar.registerEncoder(r.class, V.f3500a);
+        bVar.registerEncoder(C0790q.class, W.f3503a);
+        bVar.registerEncoder(C0831x.class, C0698c0.f3533a);
+        bVar.registerEncoder(C0825w.class, C0705d0.f3538a);
+        bVar.registerEncoder(C0807t.class, X.f3506a);
+        bVar.registerEncoder(C0801s.class, Y.f3509a);
+        bVar.registerEncoder(D.class, C0740i0.f3567a);
+        bVar.registerEncoder(C.class, C0747j0.f3571a);
+        bVar.registerEncoder(H.class, C0767m0.f3601a);
+        bVar.registerEncoder(G.class, C0773n0.f3608a);
+        bVar.registerEncoder(N.class, C0802s0.f3743a);
+        bVar.registerEncoder(M.class, C0808t0.f3747a);
+        bVar.registerEncoder(J.class, C0779o0.f3622a);
+        bVar.registerEncoder(I.class, C0785p0.f3627a);
+        bVar.registerEncoder(L.class, C0791q0.f3638a);
+        bVar.registerEncoder(K.class, C0796r0.f3732a);
+        bVar.registerEncoder(R4.class, C0798r2.f3734a);
+        bVar.registerEncoder(K4.class, U0.f3498a);
+        bVar.registerEncoder(O4.class, C0839y1.f3791a);
+        bVar.registerEncoder(N4.class, C0833x1.f3781a);
+        bVar.registerEncoder(L4.class, C0713e1.f3543a);
+        bVar.registerEncoder(Q4.class, C0793q2.f3730a);
+        bVar.registerEncoder(P4.class, C0787p2.f3629a);
+        bVar.registerEncoder(S4.class, C0804s2.f3745a);
+        bVar.registerEncoder(M4.class, C0755k1.f3580a);
+        bVar.registerEncoder(V4.class, F2.f3450a);
+        bVar.registerEncoder(U4.class, G2.f3456a);
+        bVar.registerEncoder(T4.class, E2.f3446a);
+        bVar.registerEncoder(C0836x4.class, C0810t2.f3749a);
+        bVar.registerEncoder(C0799r3.class, C0762l1.f3587a);
+        bVar.registerEncoder(C0823v3.class, C0786p1.f3628a);
+        bVar.registerEncoder(J2.class, C0844z0.f3797a);
+        bVar.registerEncoder(C0770m3.class, C0734h1.f3556a);
+        bVar.registerEncoder(C0811t3.class, C0774n1.f3609a);
+        bVar.registerEncoder(C0743i3.class, C0685a1.f3516a);
+        bVar.registerEncoder(C0715e3.class, W0.f3504a);
+        bVar.registerEncoder(C0722f3.class, X0.f3507a);
+        bVar.registerEncoder(C0708d3.class, V0.f3501a);
+        bVar.registerEncoder(C0729g3.class, Y0.f3510a);
+        bVar.registerEncoder(F3.class, C0827w1.f3760a);
+        bVar.registerEncoder(E3.class, C0821v1.f3757a);
+        bVar.registerEncoder(C0772n.class, S.f3491a);
+        bVar.registerEncoder(G4.class, C0846z2.f3799a);
+        bVar.registerEncoder(I4.class, B2.f3417a);
+        bVar.registerEncoder(H4.class, A2.f3399a);
+        bVar.registerEncoder(I2.class, C0832x0.f3780a);
+        bVar.registerEncoder(X2.class, O0.f3483a);
+        bVar.registerEncoder(W2.class, N0.f3481a);
+        bVar.registerEncoder(V2.class, M0.f3479a);
+        bVar.registerEncoder(J3.class, C1.f3422a);
+        bVar.registerEncoder(L3.class, E1.f3445a);
+        bVar.registerEncoder(K3.class, D1.f3428a);
+        bVar.registerEncoder(C0819v.class, C0684a0.f3515a);
+        bVar.registerEncoder(C0813u.class, C0691b0.f3524a);
+        bVar.registerEncoder(O3.class, H1.f3459a);
+        bVar.registerEncoder(R3.class, K1.f3474a);
+        bVar.registerEncoder(P3.class, I1.f3465a);
+        bVar.registerEncoder(Q3.class, J1.f3469a);
+        bVar.registerEncoder(C0843z.class, C0712e0.f3542a);
+        bVar.registerEncoder(C0837y.class, C0719f0.f3548a);
+        bVar.registerEncoder(C0848z4.class, C0822v2.f3758a);
+        bVar.registerEncoder(C0842y4.class, C0816u2.f3755a);
+        bVar.registerEncoder(E4.class, C0834x2.f3782a);
+        bVar.registerEncoder(F4.class, C0840y2.f3792a);
+        bVar.registerEncoder(Z3.class, S1.f3493a);
+        bVar.registerEncoder(C0709d4.class, V1.f3502a);
+        bVar.registerEncoder(C0688a4.class, T1.f3496a);
+        bVar.registerEncoder(C0702c4.class, U1.f3499a);
+        bVar.registerEncoder(F.class, C0754k0.f3579a);
+        bVar.registerEncoder(E.class, C0761l0.f3586a);
+        bVar.registerEncoder(C0776n3.class, C0741i1.f3568a);
+        bVar.registerEncoder(C0757k3.class, C0720f1.f3549a);
+        bVar.registerEncoder(S3.class, L1.f3478a);
+        bVar.registerEncoder(U3.class, N1.f3482a);
+        bVar.registerEncoder(T3.class, M1.f3480a);
+        bVar.registerEncoder(B.class, C0726g0.f3551a);
+        bVar.registerEncoder(A.class, C0733h0.f3555a);
+    }
+}

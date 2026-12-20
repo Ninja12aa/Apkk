@@ -1,0 +1,6 @@
+package M6;
+
+/* JADX INFO: compiled from: com.google.android.play:review@@2.0.1 */
+/* JADX INFO: loaded from: classes.dex */
+public interface c {
+}

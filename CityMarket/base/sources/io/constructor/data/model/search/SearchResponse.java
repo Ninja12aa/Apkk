@@ -1,0 +1,143 @@
+package io.constructor.data.model.search;
+
+import androidx.datastore.preferences.protobuf.C1443e;
+import com.squareup.moshi.Json;
+import com.squareup.moshi.JsonClass;
+import io.flutter.BuildConfig;
+import java.io.Serializable;
+import java.util.Map;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import p174kotlin.Metadata;
+import p174kotlin.jvm.internal.Intrinsics;
+
+/* JADX INFO: compiled from: SearchResponse.kt */
+/* JADX INFO: loaded from: classes3.dex */
+@JsonClass(generateAdapter = BuildConfig.RELEASE)
+@Metadata(d1 = {"\u00000\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010$\n\u0002\u0010\u000e\n\u0002\u0010\u0000\n\u0002\b\u0012\n\u0002\u0010\u000b\n\u0002\b\u0002\n\u0002\u0010\b\n\u0002\b\u0002\b\u0087\b\u0018\u00002\u00020\u0001BA\u0012\n\b\u0001\u0010\u0002\u001a\u0004\u0018\u00010\u0003\u0012\u0018\b\u0001\u0010\u0004\u001a\u0012\u0012\u0004\u0012\u00020\u0006\u0012\u0006\u0012\u0004\u0018\u00010\u0007\u0018\u00010\u0005\u0012\n\b\u0001\u0010\b\u001a\u0004\u0018\u00010\u0006\u0012\b\u0010\t\u001a\u0004\u0018\u00010\u0006¢\u0006\u0002\u0010\nJ\u000b\u0010\u0014\u001a\u0004\u0018\u00010\u0003HÆ\u0003J\u0019\u0010\u0015\u001a\u0012\u0012\u0004\u0012\u00020\u0006\u0012\u0006\u0012\u0004\u0018\u00010\u0007\u0018\u00010\u0005HÆ\u0003J\u000b\u0010\u0016\u001a\u0004\u0018\u00010\u0006HÆ\u0003J\u000b\u0010\u0017\u001a\u0004\u0018\u00010\u0006HÆ\u0003JG\u0010\u0018\u001a\u00020\u00002\n\b\u0003\u0010\u0002\u001a\u0004\u0018\u00010\u00032\u0018\b\u0003\u0010\u0004\u001a\u0012\u0012\u0004\u0012\u00020\u0006\u0012\u0006\u0012\u0004\u0018\u00010\u0007\u0018\u00010\u00052\n\b\u0003\u0010\b\u001a\u0004\u0018\u00010\u00062\n\b\u0002\u0010\t\u001a\u0004\u0018\u00010\u0006HÆ\u0001J\u0013\u0010\u0019\u001a\u00020\u001a2\b\u0010\u001b\u001a\u0004\u0018\u00010\u0007HÖ\u0003J\t\u0010\u001c\u001a\u00020\u001dHÖ\u0001J\t\u0010\u001e\u001a\u00020\u0006HÖ\u0001R\u001c\u0010\t\u001a\u0004\u0018\u00010\u0006X\u0086\u000e¢\u0006\u000e\n\u0000\u001a\u0004\b\u000b\u0010\f\"\u0004\b\r\u0010\u000eR!\u0010\u0004\u001a\u0012\u0012\u0004\u0012\u00020\u0006\u0012\u0006\u0012\u0004\u0018\u00010\u0007\u0018\u00010\u0005¢\u0006\b\n\u0000\u001a\u0004\b\u000f\u0010\u0010R\u0013\u0010\u0002\u001a\u0004\u0018\u00010\u0003¢\u0006\b\n\u0000\u001a\u0004\b\u0011\u0010\u0012R\u0013\u0010\b\u001a\u0004\u0018\u00010\u0006¢\u0006\b\n\u0000\u001a\u0004\b\u0013\u0010\f¨\u0006\u001f"}, d2 = {"Lio/constructor/data/model/search/SearchResponse;", "Ljava/io/Serializable;", "response", "Lio/constructor/data/model/search/SearchResponseInner;", "request", "", "", "", "resultId", "rawData", "(Lio/constructor/data/model/search/SearchResponseInner;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)V", "getRawData", "()Ljava/lang/String;", "setRawData", "(Ljava/lang/String;)V", "getRequest", "()Ljava/util/Map;", "getResponse", "()Lio/constructor/data/model/search/SearchResponseInner;", "getResultId", "component1", "component2", "component3", "component4", "copy", "equals", "", "other", "hashCode", "", "toString", "library_release"}, k = 1, mv = {1, 5, 1}, xi = 48)
+public final /* data */ class SearchResponse implements Serializable {
+
+    @Nullable
+    private String rawData;
+
+    @Nullable
+    private final Map<String, Object> request;
+
+    @Nullable
+    private final SearchResponseInner response;
+
+    @Nullable
+    private final String resultId;
+
+    public SearchResponse(@Json(name = "response") @Nullable SearchResponseInner searchResponseInner, @Json(name = "request") @Nullable Map<String, ? extends Object> map, @Json(name = "result_id") @Nullable String str, @Nullable String str2) {
+        this.response = searchResponseInner;
+        this.request = map;
+        this.resultId = str;
+        this.rawData = str2;
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    public static /* synthetic */ SearchResponse copy$default(SearchResponse searchResponse, SearchResponseInner searchResponseInner, Map map, String str, String str2, int i10, Object obj) {
+        if ((i10 & 1) != 0) {
+            searchResponseInner = searchResponse.response;
+        }
+        if ((i10 & 2) != 0) {
+            map = searchResponse.request;
+        }
+        if ((i10 & 4) != 0) {
+            str = searchResponse.resultId;
+        }
+        if ((i10 & 8) != 0) {
+            str2 = searchResponse.rawData;
+        }
+        return searchResponse.copy(searchResponseInner, map, str, str2);
+    }
+
+    @Nullable
+    /* JADX INFO: renamed from: component1, reason: from getter */
+    public final SearchResponseInner getResponse() {
+        return this.response;
+    }
+
+    @Nullable
+    public final Map<String, Object> component2() {
+        return this.request;
+    }
+
+    @Nullable
+    /* JADX INFO: renamed from: component3, reason: from getter */
+    public final String getResultId() {
+        return this.resultId;
+    }
+
+    @Nullable
+    /* JADX INFO: renamed from: component4, reason: from getter */
+    public final String getRawData() {
+        return this.rawData;
+    }
+
+    @NotNull
+    public final SearchResponse copy(@Json(name = "response") @Nullable SearchResponseInner response, @Json(name = "request") @Nullable Map<String, ? extends Object> request, @Json(name = "result_id") @Nullable String resultId, @Nullable String rawData) {
+        return new SearchResponse(response, request, resultId, rawData);
+    }
+
+    public boolean equals(@Nullable Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof SearchResponse)) {
+            return false;
+        }
+        SearchResponse searchResponse = (SearchResponse) other;
+        return Intrinsics.a(this.response, searchResponse.response) && Intrinsics.a(this.request, searchResponse.request) && Intrinsics.a(this.resultId, searchResponse.resultId) && Intrinsics.a(this.rawData, searchResponse.rawData);
+    }
+
+    @Nullable
+    public final String getRawData() {
+        return this.rawData;
+    }
+
+    @Nullable
+    public final Map<String, Object> getRequest() {
+        return this.request;
+    }
+
+    @Nullable
+    public final SearchResponseInner getResponse() {
+        return this.response;
+    }
+
+    @Nullable
+    public final String getResultId() {
+        return this.resultId;
+    }
+
+    public int hashCode() {
+        SearchResponseInner searchResponseInner = this.response;
+        int iHashCode = (searchResponseInner == null ? 0 : searchResponseInner.hashCode()) * 31;
+        Map<String, Object> map = this.request;
+        int iHashCode2 = (iHashCode + (map == null ? 0 : map.hashCode())) * 31;
+        String str = this.resultId;
+        int iHashCode3 = (iHashCode2 + (str == null ? 0 : str.hashCode())) * 31;
+        String str2 = this.rawData;
+        return iHashCode3 + (str2 != null ? str2.hashCode() : 0);
+    }
+
+    public final void setRawData(@Nullable String str) {
+        this.rawData = str;
+    }
+
+    @NotNull
+    public String toString() {
+        SearchResponseInner searchResponseInner = this.response;
+        Map<String, Object> map = this.request;
+        String str = this.resultId;
+        String str2 = this.rawData;
+        StringBuilder sb2 = new StringBuilder("SearchResponse(response=");
+        sb2.append(searchResponseInner);
+        sb2.append(", request=");
+        sb2.append(map);
+        sb2.append(", resultId=");
+        return C1443e.o(sb2, str, ", rawData=", str2, ")");
+    }
+}

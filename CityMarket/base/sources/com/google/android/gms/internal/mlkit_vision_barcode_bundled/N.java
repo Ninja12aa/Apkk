@@ -1,0 +1,33 @@
+package com.google.android.gms.internal.mlkit_vision_barcode_bundled;
+
+import android.os.Parcel;
+import android.os.Parcelable;
+
+/* JADX INFO: compiled from: com.google.mlkit:barcode-scanning@@17.3.0 */
+/* JADX INFO: loaded from: classes.dex */
+public final class N implements Parcelable.Creator {
+    @Override // android.os.Parcelable.Creator
+    public final Object createFromParcel(Parcel parcel) {
+        int iX = p291s5.b.x(parcel);
+        double dO = 0.0d;
+        double dO2 = 0.0d;
+        while (parcel.dataPosition() < iX) {
+            int i10 = parcel.readInt();
+            char c10 = (char) i10;
+            if (c10 == 1) {
+                dO = p291s5.b.o(parcel, i10);
+            } else if (c10 != 2) {
+                p291s5.b.w(parcel, i10);
+            } else {
+                dO2 = p291s5.b.o(parcel, i10);
+            }
+        }
+        p291s5.b.l(parcel, iX);
+        return new C2324t(dO, dO2);
+    }
+
+    @Override // android.os.Parcelable.Creator
+    public final /* synthetic */ Object[] newArray(int i10) {
+        return new C2324t[i10];
+    }
+}

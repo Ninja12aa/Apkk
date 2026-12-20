@@ -1,0 +1,31 @@
+package com.google.android.gms.internal.measurement;
+
+import java.util.Objects;
+import p275r5.C3247p;
+
+/* JADX INFO: renamed from: com.google.android.gms.internal.measurement.m6, reason: case insensitive filesystem */
+/* JADX INFO: compiled from: com.google.android.gms:play-services-measurement-sdk-api@@24.0.0 */
+/* JADX INFO: loaded from: classes.dex */
+public final class C1759m6 extends AbstractRunnableC1692i6 {
+
+    /* JADX INFO: renamed from: e, reason: collision with root package name */
+    public final /* synthetic */ B5 f18157e;
+
+    /* JADX INFO: renamed from: f, reason: collision with root package name */
+    public final /* synthetic */ C1843r6 f18158f;
+
+    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+    public C1759m6(C1843r6 c1843r6, B5 b10) {
+        super(c1843r6.f18302a, true);
+        this.f18157e = b10;
+        Objects.requireNonNull(c1843r6);
+        this.f18158f = c1843r6;
+    }
+
+    @Override // com.google.android.gms.internal.measurement.AbstractRunnableC1692i6
+    public final void a() {
+        InterfaceC1758m5 interfaceC1758m5 = this.f18158f.f18302a.f18342g;
+        C3247p.h(interfaceC1758m5);
+        interfaceC1758m5.onActivityResumedByScionActivityInfo(this.f18157e, this.f18063b);
+    }
+}

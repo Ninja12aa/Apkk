@@ -1,0 +1,45 @@
+package com.squareup.moshi;
+
+import com.squareup.moshi.internal.NonNullJsonAdapter;
+import com.squareup.moshi.internal.NullSafeJsonAdapter;
+import org.jetbrains.annotations.NotNull;
+import p174kotlin.Metadata;
+import p174kotlin.jvm.internal.Intrinsics;
+import p174kotlin.reflect.n;
+import p174kotlin.reflect.p;
+
+/* JADX INFO: compiled from: -MoshiKotlinExtensions.kt */
+/* JADX INFO: loaded from: classes3.dex */
+@Metadata(d1 = {"\u0000\u001e\n\u0000\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0002\b\u0003\u001a\"\u0010\u0003\u001a\b\u0012\u0004\u0012\u00028\u00000\u0002\"\u0006\b\u0000\u0010\u0000\u0018\u0001*\u00020\u0001H\u0087\b¢\u0006\u0004\b\u0003\u0010\u0004\u001a*\u0010\u0006\u001a\u00020\u0005\"\u0006\b\u0000\u0010\u0000\u0018\u0001*\u00020\u00052\f\u0010\u0003\u001a\b\u0012\u0004\u0012\u00028\u00000\u0002H\u0087\b¢\u0006\u0004\b\u0006\u0010\u0007\u001a'\u0010\u0003\u001a\b\u0012\u0004\u0012\u00028\u00000\u0002\"\u0004\b\u0000\u0010\u0000*\u00020\u00012\u0006\u0010\t\u001a\u00020\bH\u0007¢\u0006\u0004\b\u0003\u0010\n¨\u0006\u000b"}, d2 = {"T", "Lcom/squareup/moshi/Moshi;", "Lcom/squareup/moshi/JsonAdapter;", "adapter", "(Lcom/squareup/moshi/Moshi;)Lcom/squareup/moshi/JsonAdapter;", "Lcom/squareup/moshi/Moshi$Builder;", "addAdapter", "(Lcom/squareup/moshi/Moshi$Builder;Lcom/squareup/moshi/JsonAdapter;)Lcom/squareup/moshi/Moshi$Builder;", "Lkotlin/reflect/n;", "ktype", "(Lcom/squareup/moshi/Moshi;Lkotlin/reflect/n;)Lcom/squareup/moshi/JsonAdapter;", "moshi"}, k = 2, mv = {1, 6, 0}, xi = 48)
+public final class _MoshiKotlinExtensionsKt {
+    public static final /* synthetic */ <T> JsonAdapter<T> adapter(Moshi moshi) {
+        Intrinsics.checkNotNullParameter(moshi, "<this>");
+        Intrinsics.h();
+        throw null;
+    }
+
+    @NotNull
+    public static final <T> JsonAdapter<T> adapter(@NotNull Moshi moshi, @NotNull n ktype) {
+        Intrinsics.checkNotNullParameter(moshi, "<this>");
+        Intrinsics.checkNotNullParameter(ktype, "ktype");
+        JsonAdapter<T> jsonAdapterAdapter = moshi.adapter(p.d(ktype));
+        if ((jsonAdapterAdapter instanceof NullSafeJsonAdapter) || (jsonAdapterAdapter instanceof NonNullJsonAdapter)) {
+            return jsonAdapterAdapter;
+        }
+        if (ktype.d()) {
+            JsonAdapter<T> jsonAdapterNullSafe = jsonAdapterAdapter.nullSafe();
+            Intrinsics.checkNotNullExpressionValue(jsonAdapterNullSafe, "{\n    adapter.nullSafe()\n  }");
+            return jsonAdapterNullSafe;
+        }
+        JsonAdapter<T> jsonAdapterNonNull = jsonAdapterAdapter.nonNull();
+        Intrinsics.checkNotNullExpressionValue(jsonAdapterNonNull, "{\n    adapter.nonNull()\n  }");
+        return jsonAdapterNonNull;
+    }
+
+    public static final /* synthetic */ <T> Moshi.Builder addAdapter(Moshi.Builder builder, JsonAdapter<T> adapter) {
+        Intrinsics.checkNotNullParameter(builder, "<this>");
+        Intrinsics.checkNotNullParameter(adapter, "adapter");
+        Intrinsics.h();
+        throw null;
+    }
+}

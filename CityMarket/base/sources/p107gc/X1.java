@@ -1,0 +1,68 @@
+package p107gc;
+
+import java.security.InvalidKeyException;
+import java.security.Key;
+import java.security.KeyFactorySpi;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.spec.InvalidKeySpecException;
+import java.security.spec.KeySpec;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
+
+/* JADX INFO: loaded from: classes3.dex */
+public class X1 extends KeyFactorySpi implements C0 {
+    @Override // p107gc.C0
+    public final PrivateKey a(C2814t0 c2814t0) {
+        return new G2(c2814t0);
+    }
+
+    @Override // java.security.KeyFactorySpi
+    public final PrivateKey engineGeneratePrivate(KeySpec keySpec) throws InvalidKeySpecException {
+        if (keySpec instanceof PKCS8EncodedKeySpec) {
+            try {
+                return new G2(C2814t0.e(o5.e(((PKCS8EncodedKeySpec) keySpec).getEncoded())));
+            } catch (Exception e10) {
+                throw new InvalidKeySpecException(e10.toString());
+            }
+        }
+        throw new InvalidKeySpecException("unsupported key specification: " + keySpec.getClass() + ".");
+    }
+
+    @Override // java.security.KeyFactorySpi
+    public final PublicKey engineGeneratePublic(KeySpec keySpec) throws InvalidKeySpecException {
+        if (keySpec instanceof X509EncodedKeySpec) {
+            try {
+                return new M2(T.e(((X509EncodedKeySpec) keySpec).getEncoded()));
+            } catch (Exception e10) {
+                throw new InvalidKeySpecException(e10.toString());
+            }
+        }
+        throw new InvalidKeySpecException("unknown key specification: " + keySpec + ".");
+    }
+
+    @Override // java.security.KeyFactorySpi
+    public final KeySpec engineGetKeySpec(Key key, Class cls) throws InvalidKeySpecException {
+        if (key instanceof G2) {
+            if (PKCS8EncodedKeySpec.class.isAssignableFrom(cls)) {
+                return new PKCS8EncodedKeySpec(key.getEncoded());
+            }
+        } else {
+            if (!(key instanceof M2)) {
+                throw new InvalidKeySpecException("unsupported key type: " + key.getClass() + ".");
+            }
+            if (X509EncodedKeySpec.class.isAssignableFrom(cls)) {
+                return new X509EncodedKeySpec(key.getEncoded());
+            }
+        }
+        throw new InvalidKeySpecException("unknown key specification: " + cls + ".");
+    }
+
+    @Override // java.security.KeyFactorySpi
+    public final Key engineTranslateKey(Key key) throws InvalidKeyException {
+        if ((key instanceof G2) || (key instanceof M2)) {
+            return key;
+        }
+        throw new InvalidKeyException("unsupported key type");
+    }
+}

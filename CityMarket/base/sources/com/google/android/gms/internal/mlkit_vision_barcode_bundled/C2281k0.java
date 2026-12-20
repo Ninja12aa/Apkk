@@ -1,0 +1,18 @@
+package com.google.android.gms.internal.mlkit_vision_barcode_bundled;
+
+/* JADX INFO: renamed from: com.google.android.gms.internal.mlkit_vision_barcode_bundled.k0, reason: case insensitive filesystem */
+/* JADX INFO: compiled from: com.google.mlkit:barcode-scanning@@17.3.0 */
+/* JADX INFO: loaded from: classes.dex */
+public final class C2281k0 implements InterfaceC2292m1 {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public static final C2281k0 f19258a = new C2281k0();
+
+    private C2281k0() {
+    }
+
+    @Override // com.google.android.gms.internal.mlkit_vision_barcode_bundled.InterfaceC2292m1
+    public final boolean a(int i10) {
+        return i10 == 0 || i10 == 1 || i10 == 2;
+    }
+}
