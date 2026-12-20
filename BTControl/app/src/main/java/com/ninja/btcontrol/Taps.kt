@@ -75,7 +75,7 @@ class TapDetector(private val sm: SensorManager, private val onGesture: (Int) ->
             motion = 0.97f * motion + 0.03f * hp    // se excluye el golpe y su vibración inmediata
             if (jerk > 1.5f && t - lastDisplayMs > 150) {
                 lastDisplayMs = t
-                Hub.tapInfo.value = "Último pico: %.1f (umbral %.1f) · movimiento %.1f".format(jerk, threshold, motion)
+                Hub.tapInfo.value = "Último pico: %.1f (umbral %.1f) · fondo %.1f".format(jerk, threshold, bg)
             }
         }
     }
