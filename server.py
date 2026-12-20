@@ -10,53 +10,38 @@ Sirve static/index.html y expone la API que espera el HTML:
 
 Las credenciales de La Comer viven solo en el servidor (variables de entorno):
   LACOMER_TOKEN, LACOMER_APPKEY, LACOMER_APPTOKEN
-Opcional: PORT (8000), HOST (127.0.0.1), USERS_FILE (users.json)
+Opcional: PORT (8000), HOST (127.0.0.1), APP_PASSWORD (clave de acceso; sin ella
+no se valida usuario). No se guarda ningún dato en disco.
 """
-import hashlib, hmac, json, os, secrets, threading, time
+import hmac, json, os, secrets, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import lacomer_client as lc
 
 ROOT = Path(__file__).parent
-USERS_FILE = Path(os.environ.get("USERS_FILE", ROOT / "users.json"))
+APP_PASSWORD = os.environ.get("APP_PASSWORD", "")
+SECRET = secrets.token_bytes(32)  # solo en memoria; al reiniciar se cierran las sesiones
 SESSION_TTL = 7 * 24 * 3600
 QR_TTL = 25
-_lock = threading.Lock()
-_sessions = {}  # token -> (email, expira)
 
 
-def _load():
-    return json.loads(USERS_FILE.read_text()) if USERS_FILE.exists() else {}
+def new_session(_email=None):
+    """Token firmado y sin estado: no se guarda ningún usuario ni sesión."""
+    exp = str(int(time.time()) + SESSION_TTL)
+    return {"token": exp + "." + hmac.new(SECRET, exp.encode(), "sha256").hexdigest()}
 
 
-def _hash(pw, salt):
-    return hashlib.scrypt(pw.encode(), salt=bytes.fromhex(salt), n=2**14, r=8, p=1).hex()
+def valid_token(tok):
+    exp, _, sig = tok.partition(".")
+    return (exp.isdigit() and int(exp) > time.time()
+            and hmac.compare_digest(sig, hmac.new(SECRET, exp.encode(), "sha256").hexdigest()))
 
 
-def register(email, pw):
-    email = email.strip().lower()
-    with _lock:
-        users = _load()
-        if email in users:
-            raise ApiError(409, "Ese correo ya está registrado")
-        salt = secrets.token_hex(16)
-        users[email] = {"salt": salt, "hash": _hash(pw, salt)}
-        USERS_FILE.write_text(json.dumps(users))
-    return new_session(email)
-
-
-def login(email, pw):
-    u = _load().get(email.strip().lower())
-    if not u or not hmac.compare_digest(u["hash"], _hash(pw, u["salt"])):
+def check_password(pw):
+    # Sin cuentas: si defines APP_PASSWORD se exige esa clave; si no, entra cualquiera.
+    if APP_PASSWORD and not hmac.compare_digest(pw, APP_PASSWORD):
         raise ApiError(401, "Usuario o contraseña incorrectos")
-    return new_session(email.strip().lower())
-
-
-def new_session(email):
-    t = secrets.token_urlsafe(32)
-    _sessions[t] = (email, time.time() + SESSION_TTL)
-    return {"token": t}
 
 
 class ApiError(Exception):
@@ -136,13 +121,14 @@ class H(BaseHTTPRequestHandler):
                 raise ApiError(400, "JSON inválido")
             path = self.path.split("?")[0]
             if path == "/api/auth/login":
-                res = login(str(body.get("usuario", "")), str(body.get("password", "")))
+                check_password(str(body.get("password", "")))
+                res = new_session()
             elif path == "/api/auth/registro":
-                res = register(str(body.get("correo", "")), str(body.get("password", "")))
+                check_password(str(body.get("password", "")))
+                res = new_session()
             elif path in ROUTES:
                 tok = self.headers.get("Authorization", "").removeprefix("Bearer ").strip()
-                s = _sessions.get(tok)
-                if not s or s[1] < time.time():
+                if not valid_token(tok):
                     raise ApiError(401, "Sesión no válida")
                 res = ROUTES[path](body)
             else:
