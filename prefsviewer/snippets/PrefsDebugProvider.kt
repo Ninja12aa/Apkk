@@ -29,7 +29,7 @@ class PrefsDebugProvider : ContentProvider() {
             "file" -> MatrixCursor(arrayOf("key", "type", "value")).also { c ->
                 val name = seg.getOrNull(1)?.replace("/", "") ?: return@also
                 ctx.getSharedPreferences(name, 0).all.forEach { (k, v) ->
-                    c.addRow(arrayOf(k, v?.javaClass?.simpleName ?: "null", v.toString()))
+                    c.addRow(arrayOf(k, typeOf(v), if (v is Set<*>) v.joinToString(", ", "[", "]") else v.toString()))
                 }
             }
             else -> null
@@ -38,6 +38,35 @@ class PrefsDebugProvider : ContentProvider() {
 
     override fun getType(uri: Uri): String? = null
     override fun insert(uri: Uri, v: ContentValues?): Uri? = null
-    override fun delete(uri: Uri, s: String?, a: Array<String>?) = 0
-    override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
+
+    private fun typeOf(v: Any?) = when (v) {
+        is String -> "String"; is Boolean -> "Boolean"; is Int -> "Integer"
+        is Long -> "Long"; is Float -> "Float"; is Set<*> -> "Set"; else -> "null"
+    }
+
+    /** Edita una clave: values = key, type, value. Devuelve 1 si se guardó. */
+    override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<String>?): Int {
+        val ctx = context ?: return 0
+        val name = uri.pathSegments.getOrNull(1)?.replace("/", "") ?: return 0
+        val key = v?.getAsString("key") ?: return 0
+        val raw = v.getAsString("value") ?: ""
+        val e = ctx.getSharedPreferences(name, 0).edit()
+        when (v.getAsString("type")) {
+            "String" -> e.putString(key, raw)
+            "Boolean" -> e.putBoolean(key, raw.trim().lowercase().toBooleanStrict())
+            "Integer" -> e.putInt(key, raw.trim().toInt())
+            "Long" -> e.putLong(key, raw.trim().toLong())
+            "Float" -> e.putFloat(key, raw.trim().toFloat())
+            else -> throw IllegalArgumentException("Tipo no editable")
+        }
+        return if (e.commit()) 1 else 0
+    }
+
+    /** Elimina una clave: selectionArgs[0] = key. */
+    override fun delete(uri: Uri, s: String?, a: Array<String>?): Int {
+        val ctx = context ?: return 0
+        val name = uri.pathSegments.getOrNull(1)?.replace("/", "") ?: return 0
+        val key = a?.firstOrNull() ?: return 0
+        return if (ctx.getSharedPreferences(name, 0).edit().remove(key).commit()) 1 else 0
+    }
 }

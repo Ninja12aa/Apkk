@@ -22,6 +22,7 @@ class MainActivity : Activity() {
     private var app: App? = null
     private var mode = Mode.NONE
     private var file = ""
+    private var entries = listOf<Entry>()
     private var rows = listOf<Pair<String, String>>() // title, subtitle
     private var shown = listOf<Pair<String, String>>()
 
@@ -75,11 +76,50 @@ class MainActivity : Activity() {
                 val a = app!!; file = title
                 bg("Leyendo…") {
                     val e = PrefsReader.read(this, a.pkg, a.dataDir, mode, file)
-                    runOnUiThread { level = 2; show(e.map { it.key to "${it.type} = ${it.value}" }, "$file (${e.size} entradas)") }
+                    runOnUiThread { level = 2; showEntries(e) }
                 }
             }
+            2 -> entries.firstOrNull { it.key == title }?.let { edit(it) }
         }
     }
+
+    private fun showEntries(e: List<Entry>) {
+        entries = e
+        val hint = if (PrefsReader.canEdit(mode)) " · toca para editar" else " · solo lectura"
+        show(e.map { it.key to "${it.type} = ${it.value}" }, "$file (${e.size} entradas)$hint")
+    }
+
+    private fun edit(e: Entry) {
+        if (!PrefsReader.canEdit(mode)) { toast("Edición solo con acceso PROVIDER"); return }
+        val a = app!!
+        val input = EditText(this).apply { setText(e.value); setSelection(text.length) }
+        val b = android.app.AlertDialog.Builder(this).setTitle("${e.key} (${e.type})")
+            .setNegativeButton("Cancelar", null)
+            .setNeutralButton("Eliminar") { _, _ -> confirmDelete(e) }
+        if (PrefsReader.isEditableType(e.type)) {
+            b.setView(input).setPositiveButton("Guardar") { _, _ ->
+                apply("Guardando…") { PrefsReader.save(this, a.pkg, file, e, input.text.toString()) }
+            }
+        } else b.setMessage("Tipo ${e.type}: valor ${e.value}\n(solo se puede eliminar)")
+        b.show()
+    }
+
+    private fun confirmDelete(e: Entry) {
+        android.app.AlertDialog.Builder(this).setTitle("¿Eliminar ${e.key}?")
+            .setNegativeButton("No", null)
+            .setPositiveButton("Eliminar") { _, _ -> apply("Eliminando…") { PrefsReader.delete(this, app!!.pkg, file, e.key) } }
+            .show()
+    }
+
+    /** Ejecuta la escritura y recarga el archivo. */
+    private fun apply(msg: String, write: () -> Unit) = bg(msg) {
+        write()
+        val a = app!!
+        val e = PrefsReader.read(this, a.pkg, a.dataDir, mode, file)
+        runOnUiThread { showEntries(e); toast("Listo") }
+    }
+
+    private fun toast(m: String) = Toast.makeText(this, m, Toast.LENGTH_SHORT).show()
 
     private fun bg(msg: String, f: () -> Unit) {
         status.text = msg

@@ -1,6 +1,6 @@
 # Prefs Viewer
 
-App Android que lista tus apps instaladas y muestra sus `shared_preferences`.
+App Android que lista tus apps instaladas, muestra sus `shared_preferences` y (modo PROVIDER) permite editar o eliminar valores.
 
 Android aísla los datos de cada app, así que hay dos formas de acceso:
 

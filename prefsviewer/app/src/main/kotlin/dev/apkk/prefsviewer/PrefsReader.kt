@@ -49,6 +49,30 @@ object PrefsReader {
         Mode.NONE -> emptyList()
     }
 
+    fun canEdit(mode: Mode) = mode == Mode.PROVIDER
+
+    private fun fileUri(pkg: String, file: String) = Uri.parse("content://${authority(pkg)}/file/${Uri.encode(file)}")
+
+    private fun canonType(t: String) = when (t.lowercase()) {
+        "string" -> "String"; "boolean" -> "Boolean"; "int", "integer" -> "Integer"
+        "long" -> "Long"; "float" -> "Float"; else -> t
+    }
+
+    fun isEditableType(t: String) = canonType(t) in setOf("String", "Boolean", "Integer", "Long", "Float")
+
+    fun save(ctx: Context, pkg: String, file: String, e: Entry, newValue: String) {
+        val cv = android.content.ContentValues().apply {
+            put("key", e.key); put("type", canonType(e.type)); put("value", newValue)
+        }
+        val n = ctx.contentResolver.update(fileUri(pkg, file), cv, null, null)
+        if (n < 1) throw IllegalStateException("La app no guardó el valor")
+    }
+
+    fun delete(ctx: Context, pkg: String, file: String, key: String) {
+        val n = ctx.contentResolver.delete(fileUri(pkg, file), null, arrayOf(key))
+        if (n < 1) throw IllegalStateException("La app no eliminó la clave")
+    }
+
     fun parse(xml: String): List<Entry> {
         val p = XmlPullParserFactory.newInstance().newPullParser()
         p.setInput(StringReader(xml))
