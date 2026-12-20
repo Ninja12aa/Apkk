@@ -16,12 +16,16 @@ import kotlin.math.sqrt
 class TapDetector(private val sm: SensorManager, private val onGesture: (Int) -> Unit) : SensorEventListener {
     var threshold = 6f          // m/s² de salto entre muestras
     var wantTriple = false      // si no hay acción de triple toque, el doble se dispara al instante
+    var quiet = 1.2f            // movimiento máximo (m/s²) permitido justo antes de cada toque
 
     private val handler = Handler(Looper.getMainLooper())
     private var px = 0f; private var py = 0f; private var pz = 0f
     private var have = false
     private var lastSpikeMs = 0L
     private var lastDisplayMs = 0L
+    private var lastRejectMs = 0L
+    private var gx = 0f; private var gy = 0f; private var gz = 0f
+    private var motion = 0f         // movimiento "de fondo" suavizado, sin contar los golpes
     private var count = 0
     private var cooldownUntil = 0L
 
@@ -33,7 +37,7 @@ class TapDetector(private val sm: SensorManager, private val onGesture: (Int) ->
     fun stop() {
         sm.unregisterListener(this)
         handler.removeCallbacksAndMessages(null)
-        count = 0; have = false
+        count = 0; have = false; motion = 0f
     }
 
     private fun fire(n: Int) {
@@ -46,17 +50,31 @@ class TapDetector(private val sm: SensorManager, private val onGesture: (Int) ->
 
     override fun onSensorChanged(e: SensorEvent) {
         val x = e.values[0]; val y = e.values[1]; val z = e.values[2]
-        if (have) {
-            val dx = x - px; val dy = y - py; val dz = z - pz
-            val jerk = sqrt(dx * dx + dy * dy + dz * dz)
-            val t = e.timestamp / 1_000_000
+        val t = e.timestamp / 1_000_000
+        if (!have) { gx = x; gy = y; gz = z; px = x; py = y; pz = z; have = true; return }
+        val dx = x - px; val dy = y - py; val dz = z - pz
+        val jerk = sqrt(dx * dx + dy * dy + dz * dz)
+        gx = 0.9f * gx + 0.1f * x; gy = 0.9f * gy + 0.1f * y; gz = 0.9f * gz + 0.1f * z
+        val hx = x - gx; val hy = y - gy; val hz = z - gz
+        val hp = sqrt(hx * hx + hy * hy + hz * hz)
+        px = x; py = y; pz = z
+
+        val isSpike = jerk > threshold && t - lastSpikeMs >= 90
+        if (isSpike) {
+            lastSpikeMs = t
+            if (motion <= quiet) onTap(t)           // golpe aislado con el móvil casi quieto
+            else {                                  // el móvil se está moviendo: es manipulación
+                count = 0; handler.removeCallbacksAndMessages(null)
+                if (t - lastRejectMs > 500) Hub.tapInfo.value = "Ignorado: móvil en movimiento (%.1f > %.1f)".format(motion, quiet)
+                lastRejectMs = t
+            }
+        } else if (t - lastSpikeMs >= 80 && jerk <= threshold) {
+            motion = 0.97f * motion + 0.03f * hp    // se excluye el golpe y su vibración inmediata
             if (jerk > 1.5f && t - lastDisplayMs > 150) {
                 lastDisplayMs = t
-                Hub.tapInfo.value = "Último pico: %.1f (umbral %.1f)".format(jerk, threshold)
+                Hub.tapInfo.value = "Último pico: %.1f (umbral %.1f) · movimiento %.1f".format(jerk, threshold, motion)
             }
-            if (jerk > threshold && t - lastSpikeMs >= 90) { lastSpikeMs = t; onTap(t) }
         }
-        px = x; py = y; pz = z; have = true
     }
 
     private fun onTap(t: Long) {

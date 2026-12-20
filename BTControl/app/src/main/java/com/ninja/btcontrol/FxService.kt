@@ -257,6 +257,7 @@ class FxService : Service() {
         val d = TapDetector(getSystemService(SensorManager::class.java)) { n -> onGesture(n) }
         d.threshold = 12f - Store.tapSens
         d.wantTriple = Store.tapTriple != "NONE"
+        d.quiet = 0.5f + 0.15f * Store.tapSens
         if (!d.start()) { Hub.tapInfo.value = "Este teléfono no tiene acelerómetro"; return }
         taps = d
         Hub.tapInfo.value = "Escuchando toques…"
@@ -268,6 +269,7 @@ class FxService : Service() {
 
     private fun onGesture(n: Int) {
         if (Store.tapOnlyHp && Hub.devices.value.none { it.connected }) return
+        if (Store.tapIgnoreScreenOn && getSystemService(PowerManager::class.java).isInteractive) return
         val action = if (n == 2) Store.tapDouble else Store.tapTriple
         if (action == "NONE") return
         Hub.tapInfo.value = (if (n == 2) "Doble" else "Triple") + " toque → " + TapActions.label(action)

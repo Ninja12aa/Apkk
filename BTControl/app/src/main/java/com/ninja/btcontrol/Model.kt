@@ -137,9 +137,11 @@ object Store {
     var tapTriple: String
         get() = p.getString("tapT", "PREV")!!; set(v) = p.edit().putString("tapT", v).apply()
     var tapSens: Int
-        get() = p.getInt("tapS", 6); set(v) = p.edit().putInt("tapS", v).apply()
+        get() = p.getInt("tapS2", 5); set(v) = p.edit().putInt("tapS2", v).apply()
     var tapOnlyHp: Boolean
         get() = p.getBoolean("tapHp", true); set(v) = p.edit().putBoolean("tapHp", v).apply()
+    var tapIgnoreScreenOn: Boolean
+        get() = p.getBoolean("tapIgn", false); set(v) = p.edit().putBoolean("tapIgn", v).apply()
     var tapScreenOff: Boolean
         get() = p.getBoolean("tapOff", false); set(v) = p.edit().putBoolean("tapOff", v).apply()
 
