@@ -2590,12 +2590,21 @@ var qrcode = function() {
       setBusy(searchBtn, true, "Buscar monedero");
       Api.consultaMonederos(id).then(function (r) {
         monederoEncontrado = r.numero_monedero;
+        Session.saveProfile(id, monederoEncontrado); // actualiza localStorage al encontrar el monedero
         document.getElementById("cardNumber").textContent = monederoEncontrado;
         document.getElementById("cardFound").style.display = "block";
         saveBtn.disabled = false; saveBtn.classList.remove("disabled");
       }).catch(function (e) {
         msg.textContent = e.message; msg.style.display = "block";
       }).finally(function () { setBusy(searchBtn, false, "Buscar monedero"); });
+    });
+
+    // Si cambias el ID, el monedero encontrado ya no es válido hasta volver a buscar
+    document.getElementById("profileId").addEventListener("input", function () {
+      if (this.value.trim() === Session.idUser()) return;
+      monederoEncontrado = null;
+      document.getElementById("cardFound").style.display = "none";
+      saveBtn.disabled = true; saveBtn.classList.add("disabled");
     });
 
     saveBtn.addEventListener("click", function () {
