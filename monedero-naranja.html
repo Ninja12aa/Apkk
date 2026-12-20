@@ -4,9 +4,9 @@
 <title>Monedero Naranja</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:#d9d9d9;font-family:Roboto,"Segoe UI",Arial,sans-serif;color:#000;display:flex;justify-content:center;align-items:center;min-height:100vh}
-.phone{position:relative;width:448px;height:1000px;max-height:100vh;background:#fff;overflow:hidden;box-shadow:0 0 30px rgba(0,0,0,.25)}
-@media(max-width:480px){body{background:#fff}.phone{width:100vw;height:100vh;height:100dvh;box-shadow:none}}
+body{background:#d9d9d9;font-family:Roboto,"Segoe UI",Arial,sans-serif;color:#000;overflow:hidden;height:100vh;height:100dvh}
+.phone{position:absolute;left:0;top:0;transform-origin:0 0;width:448px;height:1000px;background:#fff;overflow:hidden;box-shadow:0 0 30px rgba(0,0,0,.25)}
+
 .status{position:absolute;top:0;left:0;right:0;height:50px;z-index:5;background:#fff}
 .status .t{position:absolute;left:74px;top:15px;font-size:17px;font-weight:500}
 .status .r{position:absolute;right:35px;top:17px;font-size:15px;font-weight:500}
@@ -48,7 +48,7 @@ nav a.on .ic svg{top:19px;height:34px}
 .home i{width:149px;height:5px;border-radius:3px;background:#ccc}
 nav{bottom:35px}
 main{bottom:151px}
-.fb{position:absolute;right:-6px;top:790px;z-index:6;height:41px;width:146px;border-radius:21px 0 0 21px;background:linear-gradient(90deg,#7bc043,#c9e265);box-shadow:0 2px 6px rgba(0,0,0,.35);font-weight:700;color:#4a5a14;font-size:15px;line-height:17px;text-align:right;padding:3px 20px 0 0;overflow:hidden;transition:width .3s,padding .3s;white-space:nowrap}
+.fb{position:absolute;right:-6px;bottom:200px;z-index:6;height:41px;width:146px;border-radius:21px 0 0 21px;background:linear-gradient(90deg,#7bc043,#c9e265);box-shadow:0 2px 6px rgba(0,0,0,.35);font-weight:700;color:#4a5a14;font-size:15px;line-height:17px;text-align:right;padding:3px 20px 0 0;overflow:hidden;transition:width .3s,padding .3s;white-space:nowrap}
 .fb.min{width:50px;padding-right:0}
 .fb .av{position:absolute;left:5px;bottom:0;width:34px;height:36px;border-radius:50% 50% 0 0;background:#f4a52a}
 </style></head><body>
@@ -85,6 +85,11 @@ main{bottom:151px}
  <div class="home"><i></i></div>
 </div>
 <script>
+(function(){var ph=document.querySelector('.phone');function fit(){var w=innerWidth,h=innerHeight,s;
+if(w<=600){s=w/448;ph.style.height=(h/s)+'px';ph.style.left='0';ph.style.top='0';document.body.style.background='#fff'}
+else{s=Math.min(1.2,h/1000,w/448);ph.style.height='1000px';ph.style.left=(w-448*s)/2+'px';ph.style.top=(h-1000*s)/2+'px'}
+ph.style.transform='scale('+s+')'}
+fit();addEventListener('resize',fit)})();
 var s=25,tm=document.getElementById('tm');
 setInterval(function(){s=s<=0?25:s-1;tm.textContent='00:'+String(s).padStart(2,'0')},1000);
 var m=document.getElementById('m'),fb=document.getElementById('fb');
