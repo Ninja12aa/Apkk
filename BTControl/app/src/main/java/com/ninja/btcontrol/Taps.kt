@@ -16,7 +16,8 @@ import kotlin.math.sqrt
 class TapDetector(private val sm: SensorManager, private val onGesture: (Int) -> Unit) : SensorEventListener {
     var threshold = 6f          // m/s² de salto entre muestras
     var wantTriple = false      // si no hay acción de triple toque, el doble se dispara al instante
-    var quiet = 1.2f            // movimiento máximo (m/s²) permitido justo antes de cada toque
+    var quiet = 4f              // movimiento de fondo máximo (m/s²): descarta caminar/correr/agitar
+    var ratio = 5f              // el golpe debe superar N veces la vibración de fondo (permite usarlo en la mano)
 
     private val handler = Handler(Looper.getMainLooper())
     private var px = 0f; private var py = 0f; private var pz = 0f
@@ -25,6 +26,7 @@ class TapDetector(private val sm: SensorManager, private val onGesture: (Int) ->
     private var lastDisplayMs = 0L
     private var lastRejectMs = 0L
     private var gx = 0f; private var gy = 0f; private var gz = 0f
+    private var bg = 0f            // vibración de fondo (salto medio entre muestras)
     private var motion = 0f         // movimiento "de fondo" suavizado, sin contar los golpes
     private var count = 0
     private var cooldownUntil = 0L
@@ -37,7 +39,7 @@ class TapDetector(private val sm: SensorManager, private val onGesture: (Int) ->
     fun stop() {
         sm.unregisterListener(this)
         handler.removeCallbacksAndMessages(null)
-        count = 0; have = false; motion = 0f
+        count = 0; have = false; motion = 0f; bg = 0f
     }
 
     private fun fire(n: Int) {
@@ -62,13 +64,14 @@ class TapDetector(private val sm: SensorManager, private val onGesture: (Int) ->
         val isSpike = jerk > threshold && t - lastSpikeMs >= 90
         if (isSpike) {
             lastSpikeMs = t
-            if (motion <= quiet) onTap(t)           // golpe aislado con el móvil casi quieto
-            else {                                  // el móvil se está moviendo: es manipulación
+            if (motion <= quiet && jerk >= ratio * bg) onTap(t)   // el golpe destaca claramente del fondo
+            else {                                  // se confunde con el movimiento: es manipulación
                 count = 0; handler.removeCallbacksAndMessages(null)
-                if (t - lastRejectMs > 500) Hub.tapInfo.value = "Ignorado: móvil en movimiento (%.1f > %.1f)".format(motion, quiet)
+                if (t - lastRejectMs > 500) Hub.tapInfo.value = "Ignorado: no destaca del movimiento (golpe %.1f, fondo %.1f)".format(jerk, bg)
                 lastRejectMs = t
             }
         } else if (t - lastSpikeMs >= 80 && jerk <= threshold) {
+            bg = 0.98f * bg + 0.02f * jerk
             motion = 0.97f * motion + 0.03f * hp    // se excluye el golpe y su vibración inmediata
             if (jerk > 1.5f && t - lastDisplayMs > 150) {
                 lastDisplayMs = t
