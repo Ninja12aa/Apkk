@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Monedero Naranja</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="phone">
+
+  <!-- ===== LOGIN ===== -->
+  <section id="screen-login" class="screen active">
+    <div class="auth-scroll">
+      <div class="auth">
+        <img class="logo" src="logo.jpg" alt="Monedero Naranja">
+        <h1>Bienvenido</h1>
+        <p class="sub">Inicia sesión para ver tu Monedero Naranja</p>
+        <form id="loginForm">
+          <input class="field" id="loginUser" type="email" placeholder="Usuario o correo" autocomplete="username">
+          <input class="field" id="loginPass" type="password" placeholder="Contraseña" autocomplete="current-password">
+          <p class="errbox" id="loginError"></p>
+          <div class="btnrow">
+            <button class="btn btn-green" id="loginBtn" type="submit">Iniciar sesión</button>
+            <span class="spinner"></span>
+          </div>
+        </form>
+        <button class="link" onclick="showScreen('register')">¿No tienes cuenta? Crear cuenta</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REGISTRO ===== -->
+  <section id="screen-register" class="screen">
+    <div class="auth-scroll">
+      <div class="auth">
+        <img class="logo" src="logo.jpg" alt="Monedero Naranja">
+        <h1>Crear cuenta</h1>
+        <p class="sub">Regístrate para usar tu Monedero Naranja</p>
+        <form id="registerForm">
+          <input class="field" id="regEmail" type="email" placeholder="Correo electrónico" autocomplete="email">
+          <input class="field" id="regPass" type="password" placeholder="Contraseña" autocomplete="new-password">
+          <input class="field" id="regPass2" type="password" placeholder="Verificar contraseña" autocomplete="new-password">
+          <p class="errbox" id="registerError"></p>
+          <div class="btnrow">
+            <button class="btn btn-green" id="registerBtn" type="submit">Crear cuenta</button>
+            <span class="spinner"></span>
+          </div>
+        </form>
+        <button class="link" onclick="showScreen('login')">¿Ya tienes cuenta? Inicia sesión</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MI CUENTA / PERFIL ===== -->
+  <section id="screen-profile" class="screen">
+    <header class="topbar">
+      <button id="profileBack" style="position:absolute;left:4px;width:48px;height:100%;background:none;border:none;font-size:22px;cursor:pointer">←</button>
+      <h1>Mi cuenta</h1>
+    </header>
+    <div class="profile-body">
+      <h3>Datos de tu Monedero</h3>
+      <p class="sub">Escribe tu ID de usuario para vincular tu Monedero Naranja</p>
+
+      <label class="flabel">ID de usuario</label>
+      <input class="field" style="margin-top:6px" id="profileId" type="text" placeholder="Ej. 1690494">
+
+      <div class="btnrow" style="margin-top:16px">
+        <button class="btn btn-outline" id="profileSearchBtn" type="button">Buscar monedero</button>
+        <span class="spinner"></span>
+      </div>
+
+      <div class="found" id="cardFound">
+        <div class="lbl">Monedero vinculado</div>
+        <div class="num" id="cardNumber"></div>
+      </div>
+
+      <p class="errbox" id="profileMsg"></p>
+
+      <button class="btn btn-green disabled" id="profileSaveBtn" style="margin-top:24px;height:52px" disabled>Guardar</button>
+      <button class="btn btn-outline" id="profileLogout" style="margin-top:12px;height:52px">Cerrar sesión</button>
+    </div>
+  </section>
+
+  <!-- ===== PANTALLA PRINCIPAL ===== -->
+  <section id="screen-main" class="screen">
+    <header class="topbar">
+      <h1>Monedero Naranja</h1>
+      <button id="menuBtn"><img src="icons/ic_dots.svg" width="22" height="22"></button>
+      <div id="menuDropdown"><button id="menuLogout">Cerrar sesión</button></div>
+    </header>
+
+    <div id="mainScroll">
+      <img src="icons/ic_plus.svg" style="position:absolute;right:16px;top:16px;width:28px;height:28px">
+
+      <div class="cardrow">
+        <div class="fav">
+          <img src="icons/ic_star.svg" width="42" height="42"><br>Monedero<br>favorito
+        </div>
+        <div class="card"><img src="logo.jpg" alt=""></div>
+      </div>
+      <div class="num" id="tarjeta">9500001016904975 - Digital</div>
+
+      <h2 class="section">Tienes disponible</h2>
+      <div class="row"><span>Saldo en monedero</span><b id="saldo">$0.00 MXN</b></div>
+      <hr class="sep">
+      <div class="row"><span>Timbres</span><b id="timbres">0</b></div>
+
+      <div class="upd" id="btnUpd">
+        <img id="icoUpd" src="icons/ic_refresh.svg">
+        <span id="txtUpd">Actualizar saldo</span>
+      </div>
+
+      <div class="btns">
+        <button class="btn-green" style="color:#fff">Pagar con Monedero</button>
+        <button class="btn-outline">Abonar a Monedero</button>
+      </div>
+
+      <div class="box">
+        Pide al cajero pagar con tu Monedero Naranja digital
+        <div class="timerbox" id="timer">00:25</div>
+        <img class="qr" id="qrImg" alt="QR">
+      </div>
+
+      <div class="tk">
+        <img src="icons/ic_receipt.svg" width="22" height="24">
+        <span>Abonar utilizando un ticket</span>
+      </div>
+    </div>
+
+    <div id="fb">Valoramos<br>tu opinión</div>
+
+    <nav class="bottomnav">
+      <a><img src="icons/ic_home.svg">Inicio</a>
+      <a><img src="icons/ic_grid.svg">Departamentos</a>
+      <a><img src="icons/ic_heart.svg">Favoritos</a>
+      <a id="navMonedero" class="active"><span class="pill"><img src="icons/ic_card.svg"></span><span>Monedero Naranja</span></a>
+      <a id="navCuenta"><img src="icons/ic_user.svg">Mi cuenta</a>
+    </nav>
+  </section>
+
+</div>
+
+<script src="qrcode.lib.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

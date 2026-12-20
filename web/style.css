@@ -1,0 +1,78 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:Roboto,"Segoe UI",Arial,sans-serif}
+html,body{height:100%;background:#d9d9d9}
+body{display:flex;justify-content:center;align-items:center;min-height:100vh}
+
+.phone{position:relative;width:420px;height:860px;max-height:100vh;background:#fff;overflow:hidden;box-shadow:0 0 30px rgba(0,0,0,.25)}
+@media(max-width:480px){body{background:#fff}.phone{width:100vw;height:100vh;height:100dvh;box-shadow:none}}
+
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:#fff}
+.screen.active{display:flex}
+
+/* ---- Auth (login / registro) ---- */
+.auth-scroll{flex:1;overflow-y:auto}
+.auth{display:flex;flex-direction:column;align-items:center;padding:28px;text-align:center}
+.auth .logo{width:190px;height:122px;margin-top:40px;border-radius:3px;box-shadow:0 6px 8px rgba(0,0,0,.25);padding:5px;background:#fff}
+.auth h1{margin-top:24px;font-size:23px}
+.auth p.sub{margin-top:4px;color:#555;font-size:14px}
+.auth form{width:100%;margin-top:26px;display:flex;flex-direction:column;gap:12px}
+.field{width:100%;height:52px;border:1px solid #d5d8e2;background:#f5f6fa;border-radius:12px;padding:0 15px;font-size:16px;text-align:left}
+.field:focus{outline:2px solid #7bc043}
+.errbox{width:100%;color:#d32f2f;font-size:13px;text-align:left;display:none}
+.btnrow{position:relative;width:100%;height:52px;margin-top:6px}
+.btn{width:100%;height:100%;border:none;border-radius:40px;font-size:16px;cursor:pointer}
+.btn-green{background:#7bc043;color:#fff}
+.btn-outline{background:#fff;color:#000;border:1.5px solid #7bc043}
+.spinner{display:none;position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+.btn-outline + .spinner{border-color:rgba(0,0,0,.2);border-top-color:#000}
+.link{margin-top:20px;background:none;border:none;color:#5fb74a;font-weight:700;font-size:15px;cursor:pointer;padding:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---- Main ---- */
+header.topbar{position:relative;height:56px;flex:none;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;z-index:5}
+header.topbar h1{font-size:18px;font-weight:700}
+#menuBtn{position:absolute;right:14px;width:40px;height:40px;background:none;border:none;cursor:pointer}
+#menuDropdown{position:absolute;right:10px;top:50px;background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.25);display:none;overflow:hidden;z-index:10}
+#menuDropdown.show{display:block}
+#menuDropdown button{display:block;width:160px;padding:14px 16px;border:none;background:#fff;text-align:left;font-size:15px;cursor:pointer}
+#menuDropdown button:hover{background:#f2f2f2}
+
+#mainScroll{flex:1;overflow-y:auto;position:relative}
+.cardrow{position:relative;height:150px;margin-top:26px}
+.fav{position:absolute;left:24px;top:8px;width:62px;text-align:center;font-size:12px;line-height:12px}
+.card{position:absolute;left:150px;top:0;width:188px;height:122px;border-radius:3px;box-shadow:0 6px 8px rgba(0,0,0,.25);padding:5px;background:#fff}
+.card img{width:100%;height:100%;border-radius:2px;object-fit:cover}
+.num{text-align:center;font-size:17px;margin-top:2px}
+h2.section{font-size:18px;font-weight:700;margin:34px 24px 0}
+.row{display:flex;justify-content:space-between;align-items:center;margin:0 22px 0 32px;font-size:17px;color:#555;height:52px}
+.row b{font-weight:400;color:#000}
+hr.sep{border:0;border-top:1.3px solid #c9c9d4;margin:0 24px}
+.upd{display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 15px;border-radius:25px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);font-size:16px;margin:8px 0 0 24px;cursor:pointer;user-select:none}
+.upd img{width:20px;height:20px}
+.upd img.spin{animation:sp .8s linear infinite}
+.btns{display:flex;gap:10px;margin:30px 16px 0}
+.btns button{flex:1;height:56px;border-radius:30px;font-size:14.5px;border:1.5px solid #7bc043;cursor:pointer}
+.box{background:#e8eefc;margin:18px 16px 0;border-radius:12px;padding:18px 18px 32px;font-size:15.5px;line-height:20px}
+.timerbox{width:66px;height:44px;background:#fff;border-radius:10px;margin:8px auto;text-align:center;line-height:44px;font-weight:700;font-size:16px}
+.qr{width:152px;height:152px;display:block;margin:0 auto;background:#fff;image-rendering:pixelated}
+.tk{display:flex;align-items:center;gap:22px;margin:26px 0 20px 24px;font-size:15.5px;font-weight:700}
+
+#fb{position:absolute;right:-6px;bottom:160px;z-index:6;height:36px;width:120px;border-radius:20px 0 0 20px;background:linear-gradient(90deg,#7bc043,#c9e265);box-shadow:0 2px 6px rgba(0,0,0,.35);font-weight:700;color:#4a5a14;font-size:12px;line-height:14px;text-align:right;padding:4px 14px 0 0;overflow:hidden;transition:width .25s;white-space:nowrap;cursor:default}
+#fb.min{width:44px;padding-right:0}
+
+nav.bottomnav{flex:none;height:72px;background:#fff;box-shadow:0 -2px 6px rgba(0,0,0,.18);display:flex}
+nav.bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px;font-size:11px;color:#222;cursor:pointer;position:relative}
+nav.bottomnav a img{width:26px;height:26px;margin-bottom:3px}
+nav.bottomnav a.active{color:#6bb039;font-weight:700}
+nav.bottomnav a.active .pill{position:absolute;top:-22px;width:52px;height:52px;border-radius:14px;background:#5fb74a;display:flex;align-items:center;justify-content:center}
+nav.bottomnav a.active .pill img{width:24px;height:24px;margin:0;filter:brightness(0) invert(1)}
+nav.bottomnav a.active span{margin-top:32px}
+
+/* ---- Perfil ---- */
+.profile-body{flex:1;overflow-y:auto;padding:24px}
+.profile-body h3{font-size:18px}
+.profile-body p.sub{color:#555;font-size:13px;margin-top:4px}
+label.flabel{display:block;margin-top:22px;color:#555;font-size:13px}
+.found{display:none;background:#e8eefc;border-radius:12px;padding:16px;margin-top:16px}
+.found .lbl{font-size:12px;color:#555}
+.found .num{font-size:18px;font-weight:700;text-align:left;margin-top:2px}
+.btn.disabled{opacity:.5;cursor:default}

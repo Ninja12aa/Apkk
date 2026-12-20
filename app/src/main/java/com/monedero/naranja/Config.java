@@ -13,12 +13,13 @@ public final class Config {
     // Rutas de tus endpoints
     public static final String PATH_LOGIN   = "/auth/login";   // POST
     public static final String PATH_REGISTER = "/auth/registro"; // POST
-    public static final String PATH_BALANCE = "/balance";      // GET
-    public static final String PATH_QR      = "/qr/generar";   // POST
+    public static final String PATH_CONSULTA_MONEDEROS = "/monedero/consulta-monederos"; // POST -> da el número de monedero a partir del ID
+    public static final String PATH_BALANCE = "/monedero/consulta-saldo"; // POST
+    public static final String PATH_QR      = "/monedero/generar-qr";    // POST
 
     /** Nombres de los datos que se envían al backend. */
     public static final String PARAM_ID_USER = "id_user";
-    public static final String PARAM_CARD = "numero_tarjeta";
+    public static final String PARAM_CARD = "numero_monedero";
 
     public static final int TIMEOUT_MS = 15000;
 }
