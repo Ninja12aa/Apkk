@@ -11,6 +11,7 @@
 7. [07-security-notes.md](07-security-notes.md) — hallazgos de seguridad (API keys en el manifest, hosts de UAT en producción, etc.).
 8. [08-reproduce.md](08-reproduce.md) — cómo se reconstruyó y decompiló el paquete.
 9. [09-vulnerabilities.md](09-vulnerabilities.md) — búsqueda dirigida de vulnerabilidades (pinning, WebView/OAuth, logging de PII, SQL).
+10. [10-idor.md](10-idor.md) — candidatos a IDOR/BOLA: endpoints donde la identidad de cuenta viaja como parámetro del cliente.
 
 ## Alcance y método
 
