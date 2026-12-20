@@ -43,7 +43,27 @@ class MainActivity : ComponentActivity() {
         Hub.loadInitialEq()
         val clear = android.graphics.Color.TRANSPARENT
         enableEdgeToEdge(SystemBarStyle.dark(clear), SystemBarStyle.dark(clear))
+        requestHighRefreshRate()
         setContent { AppTheme { Root() } }
+    }
+
+    override fun onResume() { super.onResume(); requestHighRefreshRate() }
+
+    /** Pide al sistema el modo de pantalla con más Hz (p. ej. 120) a la resolución actual. */
+    @Suppress("DEPRECATION")
+    private fun requestHighRefreshRate() {
+        try {
+            val d = if (Build.VERSION.SDK_INT >= 30) display else windowManager.defaultDisplay
+            d ?: return
+            val cur = d.mode
+            val best = d.supportedModes
+                .filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
+                .maxByOrNull { it.refreshRate } ?: return
+            window.attributes = window.attributes.also {
+                it.preferredDisplayModeId = best.modeId
+                it.preferredRefreshRate = best.refreshRate
+            }
+        } catch (_: Exception) {}
     }
 }
 
@@ -88,9 +108,21 @@ fun Root() {
 
     Backdrop {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Text("BT Control", Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    brush = Brush.linearGradient(listOf(Cyan, Violet, Pink)), fontWeight = FontWeight.ExtraBold))
+            var fps by remember { mutableIntStateOf(0) }
+            LaunchedEffect(Unit) {
+                var n = 0; var t0 = 0L
+                while (true) withFrameNanos { ts ->
+                    if (t0 == 0L) t0 = ts
+                    n++
+                    if (ts - t0 >= 1_000_000_000L) { fps = n; n = 0; t0 = ts }
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("BT Control", Modifier.weight(1f),
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        brush = Brush.linearGradient(listOf(Cyan, Violet, Pink)), fontWeight = FontWeight.ExtraBold))
+                Text("⚡ $fps FPS", color = if (fps >= 100) Cyan else Color(0xFF9AA3D6), fontWeight = FontWeight.Bold)
+            }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (!granted) PermissionScreen { launcher.launch(neededPermissions()) }
                 else Crossfade(tab, label = "tab") {
