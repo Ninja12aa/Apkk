@@ -16,5 +16,9 @@ public final class Config {
     public static final String PATH_BALANCE = "/balance";      // GET
     public static final String PATH_QR      = "/qr/generar";   // POST
 
+    /** Nombres de los datos que se envían al backend. */
+    public static final String PARAM_ID_USER = "id_user";
+    public static final String PARAM_CARD = "numero_tarjeta";
+
     public static final int TIMEOUT_MS = 15000;
 }

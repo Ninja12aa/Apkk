@@ -1,11 +1,8 @@
 package com.monedero.naranja;
 
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Base64;
 
 import org.json.JSONObject;
 
@@ -14,6 +11,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -22,8 +20,8 @@ import java.util.concurrent.Executors;
  *
  * POST /auth/login     body {"usuario":"..","password":".."}      -> {"token":".."}
  * POST /auth/registro  body {"correo":"..","password":".."}      -> {"token":".."}
- * GET  /balance        header Authorization: Bearer <token>        -> {"saldo":0.0,"timbres":0,"tarjeta":"9500001016904975 - Digital"}
- * POST /qr/generar     header Authorization: Bearer <token>        -> {"qr_base64":"<PNG en base64>","expira_en":25}
+ * GET  /balance?id_user=..&numero_tarjeta=..  header Bearer      -> {"saldo":0.0,"timbres":0,"tarjeta":"9500001016904975 - Digital"}
+ * POST /qr/generar     body {"id_user":"..","numero_tarjeta":".."} header Bearer -> {"qr":"<texto que se dibuja como QR>","expira_en":25}
  *
  * Si algún endpoint responde 401, la app cierra sesión y vuelve al login.
  */
@@ -33,7 +31,7 @@ public final class ApiClient {
     public interface Callback<T> { void ok(T result); void error(String message, boolean unauthorized); }
 
     public static class Balance { public double saldo; public int timbres; public String tarjeta; }
-    public static class Qr { public Bitmap bitmap; public int expiraEn; }
+    public static class Qr { public String texto; public int expiraEn; }
 
     private static final ExecutorService io = Executors.newCachedThreadPool();
     private static final Handler main = new Handler(Looper.getMainLooper());
@@ -65,34 +63,36 @@ public final class ApiClient {
         });
     }
 
-    public static void balance(Callback<Balance> cb) {
+    public static void balance(final String idUser, final String card, Callback<Balance> cb) {
         run(cb, () -> {
             Balance b = new Balance();
             if (Config.USE_MOCK) {
                 Thread.sleep(500);
-                b.saldo = 0; b.timbres = 0; b.tarjeta = "9500001016904975 - Digital";
+                b.saldo = 0; b.timbres = 0; b.tarjeta = card + " - Digital";
                 return b;
             }
-            JSONObject r = request("GET", Config.PATH_BALANCE, null, Session.token(app));
+            String q = "?" + Config.PARAM_ID_USER + "=" + URLEncoder.encode(idUser, "UTF-8")
+                    + "&" + Config.PARAM_CARD + "=" + URLEncoder.encode(card, "UTF-8");
+            JSONObject r = request("GET", Config.PATH_BALANCE + q, null, Session.token(app));
             b.saldo = r.getDouble("saldo");
             b.timbres = r.optInt("timbres", 0);
-            b.tarjeta = r.optString("tarjeta", "");
+            b.tarjeta = r.optString("tarjeta", card + " - Digital");
             return b;
         });
     }
 
-    public static void generarQr(Callback<Qr> cb) {
+    public static void generarQr(final String idUser, final String card, Callback<Qr> cb) {
         run(cb, () -> {
             Qr q = new Qr();
             if (Config.USE_MOCK) {
                 Thread.sleep(300);
-                q.bitmap = BitmapFactory.decodeResource(app.getResources(), R.drawable.qr);
+                q.texto = "MOCK|" + idUser + "|" + card + "|" + System.currentTimeMillis();
                 q.expiraEn = 25;
                 return q;
             }
-            JSONObject r = request("POST", Config.PATH_QR, new JSONObject(), Session.token(app));
-            byte[] img = Base64.decode(r.getString("qr_base64"), Base64.DEFAULT);
-            q.bitmap = BitmapFactory.decodeByteArray(img, 0, img.length);
+            JSONObject body = new JSONObject().put(Config.PARAM_ID_USER, idUser).put(Config.PARAM_CARD, card);
+            JSONObject r = request("POST", Config.PATH_QR, body, Session.token(app));
+            q.texto = r.getString("qr");
             q.expiraEn = r.optInt("expira_en", 25);
             return q;
         });

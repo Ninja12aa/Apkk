@@ -26,6 +26,7 @@ public class MainActivity extends Activity {
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
+            if (noProfile) { h.postDelayed(this, 1000); return; }
             if (secs > 0) secs--;
             timer.setText(String.format(Locale.US, "00:%02d", secs));
             if (secs == 0) loadQr();
@@ -60,18 +61,36 @@ public class MainActivity extends Activity {
             pm.show();
         });
 
+        findViewById(R.id.navCuenta).setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
+        findViewById(R.id.navMonedero).setOnClickListener(v -> refresh());
+    }
+
+    /** Pide balance y QR al backend con los datos del perfil. */
+    private void refresh() {
+        if (!Session.hasProfile(this)) {
+            tarjeta.setText("Configura tu monedero en Mi cuenta");
+            saldo.setText("--"); timbres.setText("--");
+            qr.setImageDrawable(null); timer.setText("--:--");
+            secs = 0; noProfile = true;
+            return;
+        }
+        noProfile = false;
         loadBalance(false);
         loadQr();
     }
 
+    private boolean noProfile = false;
+    private String loadedKey = null;
+
     private void loadBalance(final boolean userAction) {
         if (busy) return;
+        if (!Session.hasProfile(this)) { refresh(); return; }
         busy = true;
         txtUpd.setText("Actualizando...");
         RotateAnimation a = new RotateAnimation(0, 360, Animation.RELATIVE_TO_SELF, .5f, Animation.RELATIVE_TO_SELF, .5f);
         a.setDuration(800); a.setRepeatCount(Animation.INFINITE); a.setInterpolator(new LinearInterpolator());
         icoUpd.startAnimation(a);
-        ApiClient.balance(new ApiClient.Callback<ApiClient.Balance>() {
+        ApiClient.balance(Session.idUser(this), Session.card(this), new ApiClient.Callback<ApiClient.Balance>() {
             @Override public void ok(ApiClient.Balance r) {
                 saldo.setText(String.format(Locale.US, "$%.2f MXN", r.saldo));
                 timbres.setText(String.valueOf(r.timbres));
@@ -88,12 +107,12 @@ public class MainActivity extends Activity {
     }
 
     private void loadQr() {
-        if (qrLoading) return;
+        if (qrLoading || !Session.hasProfile(this)) return;
         qrLoading = true;
-        ApiClient.generarQr(new ApiClient.Callback<ApiClient.Qr>() {
+        ApiClient.generarQr(Session.idUser(this), Session.card(this), new ApiClient.Callback<ApiClient.Qr>() {
             @Override public void ok(ApiClient.Qr r) {
                 qrLoading = false;
-                qr.setImageBitmap(r.bitmap);
+                qr.setImageBitmap(QrUtil.make(r.texto, 512));
                 secs = r.expiraEn;
                 timer.setText(String.format(Locale.US, "00:%02d", secs));
             }
@@ -110,6 +129,12 @@ public class MainActivity extends Activity {
         finish();
     }
 
-    @Override protected void onResume() { super.onResume(); if (timer != null) h.postDelayed(tick, 1000); }
+    @Override protected void onResume() {
+        super.onResume();
+        if (timer == null) return;
+        h.postDelayed(tick, 1000);
+        String key = Session.idUser(this) + "|" + Session.card(this);
+        if (!key.equals(loadedKey)) { loadedKey = key; refresh(); }
+    }
     @Override protected void onPause() { super.onPause(); h.removeCallbacks(tick); }
 }

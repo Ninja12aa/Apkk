@@ -71,11 +71,11 @@
         <LinearLayout style="@style/Nav"><ImageView style="@style/NavIc" android:src="@drawable/ic_home"/><TextView style="@style/NavTx" android:text="Inicio"/></LinearLayout>
         <LinearLayout style="@style/Nav"><ImageView style="@style/NavIc" android:src="@drawable/ic_grid"/><TextView style="@style/NavTx" android:text="Departamentos"/></LinearLayout>
         <LinearLayout style="@style/Nav"><ImageView style="@style/NavIc" android:src="@drawable/ic_heart"/><TextView style="@style/NavTx" android:text="Favoritos"/></LinearLayout>
-        <LinearLayout style="@style/Nav" android:clipChildren="false">
+        <LinearLayout android:id="@+id/navMonedero" style="@style/Nav" android:clipChildren="false">
             <ImageView android:layout_width="56dp" android:layout_height="56dp" android:layout_marginTop="-24dp" android:background="@drawable/bg_nav" android:padding="13dp" android:src="@drawable/ic_card"/>
             <TextView style="@style/NavTx" android:layout_marginTop="4dp" android:textColor="#6BB039" android:textStyle="bold" android:text="Monedero\nNaranja"/>
         </LinearLayout>
-        <LinearLayout style="@style/Nav"><ImageView style="@style/NavIc" android:src="@drawable/ic_user"/><TextView style="@style/NavTx" android:text="Mi cuenta"/></LinearLayout>
+        <LinearLayout android:id="@+id/navCuenta" style="@style/Nav"><ImageView style="@style/NavIc" android:src="@drawable/ic_user"/><TextView style="@style/NavTx" android:text="Mi cuenta"/></LinearLayout>
     </LinearLayout>
 </LinearLayout>
 

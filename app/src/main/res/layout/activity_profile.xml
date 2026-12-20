@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#FFFFFF">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="56dp" android:elevation="4dp" android:background="#FFFFFF">
+        <TextView android:id="@+id/back" android:layout_width="48dp" android:layout_height="match_parent" android:gravity="center" android:text="←" android:textSize="24sp" android:textColor="#000000"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="Mi cuenta" android:textColor="#000000" android:textSize="17sp" android:textStyle="bold"/>
+    </FrameLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="never">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Datos de tu Monedero" android:textColor="#000000" android:textSize="18sp" android:textStyle="bold"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Con estos datos se consulta tu saldo y se genera tu QR" android:textColor="#555555" android:textSize="13sp"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="ID de usuario" android:textColor="#555555" android:textSize="13sp"/>
+        <EditText android:id="@+id/idUser" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="6dp" android:background="@drawable/bg_input"
+            android:hint="Ej. 100234" android:inputType="text" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="16sp" android:singleLine="true"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Número de tarjeta del monedero" android:textColor="#555555" android:textSize="13sp"/>
+        <EditText android:id="@+id/card" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="6dp" android:background="@drawable/bg_input"
+            android:hint="Ej. 9500001016904975" android:inputType="number" android:maxLength="24" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="16sp" android:singleLine="true"/>
+
+        <TextView android:id="@+id/msg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone" android:textSize="13sp"/>
+
+        <Button android:id="@+id/btnSave" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="24dp" android:background="@drawable/bg_green"
+            android:text="Guardar" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="16sp" android:stateListAnimator="@null"/>
+        <Button android:id="@+id/btnLogout" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="12dp" android:background="@drawable/bg_outline"
+            android:text="Cerrar sesión" android:textAllCaps="false" android:textColor="#000000" android:textSize="16sp" android:stateListAnimator="@null"/>
+    </LinearLayout>
+    </ScrollView>
+</LinearLayout>
