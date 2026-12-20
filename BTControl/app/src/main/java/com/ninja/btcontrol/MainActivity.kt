@@ -11,9 +11,12 @@ import android.provider.Settings
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -21,6 +24,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -36,19 +41,22 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Store.init(this)
         Hub.loadInitialEq()
+        val clear = android.graphics.Color.TRANSPARENT
+        enableEdgeToEdge(SystemBarStyle.dark(clear), SystemBarStyle.dark(clear))
         setContent { AppTheme { Root() } }
     }
 }
 
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
-    val dark = androidx.compose.foundation.isSystemInDarkTheme()
-    val ctx = LocalContext.current
-    val scheme = when {
-        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        dark -> darkColorScheme()
-        else -> lightColorScheme()
-    }
+    val scheme = darkColorScheme(
+        primary = Cyan, onPrimary = Color(0xFF04121A), secondary = Violet, tertiary = Pink,
+        background = Bg0, onBackground = Color(0xFFEAF0FF), surface = Color(0xFF161B38), onSurface = Color(0xFFEAF0FF),
+        surfaceVariant = Color(0xFF2A3166), onSurfaceVariant = Color(0xFFC9D0FF), outline = Color(0xFF9AA3D6),
+        primaryContainer = Color(0xFF2B3A8C), onPrimaryContainer = Color.White,
+        secondaryContainer = Color(0xFF3B2F9E), onSecondaryContainer = Color.White,
+        surfaceContainer = Color(0xFF1C2250), surfaceContainerHigh = Color(0xFF232A66), surfaceContainerHighest = Color(0xFF2A3166),
+    )
     MaterialTheme(colorScheme = scheme, content = content)
 }
 
@@ -78,26 +86,24 @@ fun Root() {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { if (granted) BtController.refresh(ctx) }
     LaunchedEffect(granted) { while (granted) { delay(5000); BtController.refresh(ctx) } }
 
-    Scaffold(
-        topBar = { TopAppBar(title = { Text("BT Control") }) },
-        bottomBar = {
-            if (granted) NavigationBar {
-                tabs.forEachIndexed { i, (icon, label) ->
-                    NavigationBarItem(selected = tab == i, onClick = { tab = i },
-                        icon = { Text(icon) }, label = { Text(label) })
+    Backdrop {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Text("BT Control", Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    brush = Brush.linearGradient(listOf(Cyan, Violet, Pink)), fontWeight = FontWeight.ExtraBold))
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (!granted) PermissionScreen { launcher.launch(neededPermissions()) }
+                else Crossfade(tab, label = "tab") {
+                    when (it) {
+                        0 -> DevicesScreen()
+                        1 -> SoundScreen()
+                        2 -> ControlScreen()
+                        3 -> AutoScreen()
+                        else -> MoreScreen()
+                    }
                 }
             }
-        },
-    ) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize()) {
-            if (!granted) PermissionScreen { launcher.launch(neededPermissions()) }
-            else when (tab) {
-                0 -> DevicesScreen()
-                1 -> SoundScreen()
-                2 -> ControlScreen()
-                3 -> AutoScreen()
-                else -> MoreScreen()
-            }
+            if (granted) Box(Modifier.navigationBarsPadding()) { FloatingNav(tabs, tab) { tab = it } }
         }
     }
 }
@@ -106,22 +112,21 @@ fun Root() {
 fun PermissionScreen(onGrant: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("🎧", style = MaterialTheme.typography.displayLarge)
+        Headphones3D(null, true)
         Spacer(Modifier.height(16.dp))
         Text("Permisos necesarios", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(8.dp))
         Text("Bluetooth (para ver y controlar tus auriculares), notificaciones (estado y avisos) " +
             "y ubicación aproximada (opcional, para recordar dónde los usaste por última vez).")
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onGrant) { Text("Conceder permisos") }
+        Btn3D("Conceder permisos", onClick = onGrant)
     }
 }
 
 // ------------------------------------------------------------------ helpers UI
 
 @Composable
-fun Section(title: String) = Text(title, style = MaterialTheme.typography.titleMedium,
-    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+fun Section(title: String) = SectionTitle(title)
 
 @Composable
 fun LabeledSlider(label: String, valueText: String, value: Float, range: ClosedFloatingPointRange<Float>,
@@ -169,9 +174,15 @@ fun DevicesScreen() {
     val devs by Hub.devices.collectAsState()
     val showAll by Hub.showAll.collectAsState()
     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { openSettings(ctx, Settings.ACTION_BLUETOOTH_SETTINGS) }) { Text("Emparejar nuevo") }
-            OutlinedButton(onClick = { BtController.refresh(ctx) }) { Text("Actualizar") }
+        val main = devs.firstOrNull { it.connected } ?: devs.firstOrNull()
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Headphones3D(main?.battery, main?.connected == true)
+            Text(main?.name ?: "Sin auriculares", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(if (main?.connected == true) "Conectado" else "Desconectado", color = if (main?.connected == true) Cyan else MaterialTheme.colorScheme.outline)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Btn3D("Emparejar nuevo", Modifier.weight(1f), Cyan) { openSettings(ctx, Settings.ACTION_BLUETOOTH_SETTINGS) }
+            Btn3D("Actualizar", Modifier.weight(1f), Violet, dark = false) { BtController.refresh(ctx) }
         }
         SwitchRow("Mostrar todos los dispositivos Bluetooth", showAll) {
             Hub.showAll.value = it; BtController.refresh(ctx)
@@ -186,7 +197,7 @@ fun DeviceCard(d: DeviceInfo) {
     val ctx = LocalContext.current
     var renaming by remember { mutableStateOf(false) }
     var forgetting by remember { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth()) {
+    GlassCard(Modifier.fillMaxWidth(), glow = if (d.connected) Cyan else Violet, pad = 0.dp) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(d.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -198,8 +209,8 @@ fun DeviceCard(d: DeviceInfo) {
                 Text("🔋 Batería: ${d.battery} %")
                 LinearProgressIndicator(progress = { d.battery / 100f }, Modifier.fillMaxWidth())
             } else Text("🔋 Batería: desconocida", color = MaterialTheme.colorScheme.outline)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                FilledTonalButton(onClick = {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Btn3D(if (d.connected) "Desconectar" else "Conectar", Modifier.weight(1f), if (d.connected) Pink else Cyan, dark = !d.connected, onClick = {
                     BtController.setConnected(ctx, d.address, !d.connected) { ok ->
                         if (ok) toast(ctx, if (d.connected) "Desconectando…" else "Conectando…")
                         else {
@@ -207,12 +218,12 @@ fun DeviceCard(d: DeviceInfo) {
                             openSettings(ctx, Settings.ACTION_BLUETOOTH_SETTINGS)
                         }
                     }
-                }) { Text(if (d.connected) "Desconectar" else "Conectar") }
-                OutlinedButton(onClick = {
+                })
+                Btn3D("Leer 🔋", Modifier.weight(1f), Violet, dark = false) {
                     BtController.readBleBattery(ctx, d.address) {
                         toast(ctx, if (it != null) "Batería: $it %" else "Este equipo no expone batería por BLE")
                     }
-                }) { Text("Leer 🔋") }
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = { renaming = true }) { Text("Renombrar") }
@@ -260,6 +271,7 @@ fun SoundScreen() {
             Text("Perfil para: ")
             Picker(options, target) { target = it; Hub.eq.value = Store.loadEq(it) ?: Store.loadEq("global") ?: EqSettings() }
         }
+        GlassCard(Modifier.fillMaxWidth(), glow = Pink) { EqBars3D(eq.bands, eq.enabled) }
         SwitchRow("Activar efectos", eq.enabled) { update(eq.copy(enabled = it)) }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Presets.all.forEach { (name, v) ->
@@ -276,12 +288,12 @@ fun SoundScreen() {
         LabeledSlider("Sonido envolvente (virtualizer)", "${eq.virt / 10} %", eq.virt.toFloat(), 0f..1000f) { update(eq.copy(virt = it.toInt())) }
         LabeledSlider("Ganancia / loudness", "+${eq.loud / 100} dB", eq.loud.toFloat(), 0f..1500f) { update(eq.copy(loud = it.toInt())) }
         OutlinedButton(onClick = { update(EqSettings(enabled = eq.enabled)) }) { Text("Restablecer") }
-        Card { Column(Modifier.padding(12.dp)) {
+        GlassCard(Modifier.fillMaxWidth()) {
             Text(status, style = MaterialTheme.typography.bodyMedium)
             Text("Los efectos se aplican a las apps de música que anuncian su sesión de audio (Spotify, YouTube Music, VLC, Poweramp…) y, en algunos móviles, a toda la mezcla. " +
                 "Necesita el servicio en segundo plano activo (pestaña Auto).",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
-        } }
+        }
     }
 }
 
@@ -312,13 +324,16 @@ fun ControlScreen() {
             listOf("⏮" to KeyEvent.KEYCODE_MEDIA_PREVIOUS, "⏪" to KeyEvent.KEYCODE_MEDIA_REWIND,
                 "⏯" to KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, "⏩" to KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
                 "⏭" to KeyEvent.KEYCODE_MEDIA_NEXT).forEach { (l, k) ->
-                FilledTonalButton(onClick = { mediaKey(am, k) }, Modifier.weight(1f), contentPadding = PaddingValues(0.dp)) { Text(l) }
+                Btn3D(l, Modifier.weight(1f), if (k == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) Pink else Violet, dark = false) { mediaKey(am, k) }
             }
         }
 
         Section("Volumen")
-        LabeledSlider("Multimedia", "${(vol / max * 100).roundToInt()} %", vol, 0f..max.toFloat(), steps = max - 1) {
-            vol = it; am.setStreamVolume(AudioManager.STREAM_MUSIC, it.roundToInt(), 0)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Knob3D(vol / max, { f ->
+                vol = (f * max).roundToInt().toFloat()
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, vol.roundToInt(), 0)
+            }, "MULTIMEDIA")
         }
         SwitchRow("Limitador de volumen para auriculares", limOn) { limOn = it; Store.limiterOn = it }
         if (limOn) LabeledSlider("Máximo permitido", "${limPct.roundToInt()} %", limPct, 20f..100f) {
@@ -339,7 +354,7 @@ fun ControlScreen() {
         Text("Comprueba cada canal y la respuesta en frecuencia (volumen bajo, por seguridad).",
             style = MaterialTheme.typography.bodySmall)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Tones.Kind.values().forEach { k -> FilledTonalButton(onClick = { Tones.play(k) }) { Text(k.label) } }
+            Tones.Kind.values().forEach { k -> Btn3D(k.label, color = Violet, dark = false) { Tones.play(k) } }
             OutlinedButton(onClick = { Tones.stop() }) { Text("Parar") }
         }
     }
@@ -432,7 +447,7 @@ fun MoreScreen() {
             key(tick, d.address) {
                 val u = Store.usage(d.address)
                 val total = u.totalMs + if (u.since > 0) System.currentTimeMillis() - u.since else 0
-                Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                GlassCard(Modifier.fillMaxWidth(), pad = 0.dp) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(d.name, fontWeight = FontWeight.Bold)
                     Text("Escucha total: ${fmtDuration(total)} · Sesiones: ${u.sessions}")
                     Text(if (d.connected) "Conectado ahora" else "Visto: " + if (u.lastSeen > 0) df.format(Date(u.lastSeen)) else "nunca")
