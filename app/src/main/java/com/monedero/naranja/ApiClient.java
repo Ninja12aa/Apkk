@@ -21,6 +21,7 @@ import java.util.concurrent.Executors;
  * Cliente de tu backend. Contrato esperado (JSON):
  *
  * POST /auth/login     body {"usuario":"..","password":".."}      -> {"token":".."}
+ * POST /auth/registro  body {"correo":"..","password":".."}      -> {"token":".."}
  * GET  /balance        header Authorization: Bearer <token>        -> {"saldo":0.0,"timbres":0,"tarjeta":"9500001016904975 - Digital"}
  * POST /qr/generar     header Authorization: Bearer <token>        -> {"qr_base64":"<PNG en base64>","expira_en":25}
  *
@@ -51,6 +52,15 @@ public final class ApiClient {
             }
             JSONObject body = new JSONObject().put("usuario", usuario).put("password", password);
             JSONObject r = request("POST", Config.PATH_LOGIN, body, null);
+            return r.getString("token");
+        });
+    }
+
+    public static void registrar(final String correo, final String password, Callback<String> cb) {
+        run(cb, () -> {
+            if (Config.USE_MOCK) { Thread.sleep(600); return "mock-token"; }
+            JSONObject body = new JSONObject().put("correo", correo).put("password", password);
+            JSONObject r = request("POST", Config.PATH_REGISTER, body, null);
             return r.getString("token");
         });
     }

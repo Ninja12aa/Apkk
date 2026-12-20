@@ -24,5 +24,8 @@
             android:text="Iniciar sesión" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="16sp" android:stateListAnimator="@null"/>
         <ProgressBar android:id="@+id/progress" android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center" android:visibility="gone" android:indeterminateTint="#FFFFFF"/>
     </FrameLayout>
+
+    <TextView android:id="@+id/goRegister" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:padding="8dp"
+        android:text="¿No tienes cuenta? Crear cuenta" android:textColor="#5FB74A" android:textSize="15sp" android:textStyle="bold"/>
 </LinearLayout>
 </ScrollView>

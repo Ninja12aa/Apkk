@@ -22,6 +22,7 @@ public class LoginActivity extends Activity {
         final Button btn = findViewById(R.id.btnLogin);
         final ProgressBar pb = findViewById(R.id.progress);
 
+        findViewById(R.id.goRegister).setOnClickListener(v -> startActivity(new Intent(this, RegisterActivity.class)));
         btn.setOnClickListener(v -> {
             String u = user.getText().toString().trim(), p = pass.getText().toString();
             if (u.isEmpty() || p.isEmpty()) { err.setText("Escribe tu usuario y contraseña"); err.setVisibility(View.VISIBLE); return; }

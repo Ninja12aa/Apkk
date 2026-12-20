@@ -9,6 +9,7 @@ Contrato (JSON). Cualquier 401 cierra sesión y vuelve al login. Errores: `{"men
 | Endpoint | Método | Body / Header | Respuesta |
 |---|---|---|---|
 | `/auth/login` | POST | `{"usuario","password"}` | `{"token"}` |
+| `/auth/registro` | POST | `{"correo","password"}` | `{"token"}` |
 | `/balance` | GET | `Authorization: Bearer <token>` | `{"saldo":0.0,"timbres":0,"tarjeta":"9500... - Digital"}` |
 | `/qr/generar` | POST | `Authorization: Bearer <token>` | `{"qr_base64":"<PNG base64>","expira_en":25}` |
 

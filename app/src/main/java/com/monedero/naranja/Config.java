@@ -12,6 +12,7 @@ public final class Config {
 
     // Rutas de tus endpoints
     public static final String PATH_LOGIN   = "/auth/login";   // POST
+    public static final String PATH_REGISTER = "/auth/registro"; // POST
     public static final String PATH_BALANCE = "/balance";      // GET
     public static final String PATH_QR      = "/qr/generar";   // POST
 
