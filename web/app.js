@@ -232,7 +232,7 @@
 
     document.getElementById("profileBack").addEventListener("click", function () { showScreen("main"); });
     document.getElementById("profileLogout").addEventListener("click", function () {
-      Session.clearAll();
+      Session.clearToken();
       showScreen("login");
     });
   }
@@ -327,7 +327,7 @@
       document.getElementById("menuDropdown").classList.toggle("show");
     });
     document.getElementById("menuLogout").addEventListener("click", function () {
-      Session.clearAll();
+      Session.clearToken();
       showScreen("login");
     });
     document.getElementById("navCuenta").addEventListener("click", function () { showScreen("profile"); });
@@ -339,7 +339,7 @@
     });
     document.addEventListener("click", function (e) {
       var dd = document.getElementById("menuDropdown");
-      if (!dd.contains(e.target) && e.target.id !== "menuBtn") dd.classList.remove("show");
+      if (!dd.contains(e.target) && !e.target.closest("#menuBtn")) dd.classList.remove("show");
     });
   }
 
