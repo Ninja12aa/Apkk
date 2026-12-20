@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Flujo del Monedero Naranja (La Comer) recreado a partir de los HAR capturados.
+
+1) consulta-monederos -> lista monederos del cliente
+2) consulta-saldo     -> saldo / timbres del monedero
+3) pagar              -> genera el código de pago ("<monedero>-<8 dígitos>")
+
+Credenciales por variables de entorno (no se guardan en el código):
+  LACOMER_TOKEN      Bearer JWT de la app
+  LACOMER_APPKEY     valor de x-vtex-api-appkey
+  LACOMER_APPTOKEN   valor de x-vtex-api-apptoken
+Uso: python3 lacomer_monedero.py ID_CLIENTE [--pagar]
+"""
+import json, os, sys, urllib.request, urllib.error
+
+BASE = "https://mwapp03.lacomer.com.mx/cache/giftcards/monedero-naranja/api/monedero"
+
+
+def post(path, body):
+    req = urllib.request.Request(
+        f"{BASE}/{path}",
+        data=json.dumps(body).encode(),
+        method="POST",
+        headers={
+            "User-Agent": "Dart/3.11 (dart:io)",
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {os.environ['LACOMER_TOKEN']}",
+            "x-vtex-api-appkey": os.environ["LACOMER_APPKEY"],
+            "x-vtex-api-apptoken": os.environ["LACOMER_APPTOKEN"],
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"HTTP {e.code} en {path}: {e.read().decode(errors='replace')}")
+
+
+def consulta_monederos(id_cliente):
+    return post("consulta-monederos", {"idCliente": id_cliente})["data"]
+
+
+def consulta_saldo(id_cliente, monedero, force=True):
+    return post("consulta-saldo", {"force": force, "ticket": None,
+                                   "idCliente": id_cliente, "monederoNaranja": monedero})["data"]
+
+
+def pagar(id_cliente, monedero):
+    return post("pagar", {"force": False, "ticket": None,
+                          "idCliente": id_cliente, "monederoNaranja": monedero})["data"]
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    cid = int(sys.argv[1])
+    monederos = consulta_monederos(cid)
+    print("Monederos:", json.dumps(monederos, indent=2, ensure_ascii=False))
+    mon = next((m for m in monederos if m.get("favorito")), monederos[0])["numeroMonedero"]
+    for s in consulta_saldo(cid, mon):
+        print(f"{s['descripcion']}: {s['saldo']} (timbres={s['timbres']})")
+    if "--pagar" in sys.argv:
+        print("Código de pago:", pagar(cid, mon))
