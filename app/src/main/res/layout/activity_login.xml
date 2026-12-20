@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#FFFFFF" android:fillViewport="true" android:overScrollMode="never">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:padding="28dp">
+
+    <ImageView android:layout_width="190dp" android:layout_height="122dp" android:layout_marginTop="56dp" android:scaleType="fitXY"
+        android:background="@drawable/bg_card" android:padding="5dp" android:src="@drawable/logo"/>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Bienvenido"
+        android:textColor="#000000" android:textSize="24sp" android:textStyle="bold"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Inicia sesión para ver tu Monedero Naranja"
+        android:textColor="#555555" android:textSize="14sp"/>
+
+    <EditText android:id="@+id/user" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="32dp" android:background="@drawable/bg_input"
+        android:hint="Usuario o correo" android:inputType="textEmailAddress" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="16sp" android:singleLine="true"/>
+    <EditText android:id="@+id/pass" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="14dp" android:background="@drawable/bg_input"
+        android:hint="Contraseña" android:inputType="textPassword" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="16sp" android:singleLine="true"/>
+
+    <TextView android:id="@+id/error" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone"
+        android:textColor="#D32F2F" android:textSize="13sp"/>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="24dp">
+        <Button android:id="@+id/btnLogin" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_green"
+            android:text="Iniciar sesión" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="16sp" android:stateListAnimator="@null"/>
+        <ProgressBar android:id="@+id/progress" android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center" android:visibility="gone" android:indeterminateTint="#FFFFFF"/>
+    </FrameLayout>
+</LinearLayout>
+</ScrollView>

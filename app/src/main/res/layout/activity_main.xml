@@ -7,7 +7,7 @@
     <FrameLayout android:layout_width="match_parent" android:layout_height="56dp" android:background="#FFFFFF" android:elevation="4dp">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
             android:text="Monedero Naranja" android:textColor="#000000" android:textSize="17sp" android:textStyle="bold"/>
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="end|center_vertical" android:layout_marginEnd="10dp"
+        <ImageView android:id="@+id/menu" android:layout_width="44dp" android:layout_height="44dp" android:layout_gravity="end|center_vertical" android:padding="10dp"
             android:src="@drawable/ic_dots"/>
     </FrameLayout>
 
@@ -25,7 +25,7 @@
                 android:background="@drawable/bg_card" android:padding="5dp" android:scaleType="fitXY" android:src="@drawable/logo"/>
         </FrameLayout>
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="8dp"
+        <TextView android:id="@+id/tarjeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="8dp"
             android:text="9500001016904975 - Digital" android:textColor="#000000" android:textSize="16sp"/>
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="26dp" android:layout_marginTop="40dp"
@@ -57,7 +57,7 @@
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pide al cajero pagar con tu Monedero Naranja digital" android:textColor="#000000" android:textSize="16sp"/>
             <TextView android:id="@+id/timer" android:layout_width="62dp" android:layout_height="42dp" android:layout_gravity="center_horizontal" android:layout_marginTop="8dp" android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_pill" android:gravity="center" android:text="00:25" android:textColor="#000000" android:textSize="16sp" android:textStyle="bold"/>
-            <ImageView android:layout_width="152dp" android:layout_height="155dp" android:layout_gravity="center_horizontal" android:scaleType="fitXY" android:src="@drawable/qr"/>
+            <ImageView android:id="@+id/qr" android:layout_width="152dp" android:layout_height="155dp" android:layout_gravity="center_horizontal" android:scaleType="fitXY" android:src="@drawable/qr"/>
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="30dp" android:layout_marginStart="26dp" android:gravity="center_vertical">
