@@ -1,120 +1,131 @@
-# 04 — Endpoints / claves de operación
+# 04 — Endpoints
 
-Como se explica en `03-backends.md`, el path real de la mayoría de estas
-operaciones se resuelve contra una configuración remota: lo que sigue es el
-catálogo de **claves de operación y rutas confirmadas en el código**
-(literal, vía `grep` sobre el código decompilado), agrupadas por módulo. Las
-tres filas con ruta completa están marcadas como tales; el resto son solo la
-clave con la que la app pide la URL al mapa de configuración.
+Fuente principal de esta versión: `assets/.../files/generalConfs.json`,
+empaquetado dentro del propio APK como configuración de *fallback* local —
+contiene el mapa real `operación → ruta`, así que casi todas las rutas de
+abajo son **literales confirmadas**, no solo nombres de operación inferidos.
 
-## Rutas completas confirmadas (literales en el APK)
+Host base para la tabla de "Catálogo principal":
+**`https://mi-telcel.smapps.mx`** (puerto 443).
 
-| Clave de operación | Ruta / URL completa | Archivo |
-|---|---|---|
-| `validateUserInformation` (fallback) | `{protocol}://{domain}/users/1.0.0/info/validate` | `SpeedyRepository.java` |
-| `billingPaymentFrame` (fallback) | `{protocol}://{domain}/IFrames/1.0/frames/v2/billing-payment/build` | `SpeedyRepository.java` |
-| `getPinPuk` | `https://mi-telcel-lite-fb-dev-default-rtdb.firebaseio.com/version_11/simulatedApis/pinPuk/success.json` | `SpeedyRepository.java` |
-| (tracking, no es llamada real) | `https://mi-telcel.smapps.mx/security2/1.0.0/v3/token` | `LoginCdrTracker.java` |
+## Catálogo principal (`serverConfig.apis.functionalities`, 45 operaciones)
 
-## SSO / Autenticación (`data/remote/services/sso`)
-
-| Operación | Request model | Notas |
-|---|---|---|
-| Authorize (login) | `AuthorizeRequest` | `{"USERNAME": "52"+usuario, "PASSWORD": password}` |
-| Token exchange | `TokenRequest` | Intercambia `code` por `access_token`/`refresh_token` |
-| Refresh token | `RefreshTokenRequest` | — |
-| `getAuthorize`, `getToken`, `getRefreshToken`, `getLogin`, `autoLogin`, `executePendingSessionRefresh` | — | Nombres de método/caso de uso confirmados vía grep |
-
-## Acceso/estado de cuenta
-
-| Clave / método | Módulo |
+| Operación | Ruta |
 |---|---|
-| `validateUserInformation` | `data/remote/services/userInfo` |
-| `getUserInfo`, `UserInfo` | `data/remote/services/userInfo`, `getProfile` |
-| `accessToken`, `accesToken`, `getAccesToken`, `getIdToken` | `data/remote/services/accessToken` |
-| `getStatus` | `data/remote/services/getStatus` |
-| `getPersonalInfo` | `feature/personalInfo` |
-| `createAccount`, `getCreateAccount` | `mobileFirst/register` (alta vía IBM MobileFirst) |
+| `get_configs` | `/conf/1.0.0/api/v2/configuration` |
+| `validateUserInformation` | `/users/1.0.0/v2/info/validate` |
+| `saldo` | `/factura/1.0.0/saldo` |
+| `balance` | `/users/1.0.0/balance` |
+| `myPlan` | `/users/plan/2.0/details` |
+| `miPlan` | `/users/1.0.0/miPlan` |
+| `store` | `/services/1.0.0/store` |
+| `validateAppUpdate` | `/app/1.0.0/v2/update/validate` |
+| `consumption` | `/users/1.0.0/consumption` |
+| `consumptionDetails` | `/users/1.0.0/consumption/details` |
+| `serviceStatus` | `/services/1.0.0/status` (también existe una v2: `/services/1.0.0/v2/status`, misma clave repetida dos veces en el JSON) |
+| `paperless` | `/billing/1.0.0/paperless` |
+| `telcel_bot` | `/chatbot/1.0.0/session/createChatbotSession` |
+| `token` | `/security/1.0.0/v2/token` |
+| `tokenAK` | `/security/1.0.0/v1/tokenAK` |
+| `updatePersonalInf` | `/users/1.0.0/updateMail` |
+| `getPinPuk` | `/users/1.0.0/getPinPuk` (ruta real de producción; el *fallback* en código usa en cambio la URL de Firebase dev — ver 03/05) |
+| `sendDeleteEmail` | `/users/1.0.0/sendDeleteEmail` |
+| `getTelmexURL` | `/services/1.0.0/v1/getTelmexURL` |
+| `packageOffering` | `/packages/1.0.0/v2/offering` |
+| `packages` | `/packages/1.0.0/v1/list` |
+| `activePackages` | `/packages/1.0.0/v1/active/list` |
+| `historicalPackages` | `/packages/1.0.0/v3/historical/list` |
+| `cancelRecurringPackage` | `/packages/1.0.0/v3/recurrence/cancel` |
+| `billingPaymentFrame` | `/IFrames/1.0.0/frames/v2/billing-payment/build` |
+| `transactionsFrame` | `/IFrames/1.0.0/frames/transactions/build` |
+| `savedCardsFrame` | `/IFrames/1.0.0/v1/saved-cards/build` |
+| `balanceRechargeFrame` | `/IFrames/1.0.0/v1/balance-recharge/build` |
+| `electronicBillEmail` | `/services/1.0.0/v3/electronicBillEmail` |
+| `accountBalance` | `/services/1.0.0/v1/accountBalance` |
+| `telcelBilling` | `/services/1.0.0/v1/telcelBilling` |
+| `paymentComplements` | `/services/1.0.0/v1/paymentComplements` |
+| `changeScheme` | `/services/1.0.0/v3/changeScheme` |
+| `getProfile` | `/services/1.0.0/v1/getProfile` |
+| `deleteAccount` | `/users/1.0.0/v3/deleteAccount` |
+| `downloadPdf` | `/services/1.0.0/v2/downloadReceipts` |
+| `managementServices` | `/services/1.0.0/v3/managementServices` |
+| `servicesOffer` | `/services/1.0.0/v4/servicesOffer` |
+| `updateTaxData` | `/services/1.0.0/v1/updateTaxData` |
+| `getTransactionReceipts` | `/services/1.0.0/v1/getTransactionReceipts` |
+| `userNotification` | `/users/1.0.0/v1/notification` |
+| `usergetStatusUser` | `/users/1.0.0/v1/getStatusUser` |
+| `registryAction` | `/stats/1.0.0/v2/action` |
+| `subscriptionsGuest` | `/guests/1.0.0/subscriptions` |
 
-## OTP
+## Estadísticas (`serverConfig.apis.statistics`)
 
-| Operación | Request/Response | Notas |
-|---|---|---|
-| `getSendOtp` / `OtpCreate` | `OtpCreateBody{"MiTelcelApp", params:[Version=Standar, DEVICE=Android\|IOS\|HMS, isTablet=FALSE]}` | `data/remote/services/otp` |
-| `getResendOtp` | — | — |
-| `getOtpValidate` / `OtpValidate` | — | — |
-
-## Saldo, consumo, paquetes
-
-| Clave | Módulo |
+| Operación | Ruta |
 |---|---|
-| `accountBalance` | `feature/statementDownload` |
-| `consumption` | `appModules/definedModules/consumption` (body: `user`, `profile`, `region`) |
-| `getConsumptionDetailsAccount` | `appModules/definedModules/consumptionDetails` |
-| `getPackageOffering`, `PackageOffering` | `feature/packages` — body `PackageOfferingRequest{user, profile, region, name, account, email, suspension, packageOffer, gifting, mode}` |
-| `cancelRecurringPackage` | `feature/activePackages` — body `CancelRecurringApiRequest{packageId, packageName}` |
-| `getServiceStatusInfo`, `serviceStatus` | `feature/technicalServiceStatus` |
-| `getChargingScheme`, `chargingScheme` | `feature/paymentScheme` — body `ChangeSchemeApiRequest{region, id, phone}` |
-| `getDatosMiPlan`, `datosMiPlan`, `getNombrePlan`, `getFechaInicioPlan`, `getTitleMyPlan` | `appModules/definedModules/balance` (MiPlan) |
-| `fetchMyCurrentPlan`, `getScreenConfigsOfMyCurrentPlan` | `v2/data/network/miCurrentPlan` |
+| `registry_views` | `/registryViews` |
+| `registryAction` | `/stats/1.0.0/v2/action` |
 
-## Pagos / recarga / facturación
+## Servicios externos directos (`serverConfig.apis.externalServices`) — gateway B2F
 
-| Clave | Módulo |
+Host: `https://api.gateway.telcel.wavebybemobi.com` (plantilla `{{user}}` =
+MSISDN/identificador de usuario; nótese que viaja en el **path**, candidato
+clásico de IDOR si el backend no valida que `{{user}}` coincide con el dueño
+del token — no confirmado, requiere prueba autorizada):
+
+| Operación | Ruta |
 |---|---|
-| `balanceRechargeFrame`, `getBalanceRechargeFrame`, `BalanceRecharge` | `feature/balanceRechargeFrame` — construye un IFrame de pago |
-| `billingPaymentFrame`, `getBillingPaymentFrame` | `feature/buildIFrame`, `appModules/.../balance` — body `BillingPaymentRequest{callbackUri, darkModeEnabled, information, line, payment, user, operationType}` |
-| `getTransactionsFrame` | — |
-| `cardOnlineStore`, `cardInfo` | `feature/savedCardsFrame`, `appModules/.../store` |
-| `downloadTelcelBillDocument`, `fetchTelcelBilling`, `getPaymentComplements` | `feature/telcelBilling` |
-| `fetchUpdateTaxData` | `feature/telcelBilling` (datos fiscales) |
-| `fetchTelmexUrl` | `v2/data/network/telmexBillPayment` — body `TelmexBillingApiRequest{appRequestTime, action, arguments}` (pago de factura Telmex, empresa hermana de Telcel) |
-| `fetchDownloadStatement`, `downloadStatement` | `feature/statementDownload` |
-| `downloadReceipt` | `feature/receiptDownload` |
+| `B2F-profile` | `GET /api/v1/users/{{user}}/profile` |
+| `B2F-line` | `GET /api/v1/users/{{user}}/line` |
 
-## Cuenta / cumplimiento
+El bloque `crud-B2F` (plantillas de request, mismo host) agrega:
 
-| Clave | Módulo |
+| Operación | Método + ruta |
 |---|---|
-| `deleteAccount` | `feature/deleteAccount` — body `DeleteAccountApiRequest{appRequestTime, arguments, requestType}` |
-| `cdrTrack` | Tracking de la propia acción de borrado (`registryAction`) |
-| `updateElectronicBillEmail`, `fetchElectronicBillStatus` | `feature/paperless` |
-| `modifyUser`, `ModifyUserUseCase` | `mobileFirst/modify` |
+| `users` | `POST /api/v1/users` |
+| `modify` | `PATCH /api/v1/customers/{{user}}/modify` |
+| `change-password` | `PATCH /api/v1/customers/{{user}}/change-password` |
 
-## Servicios de línea / activos
+## SSO / Identidad (hosts distintos al backend principal)
 
-| Clave | Módulo |
+Ver detalle completo y credenciales en `03-backends.md` y
+`05-security-notes.md`. Resumen de rutas:
+
+| Operación | Método + URL |
 |---|---|
-| `getActiveServices`, `getAdditionalServices` | `feature/activeServices` |
-| `deactivateAdditionalService`, `deactivateTelcelService` | `feature/activeServices` |
-| `getLineServices`, `activateService`, `getServicesOffer` | `v2/data/network/servicesOffer` |
-| `consultFolio` | `feature/technicalServiceStatus` (consulta de folio de soporte) |
-| `fetchHistoricalPackages` | `feature/packageHistory` |
+| `authorize` | `GET https://oid.telcel-id.com:9000/authorize` |
+| `token` | `POST https://oid.telcel-id.com:9000/token` |
+| `sendOtp` / `otpCreate` | `POST https://oid.telcel-id.com:9001/provisioning/service/otp/create` |
+| `verifyOtp` | `POST https://oid.telcel-id.com:9000/authorize` (`grant_type=otp_verify`) |
+| `revoke` | `GET <Endpoint_sso>?token=...&token_type=revoke` (host no confirmado para este caso, viene en la plantilla `sso2`) |
 
-## Notificaciones / bot
+## MobileFirst (alta/gestión de cuenta SSO vía IBM MFP)
 
-| Clave | Módulo |
+Host: `https://telcel.apps.ocp-prod.clarodigital.net`
+Adapter: `MX_DEVSSOManagementAdapter_JAuthV5` (ver nota sobre el nombre
+"DEV" en `05-security-notes.md`).
+
+| Operación | Método + ruta |
 |---|---|
-| `sendNotification` | `data/remote/services/notificationAuth` |
-| `deleteNotification` | `feature/notifications` |
-| `fetchTelcelBotInfo`, `fetchAnonymousTelcelBotInfo` | `feature/telcelBot` — body `TelcelBotApiRequest{session, user, name, email, region, profile}` |
+| `add` | `POST /mfp/api/adapters/MX_DEVSSOManagementAdapter_JAuthV5/resourceCrudSSO/Add` |
+| `lookup` | `/mfp/api/adapters/MX_DEVSSOManagementAdapter_JAuthV5/resourceCrudSSO/Lookup` |
+| `modify` | `/mfp/api/adapters/MX_DEVSSOManagementAdapter_JAuthV5/resourceCrudSSO/Modify` |
+| `token` | `/mfp/api/adapters/TelcelLite_Oauth_AdapterV5/resource/Token` |
 
-## Otros
+## Contenido estático (CDN)
 
-| Clave | Módulo |
-|---|---|
-| `lookup`, `modify` (contraseña) | `v2/data/network/updatePassword` |
-| `fetchUpdateApp` | `feature/updateApp` (forzar actualización) |
-| `fetchOnlineStore` | `appModules/.../store` |
-| `registryAction` | Tracking CDR genérico de acciones del usuario |
-| `getSuccessStatus` | — |
+Host: `https://mtcontenido.smapps.mx` — iconos de secciones/tarjetas de
+acceso (`/mtlite/accessCards/...`, `/mtlite/sections/icons/...`), banners
+(`/mtlite/servicios/banner/...`) y páginas de términos y condiciones
+(`/mtlite/tyc/...`). No son endpoints de API, se listan por completitud ya
+que están en el mismo archivo de configuración.
 
-**Nota metodológica:** esta tabla se construyó cruzando (a) los nombres de
-clase/paquete de cada *feature*, (b) los campos de los modelos `*Request`
-(`ServiceParams`), y (c) las claves de operación `String` encontradas
-literalmente en el bytecode decompilado cerca de las llamadas al repositorio
-de red. No se reconstruyó el *árbol de llamada* completo para cada feature (a
-diferencia del login y el fallback de PIN/PUK, donde sí se rastreó la ruta
-real) — algunas claves listadas arriba son nombres de método/caso de uso que
-muy probablemente corresponden 1:1 a una operación de red, pero esto no se
-verificó en cada caso individual.
+## Lo que ya no aplica de la versión anterior de este documento
+
+En la primera pasada documenté varias *claves de operación sueltas* inferidas
+solo de nombres de clase/método (`getDatosMiPlan`, `getNombrePlan`,
+`getFechaInicioPlan`, etc., dentro del módulo `balance`/MiPlan). Esas siguen
+siendo nombres de **casos de uso internos** de la UI, no necesariamente
+operaciones de red 1:1 — la operación de red real que probablemente usan
+todas ellas es `myPlan`/`miPlan` (arriba), con el desglose de campos
+ocurriendo en el cliente sobre una sola respuesta. Se deja de listar esa
+tabla extendida para no duplicar información ya resuelta por las rutas reales
+de arriba.

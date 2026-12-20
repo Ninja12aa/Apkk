@@ -19,13 +19,15 @@ versionCode 1602, versionName 15.5), obtenido por decompilación con jadx 1.5.1.
   modelos) conserva nombres de paquete y de clase legibles, lo que permitió
   reconstruir la mayor parte de este documento directamente desde los nombres
   y la estructura del código.
-- La resolución final de cada endpoint depende de una **configuración remota**
-  (`ServerConfig`/`Apis`) descargada en tiempo de ejecución, que mapea una
-  *clave de operación* (ej. `"validateUserInformation"`) a una URL completa.
-  Esto es análogo al `url_configuration.json` de Claro Pay: significa que,
-  salvo los *fallbacks* hardcodeados que sí se documentan aquí con su ruta
-  exacta, el path real de muchos endpoints no está en el APK, solo su nombre
-  de operación.
+- La resolución de cada endpoint depende en tiempo de ejecución de una
+  **configuración remota** (`ServerConfig`/`Apis`), análoga al
+  `url_configuration.json` de Claro Pay — pero en este caso se encontró una
+  **copia completa de esa configuración empaquetada como asset del propio
+  APK** (`generalConfs.json`, usada como *fallback* local), lo que permitió
+  recuperar el mapa real `operación → ruta` casi en su totalidad sin hacer
+  ninguna petición de red. Ese mismo archivo reveló credenciales OAuth de un
+  entorno de pruebas en texto plano; los valores no se reproducen en esta
+  documentación (ver `05-security-notes.md`).
 
 ## Índice
 
