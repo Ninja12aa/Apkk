@@ -1,4 +1,4 @@
-# Monedero Naranja (app móvil)
-Capacitor: `www/index.html` empaquetado como app Android.
-APK: pestaña Actions > "Build APK" > artefacto `monedero-naranja-apk`.
-Local: `npm install && npx cap sync android && cd android && ./gradlew assembleDebug`
+# Monedero Naranja (Android nativo)
+Java + vistas nativas, sin dependencias.
+Compilar: `ANDROID_HOME=/ruta/sdk ./gradlew assembleDebug`
+APK: app/build/outputs/apk/debug/app-debug.apk

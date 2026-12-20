@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">Monedero Naranja</string>
-    <string name="title_activity_main">Monedero Naranja</string>
-    <string name="package_name">com.monedero.naranja</string>
-    <string name="custom_url_scheme">com.monedero.naranja</string>
-</resources>

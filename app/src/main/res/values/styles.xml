@@ -1,0 +1,12 @@
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">#FFFFFF</item>
+    </style>
+    <style name="Nav"><item name="android:layout_width">0dp</item><item name="android:layout_height">match_parent</item><item name="android:layout_weight">1</item><item name="android:orientation">vertical</item><item name="android:gravity">center_horizontal</item><item name="android:paddingTop">10dp</item></style>
+    <style name="NavIc"><item name="android:layout_width">28dp</item><item name="android:layout_height">28dp</item></style>
+    <style name="NavTx"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:textSize">10sp</item><item name="android:textColor">#222222</item><item name="android:gravity">center</item><item name="android:layout_marginTop">4dp</item></style>
+</resources>
