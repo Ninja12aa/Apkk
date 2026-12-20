@@ -97,6 +97,7 @@ object Hub {
     val sleepLeft = MutableStateFlow(0)
     val fxStatus = MutableStateFlow("Servicio detenido")
     val showAll = MutableStateFlow(false)
+    val tapInfo = MutableStateFlow("Sin actividad")
     @Volatile var eqLoaded = false
 
     fun setBattery(addr: String, pct: Int) { batteries.value = batteries.value + (addr to pct) }
@@ -128,6 +129,19 @@ object Store {
         get() = p.getInt("lbPct", 20); set(v) = p.edit().putInt("lbPct", v).apply()
     var safeWarn: Boolean
         get() = p.getBoolean("safe", true); set(v) = p.edit().putBoolean("safe", v).apply()
+
+    var tapOn: Boolean
+        get() = p.getBoolean("tapOn", false); set(v) = p.edit().putBoolean("tapOn", v).apply()
+    var tapDouble: String
+        get() = p.getString("tapD", "NEXT")!!; set(v) = p.edit().putString("tapD", v).apply()
+    var tapTriple: String
+        get() = p.getString("tapT", "PREV")!!; set(v) = p.edit().putString("tapT", v).apply()
+    var tapSens: Int
+        get() = p.getInt("tapS", 6); set(v) = p.edit().putInt("tapS", v).apply()
+    var tapOnlyHp: Boolean
+        get() = p.getBoolean("tapHp", true); set(v) = p.edit().putBoolean("tapHp", v).apply()
+    var tapScreenOff: Boolean
+        get() = p.getBoolean("tapOff", false); set(v) = p.edit().putBoolean("tapOff", v).apply()
 
     fun alias(addr: String): String? = p.getString("alias:$addr", null)
     fun setAlias(addr: String, name: String) =

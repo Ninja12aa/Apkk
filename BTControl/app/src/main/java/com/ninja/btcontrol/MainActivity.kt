@@ -367,6 +367,31 @@ fun AutoScreen() {
         }
         SwitchRow("Iniciar al encender el teléfono", boot) { boot = it; Store.startOnBoot = it }
 
+        Section("Gestos: toca el teléfono")
+        var tapOn by remember { mutableStateOf(Store.tapOn) }
+        var dbl by remember { mutableStateOf(Store.tapDouble) }
+        var tri by remember { mutableStateOf(Store.tapTriple) }
+        var sens by remember { mutableFloatStateOf(Store.tapSens.toFloat()) }
+        var onlyHp by remember { mutableStateOf(Store.tapOnlyHp) }
+        var screenOff by remember { mutableStateOf(Store.tapScreenOff) }
+        val tapInfo by Hub.tapInfo.collectAsState()
+        fun reload() { if (Store.serviceEnabled) FxService.send(ctx, FxService.A_RELOAD) }
+        SwitchRow("Activar gestos de toque (doble / triple)", tapOn) { tapOn = it; Store.tapOn = it; reload() }
+        if (tapOn) {
+            Row(verticalAlignment = Alignment.CenterVertically) { Text("Doble toque: "); Picker(TapActions.all, dbl) { dbl = it; Store.tapDouble = it; reload() } }
+            Row(verticalAlignment = Alignment.CenterVertically) { Text("Triple toque: "); Picker(TapActions.all, tri) { tri = it; Store.tapTriple = it; reload() } }
+            LabeledSlider("Sensibilidad", "${sens.roundToInt()} / 10", sens, 1f..10f, steps = 8) {
+                sens = it; Store.tapSens = it.roundToInt()
+            }
+            OutlinedButton(onClick = { reload() }) { Text("Aplicar sensibilidad") }
+            SwitchRow("Solo con auriculares conectados", onlyHp) { onlyHp = it; Store.tapOnlyHp = it }
+            SwitchRow("Funcionar con pantalla apagada (gasta más batería)", screenOff) { screenOff = it; Store.tapScreenOff = it; reload() }
+            Text(tapInfo, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            Text("Da dos golpecitos secos en la parte trasera o el lateral del móvil. Si no responde, sube la sensibilidad; " +
+                "si salta solo al caminar, bájala. El medidor muestra la fuerza de cada golpe.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+        }
+
         Section("Avisos")
         SwitchRow("Aviso de batería baja", lowOn) { lowOn = it; Store.lowBatOn = it }
         if (lowOn) LabeledSlider("Avisar al llegar a", "${lowPct.roundToInt()} %", lowPct, 5f..50f) {

@@ -17,7 +17,11 @@ import android.location.LocationManager
 import android.media.AudioManager
 import android.media.audiofx.AudioEffect
 import android.os.Build
+import android.hardware.SensorManager
 import android.os.IBinder
+import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
@@ -33,6 +37,7 @@ class FxService : Service() {
         const val A_NEXT = "btc.NEXT"
         const val A_SLEEP = "btc.SLEEP"
         const val A_SLEEP_CANCEL = "btc.SLEEP_CANCEL"
+        const val A_RELOAD = "btc.RELOAD"
         const val X_MIN = "min"
         private const val CH_STATUS = "status"
         private const val CH_ALERT = "alerts"
@@ -56,6 +61,8 @@ class FxService : Service() {
     private var loudMinutes = 0
     private val known = HashSet<String>()         // dispositivos conectados que ya procesamos
     private val lowBatNotified = HashSet<String>()
+    private var taps: TapDetector? = null
+    private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onBind(i: Intent?): IBinder? = null
 
@@ -74,6 +81,7 @@ class FxService : Service() {
 
         registerReceivers()
         fx.attach(0)
+        applyTaps()
         scope.launch { Hub.eq.collect { fx.apply(it); Hub.fxStatus.value = fx.status() } }
         scope.launch { Hub.devices.collect { nm.notify(ID_STATUS, buildStatus()) } }
         scope.launch {
@@ -89,6 +97,7 @@ class FxService : Service() {
             A_NEXT -> mediaKey(audio, KeyEvent.KEYCODE_MEDIA_NEXT)
             A_SLEEP -> startSleep(i.getIntExtra(X_MIN, 30))
             A_SLEEP_CANCEL -> sleepJob?.cancel()
+            A_RELOAD -> applyTaps()
         }
         return START_STICKY
     }
@@ -97,6 +106,7 @@ class FxService : Service() {
         try { unregisterReceiver(rx) } catch (_: Exception) {}
         try { unregisterReceiver(vendorRx) } catch (_: Exception) {}
         sleepJob?.cancel()
+        taps?.stop(); wakeLock?.let { if (it.isHeld) it.release() }
         fx.releaseAll()
         scope.cancel()
         Hub.fxStatus.value = "Servicio detenido"
@@ -236,6 +246,40 @@ class FxService : Service() {
         return lm.getProviders(true).mapNotNull {
             try { lm.getLastKnownLocation(it) } catch (_: SecurityException) { null }
         }.maxByOrNull { it.time }
+    }
+
+    // ---------------------------------------------------------------- gestos de toque
+
+    private fun applyTaps() {
+        taps?.stop(); taps = null
+        wakeLock?.let { if (it.isHeld) it.release() }; wakeLock = null
+        if (!Store.tapOn) { Hub.tapInfo.value = "Desactivado"; return }
+        val d = TapDetector(getSystemService(SensorManager::class.java)) { n -> onGesture(n) }
+        d.threshold = 12f - Store.tapSens
+        d.wantTriple = Store.tapTriple != "NONE"
+        if (!d.start()) { Hub.tapInfo.value = "Este teléfono no tiene acelerómetro"; return }
+        taps = d
+        Hub.tapInfo.value = "Escuchando toques…"
+        if (Store.tapScreenOff) {
+            wakeLock = getSystemService(PowerManager::class.java)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "btcontrol:taps").also { it.acquire() }
+        }
+    }
+
+    private fun onGesture(n: Int) {
+        if (Store.tapOnlyHp && Hub.devices.value.none { it.connected }) return
+        val action = if (n == 2) Store.tapDouble else Store.tapTriple
+        if (action == "NONE") return
+        Hub.tapInfo.value = (if (n == 2) "Doble" else "Triple") + " toque → " + TapActions.label(action)
+        when (action) {
+            "NEXT" -> mediaKey(audio, KeyEvent.KEYCODE_MEDIA_NEXT)
+            "PREV" -> mediaKey(audio, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+            "PLAY_PAUSE" -> mediaKey(audio, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+            "VOL_UP" -> audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
+            "VOL_DOWN" -> audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
+        }
+        @Suppress("DEPRECATION")
+        getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createOneShot(35, VibrationEffect.DEFAULT_AMPLITUDE))
     }
 
     // ---------------------------------------------------------------- temporizador de sueño
