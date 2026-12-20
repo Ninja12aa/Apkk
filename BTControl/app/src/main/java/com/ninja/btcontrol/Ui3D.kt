@@ -27,7 +27,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -47,18 +49,22 @@ val Cyan = Color(0xFF3DE0FF)
 val Violet = Color(0xFF8B5CFF)
 val Pink = Color(0xFFFF4FD8)
 
-/** Fondo con degradado y luces que se desplazan lentamente (sensación de profundidad). */
+/** Fondo: foto difuminada + velo oscuro con degradado y luces suaves que se mueven. */
 @Composable
 fun Backdrop(content: @Composable BoxScope.() -> Unit) {
     val t = rememberInfiniteTransition(label = "bg")
     val a by t.animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing), RepeatMode.Reverse), label = "a")
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Bg0, Bg1, Bg0))).drawBehind {
-        val r = size.width * 0.9f
-        val c1 = Offset(size.width * (0.1f + 0.4f * a), size.height * 0.15f)
-        val c2 = Offset(size.width * (0.9f - 0.4f * a), size.height * 0.75f)
-        drawCircle(Brush.radialGradient(listOf(Violet.copy(alpha = 0.35f), Color.Transparent), c1, r), r, c1)
-        drawCircle(Brush.radialGradient(listOf(Cyan.copy(alpha = 0.18f), Color.Transparent), c2, r), r, c2)
-    }, content = content)
+    Box(Modifier.fillMaxSize().background(Bg0)) {
+        Image(painterResource(R.drawable.bg_blur), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Box(Modifier.fillMaxSize().drawBehind {
+            drawRect(Brush.verticalGradient(listOf(Bg0.copy(.55f), Bg1.copy(.35f), Bg0.copy(.80f))))
+            val r = size.width * 0.9f
+            val c1 = Offset(size.width * (0.1f + 0.4f * a), size.height * 0.15f)
+            val c2 = Offset(size.width * (0.9f - 0.4f * a), size.height * 0.75f)
+            drawCircle(Brush.radialGradient(listOf(Violet.copy(alpha = 0.22f), Color.Transparent), c1, r), r, c1)
+            drawCircle(Brush.radialGradient(listOf(Cyan.copy(alpha = 0.12f), Color.Transparent), c2, r), r, c2)
+        }, content = content)
+    }
 }
 
 /** Inclina el elemento hacia donde lo tocas (efecto 3D con perspectiva); no consume el toque. */
