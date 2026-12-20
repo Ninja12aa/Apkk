@@ -9,11 +9,15 @@ Credenciales por variables de entorno (no se guardan en el código):
   LACOMER_TOKEN      Bearer JWT de la app
   LACOMER_APPKEY     valor de x-vtex-api-appkey
   LACOMER_APPTOKEN   valor de x-vtex-api-apptoken
-Uso: python3 lacomer_monedero.py ID_CLIENTE [--pagar]
+Uso: python3 lacomer_client.py ID_CLIENTE [--pagar]
 """
 import json, os, sys, urllib.request, urllib.error
 
 BASE = "https://mwapp03.lacomer.com.mx/cache/giftcards/monedero-naranja/api/monedero"
+
+
+class UpstreamError(Exception):
+    pass
 
 
 def post(path, body):
@@ -31,9 +35,14 @@ def post(path, body):
     )
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
-            return json.load(r)
+            res = json.load(r)
     except urllib.error.HTTPError as e:
-        sys.exit(f"HTTP {e.code} en {path}: {e.read().decode(errors='replace')}")
+        raise UpstreamError(f"HTTP {e.code} en {path}: {e.read().decode(errors='replace')[:200]}")
+    except (urllib.error.URLError, TimeoutError) as e:
+        raise UpstreamError(f"sin conexión ({e})")
+    if res.get("hasError"):
+        raise UpstreamError(res.get("message") or "error desconocido")
+    return res
 
 
 def consulta_monederos(id_cliente):
@@ -50,10 +59,7 @@ def pagar(id_cliente, monedero):
                           "idCliente": id_cliente, "monederoNaranja": monedero})["data"]
 
 
-if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit(__doc__)
-    cid = int(sys.argv[1])
+def _cli(cid):
     monederos = consulta_monederos(cid)
     print("Monederos:", json.dumps(monederos, indent=2, ensure_ascii=False))
     mon = next((m for m in monederos if m.get("favorito")), monederos[0])["numeroMonedero"]
@@ -61,3 +67,12 @@ if __name__ == "__main__":
         print(f"{s['descripcion']}: {s['saldo']} (timbres={s['timbres']})")
     if "--pagar" in sys.argv:
         print("Código de pago:", pagar(cid, mon))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    try:
+        _cli(int(sys.argv[1]))
+    except UpstreamError as e:
+        sys.exit(str(e))
