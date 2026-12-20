@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="acct1" android:enabled="true" android:shortcutShortLabel="@string/acct1_label" android:shortcutLongLabel="@string/acct1_label">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.citymarket.nuevaapp" android:targetClass="mx.acct.SwitchActivity">
+            <extra android:name="profile" android:value="1"/>
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="acct2" android:enabled="true" android:shortcutShortLabel="@string/acct2_label" android:shortcutLongLabel="@string/acct2_label">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.citymarket.nuevaapp" android:targetClass="mx.acct.SwitchActivity">
+            <extra android:name="profile" android:value="2"/>
+        </intent>
+    </shortcut>
+</shortcuts>
