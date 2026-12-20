@@ -5,7 +5,7 @@
 2) consulta-saldo     -> saldo / timbres del monedero
 3) pagar              -> genera el código de pago ("<monedero>-<8 dígitos>")
 
-Credenciales por variables de entorno (no se guardan en el código):
+Credenciales: archivo .env junto al script o variables de entorno:
   LACOMER_TOKEN      Bearer JWT de la app
   LACOMER_APPKEY     valor de x-vtex-api-appkey
   LACOMER_APPTOKEN   valor de x-vtex-api-apptoken
@@ -13,6 +13,18 @@ Uso: python3 lacomer_client.py ID_CLIENTE [--pagar]
 """
 import json, os, sys, urllib.request, urllib.error
 
+
+
+def _load_env(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")):
+    """Lee .env (CLAVE=valor) sin pisar variables ya definidas."""
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            k, sep, v = line.strip().partition("=")
+            if sep and not k.startswith("#"):
+                os.environ.setdefault(k.strip(), v.strip())
+
+
+_load_env()
 BASE = "https://mwapp03.lacomer.com.mx/cache/giftcards/monedero-naranja/api/monedero"
 
 
